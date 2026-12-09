@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using Shuihu.Core.Data;
+using UnityEngine;
+
+namespace Shuihu.Game.View
+{
+    /// <summary>Grey-box costume colors and proportions. Replaced by real models in Phase 2.</summary>
+    public sealed class FighterLook
+    {
+        public Color Robe, Trousers, Skin, Shoes, Sash, Weapon;
+        /// <summary>Alpha 0 = no headband (鲁智深 is a shaven monk).</summary>
+        public Color HeadbandColor;
+        public float TorsoWidth, SkirtLength;
+
+        private static readonly Dictionary<string, FighterLook> Looks = new Dictionary<string, FighterLook>
+        {
+            // 武松: dark red short robe, black trousers, black headband.
+            [CharacterIds.WuSong] = new FighterLook
+            {
+                Robe = new Color(0.55f, 0.13f, 0.12f), Trousers = new Color(0.14f, 0.14f, 0.16f),
+                Skin = new Color(0.86f, 0.70f, 0.55f), Shoes = new Color(0.08f, 0.08f, 0.09f),
+                Sash = new Color(0.93f, 0.90f, 0.82f), Weapon = Color.clear,
+                HeadbandColor = new Color(0.10f, 0.10f, 0.11f), TorsoWidth = 0.30f, SkirtLength = 0.40f,
+            },
+            // 鲁智深: saffron monk robe, grey trousers, iron 水磨禅杖, bald.
+            [CharacterIds.LuZhishen] = new FighterLook
+            {
+                Robe = new Color(0.86f, 0.50f, 0.14f), Trousers = new Color(0.32f, 0.30f, 0.28f),
+                Skin = new Color(0.88f, 0.72f, 0.58f), Shoes = new Color(0.20f, 0.16f, 0.12f),
+                Sash = new Color(0.38f, 0.22f, 0.12f), Weapon = new Color(0.22f, 0.22f, 0.24f),
+                HeadbandColor = Color.clear, TorsoWidth = 0.40f, SkirtLength = 0.55f,
+            },
+        };
+
+        public static FighterLook For(string characterId) =>
+            characterId != null && Looks.TryGetValue(characterId, out var look) ? look : Looks[CharacterIds.WuSong];
+    }
+}

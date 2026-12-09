@@ -1,0 +1,41 @@
+# Unity
+ShuihuFighter/[Ll]ibrary/
+ShuihuFighter/[Tt]emp/
+ShuihuFighter/[Oo]bj/
+ShuihuFighter/[Bb]uild/
+ShuihuFighter/[Bb]uilds/
+ShuihuFighter/[Ll]ogs/
+ShuihuFighter/[Uu]ser[Ss]ettings/
+ShuihuFighter/[Mm]emoryCaptures/
+ShuihuFighter/*.csproj
+ShuihuFighter/*.sln
+ShuihuFighter/*.slnx
+ShuihuFighter/.vs/
+ShuihuFighter/.idea/
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+*.apk
+*.aab
+*.ipa
+crashlytics-build.properties
+
+# .NET test runner
+tests/**/bin/
+tests/**/obj/
+tests/**/TestResults/
+
+# OS / editors
+.DS_Store
+.vscode/
+*.swp
+tools/**/bin/
+tools/**/obj/
+
+# Local build outputs, screenshots and test logs
+Artifacts/
+
+# Unity crash-recovery scenes
+ShuihuFighter/Assets/_Recovery/
+ShuihuFighter/Assets/_Recovery.meta

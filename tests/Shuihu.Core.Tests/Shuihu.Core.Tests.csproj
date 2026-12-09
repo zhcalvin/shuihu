@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the Unity-independent combat core (Assets/_Shuihu/Scripts/Core) and its
+    EditMode tests outside Unity, so CI and local TDD don't need the editor.
+    LangVersion is pinned to 9.0 to match the C# version Unity 6 compiles with:
+    anything that builds here also builds inside Unity.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Shuihu.Core.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Scripts/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Scripts/Anim/**/*.cs" Exclude="../../ShuihuFighter/Assets/_Shuihu/Scripts/Anim/IsExternalInit.cs" Link="Anim/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <!-- NUnit 3.x: same constraint-style API as the NUnit bundled with Unity's Test Framework. -->
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+  </ItemGroup>
+
+</Project>

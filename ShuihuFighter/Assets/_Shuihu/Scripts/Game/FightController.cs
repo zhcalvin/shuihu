@@ -1,0 +1,230 @@
+using System;
+using Shuihu.Core;
+using Shuihu.Core.AI;
+using Shuihu.Core.Data;
+using Shuihu.Core.Sim;
+using Shuihu.Game.Feel;
+using Shuihu.Game.Hud;
+using Shuihu.Game.Input;
+using Shuihu.Game.View;
+using UnityEngine;
+
+namespace Shuihu.Game
+{
+    /// <summary>
+    /// Entry point. Builds the grey-box scene in code, then runs the deterministic simulation at a
+    /// fixed 60 Hz (independent of render rate) and feeds its state to the views. Drop this on an
+    /// empty GameObject, or use the menu Shuihu → 创建原型场景.
+    /// </summary>
+    public sealed class FightController : MonoBehaviour
+    {
+        private const float TickSeconds = 1f / Units.FramesPerSecond;
+        private const int MaxTicksPerFrame = 4;
+
+        [SerializeField] private string p1Character = CharacterIds.WuSong;
+        [SerializeField] private string p2Character = CharacterIds.LuZhishen;
+        [SerializeField] private bool startInTraining = true;
+        [SerializeField, Range(1, 5)] private int cpuDifficulty = 3;
+
+        private MatchState _state;
+        private CpuBrain _cpu;
+        private CpuBrain _p1Cpu;
+        private CpuMode _dummyMode = CpuMode.Idle;
+        private FrameAdvantageTracker _advantage = new FrameAdvantageTracker();
+        private bool _training;
+        private bool _paused;
+        private float _accumulator;
+        private string _error;
+        private uint _seed = 1;
+
+        /// <summary>Current simulation snapshot (read-only view for tests and tools).</summary>
+        public MatchState State => _state;
+
+        /// <summary>True once the simulation hit an exception and stopped.</summary>
+        public bool HasError => _error != null;
+
+        /// <summary>Attract / demo mode: the CPU also plays P1. Toggle at any time.</summary>
+        public bool P1IsCpu { get; set; }
+
+        /// <summary>Starts a new match in versus (CPU opponent) or training mode.</summary>
+        public void Restart(bool training)
+        {
+            _training = training;
+            _paused = false;
+            StartMatch();
+        }
+
+        private PlayerInputReader _input;
+        private CameraRig _camera;
+        private FighterView[] _fighters;
+        private HitboxDebugView _hitboxes;
+        private HitFeelDirector _feel;
+        private FightHud _hud;
+        private Transform _world;
+        private HitSparkPool _sparks;
+        private ProceduralSfx _sfx;
+
+        private void Awake()
+        {
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Loc.Init();
+
+            _training = startInTraining;
+            _input = new PlayerInputReader();
+            _hud = new FightHud();
+            BuildStaticWorld();
+            StartMatch();
+        }
+
+        private void BuildStaticWorld()
+        {
+            var config = MatchConfig.Default;
+            var lightGo = new GameObject("Sun Light");
+            lightGo.transform.SetParent(transform, false);
+            lightGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            var sun = lightGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.95f, 0.86f);
+            sun.intensity = 1.15f;
+            sun.shadows = LightShadows.Soft;
+            RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.52f);
+
+            StageView.Build(transform, config);
+            _camera = CameraRig.Create(transform, config);
+            _sparks = HitSparkPool.Create(transform);
+            _sfx = ProceduralSfx.Create(transform);
+            _hitboxes = HitboxDebugView.Create(transform);
+        }
+
+        private void StartMatch()
+        {
+            if (_world != null) Destroy(_world.gameObject);
+            _world = new GameObject("Fighters").transform;
+            _world.SetParent(transform, false);
+            _fighters = new[]
+            {
+                FighterView.Create(_world, p1Character, 0),
+                FighterView.Create(_world, p2Character, 1),
+            };
+            _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters);
+
+            var config = _training ? MatchConfig.Training : MatchConfig.Default;
+            _state = MatchFactory.Create(p1Character, p2Character, config);
+            _cpu = CpuBrain.Create(_training ? _dummyMode : CpuMode.Fighter, cpuDifficulty, _seed++);
+            _p1Cpu = CpuBrain.Create(CpuMode.Fighter, cpuDifficulty, _seed++);
+            _advantage = new FrameAdvantageTracker();
+            _accumulator = 0f;
+            _error = null;
+            _hud.Reset();
+        }
+
+        private void Update()
+        {
+            HandleShortcuts();
+            _input.Poll();
+            _input.Touch.SuperReady = _state.P1.Meter >= CombatTuning.MeterPerBar;
+
+            if (!_paused && _error == null)
+            {
+                _accumulator += Time.unscaledDeltaTime * _feel.TimeScale;
+                int ticks = 0;
+                while (_accumulator >= TickSeconds && ticks < MaxTicksPerFrame)
+                {
+                    SimulateTick();
+                    _accumulator -= TickSeconds;
+                    ticks++;
+                }
+                if (ticks == MaxTicksPerFrame) _accumulator = 0f; // don't spiral after a hitch
+            }
+            Render();
+        }
+
+        private void SimulateTick()
+        {
+            try
+            {
+                var p1 = _input.Consume();
+                if (P1IsCpu)
+                {
+                    var demo = CpuController.Think(_p1Cpu, _state, 0);
+                    _p1Cpu = demo.Brain;
+                    p1 = demo.Input;
+                }
+                var cpu = CpuController.Think(_cpu, _state, 1);
+                _cpu = cpu.Brain;
+                _state = FightSimulator.Step(_state, p1, cpu.Input);
+                _feel.Handle(_state);
+                _hud.Observe(_state);
+                _advantage = _advantage.Observe(_state);
+            }
+            catch (Exception ex)
+            {
+                // Never keep running on a corrupted state: stop, log with context, show on screen.
+                Debug.LogError($"[Shuihu] Simulation error at frame {_state.Frame}: {ex}");
+                _error = "Simulation error — see console (frame " + _state.Frame + ")";
+            }
+        }
+
+        private void Render()
+        {
+            bool shaking = _state.Hitstop > 0;
+            _fighters[0].Render(_state.P1, shaking && _feel.LastVictim == 0);
+            _fighters[1].Render(_state.P2, shaking && _feel.LastVictim == 1);
+            _hitboxes.Render(_state);
+            _camera.Tick(_state, Time.unscaledDeltaTime);
+            _hud.Tick(_state);
+        }
+
+        private void OnGUI()
+        {
+            var ctx = new HudContext(_training, _paused, _hitboxes.Visible, _dummyMode, _advantage, _error);
+            var action = _hud.Draw(_state, ctx);
+            if (!_paused) _input.Touch.Draw();
+            if (action != HudAction.None) Apply(action);
+        }
+
+        private void HandleShortcuts()
+        {
+            if (PlatformInput.WasPressed(GameKey.Pause)) Apply(_paused ? HudAction.Resume : HudAction.Pause);
+            if (PlatformInput.WasPressed(GameKey.Restart)) Apply(HudAction.Restart);
+            if (PlatformInput.WasPressed(GameKey.SwitchMode)) Apply(HudAction.SwitchMode);
+            if (PlatformInput.WasPressed(GameKey.SwapCharacters)) Apply(HudAction.Swap);
+            if (PlatformInput.WasPressed(GameKey.ToggleHitboxes)) Apply(HudAction.ToggleHitboxes);
+            if (PlatformInput.WasPressed(GameKey.CycleDummy)) Apply(HudAction.CycleDummy);
+            if (PlatformInput.WasPressed(GameKey.Language)) Apply(HudAction.Language);
+            if (PlatformInput.WasPressed(GameKey.ToggleTouch)) _input.Touch.Visible = !_input.Touch.Visible;
+        }
+
+        private void Apply(HudAction action)
+        {
+            switch (action)
+            {
+                case HudAction.Pause: _paused = true; break;
+                case HudAction.Resume: _paused = false; break;
+                case HudAction.Restart:
+                    _paused = false;
+                    StartMatch();
+                    break;
+                case HudAction.SwitchMode:
+                    _training = !_training;
+                    _paused = false;
+                    StartMatch();
+                    break;
+                case HudAction.Swap:
+                    (p1Character, p2Character) = (p2Character, p1Character);
+                    _paused = false;
+                    StartMatch();
+                    break;
+                case HudAction.ToggleHitboxes: _hitboxes.Visible = !_hitboxes.Visible; break;
+                case HudAction.CycleDummy:
+                    if (!_training) break;
+                    _dummyMode = (CpuMode)(((int)_dummyMode + 1) % Enum.GetValues(typeof(CpuMode)).Length);
+                    _cpu = CpuBrain.Create(_dummyMode, cpuDifficulty, _seed++);
+                    break;
+                case HudAction.Language: Loc.Cycle(); break;
+            }
+        }
+    }
+}

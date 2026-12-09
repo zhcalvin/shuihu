@@ -1,0 +1,11 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Shuihu/Scenes/Prototype.unity
+    guid: d9bd58fd1784b4dbe9f501231b8b3788
+  m_configObjects: {}

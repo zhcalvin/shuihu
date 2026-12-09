@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Core sources are compiled into the test assembly, so coverlet must include it. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <IncludeTestAssembly>true</IncludeTestAssembly>
+          <Include>[Shuihu.Core.Tests]Shuihu.Core.*,[Shuihu.Core.Tests]Shuihu.Anim.*</Include>
+          <Exclude>[Shuihu.Core.Tests]Shuihu.Core.Tests.*</Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
