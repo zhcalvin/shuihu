@@ -13,7 +13,7 @@ namespace Shuihu.EditorTools
         private const string Root = "Assets/_Shuihu";
         private const string Platform = "WebGL";
         private const int CrunchQuality = 50;
-        private static readonly string[] Characters = { "wusong", "linchong", "luzhishen", "likui" };
+        private static readonly string[] Characters = { "wusong", "linchong", "luzhishen", "likui", "husanniang" };
 
         public static int Apply()
         {

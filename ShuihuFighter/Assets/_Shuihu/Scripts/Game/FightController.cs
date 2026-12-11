@@ -94,6 +94,7 @@ namespace Shuihu.Game
         private CameraRig _camera;
         private IFighterView[] _fighters;
         private HitboxDebugView _hitboxes;
+        private LassoRopeView _ropes;
         private HitFeelDirector _feel;
         private FightHud _hud;
         private Transform _world;
@@ -136,6 +137,7 @@ namespace Shuihu.Game
             _sparks = HitSparkPool.Create(transform);
             _sfx = ProceduralSfx.Create(transform);
             _hitboxes = HitboxDebugView.Create(transform);
+            _ropes = LassoRopeView.Create(transform);
         }
 
         private void StartMatch()
@@ -208,11 +210,16 @@ namespace Shuihu.Game
             }
         }
 
+        /// <summary>Right hand of a rigged fighter (the mocap throw casts with it), or null.</summary>
+        private Vector3? ThrowingHand(int player) =>
+            _fighters != null && _fighters[player] is RiggedFighterView rigged ? rigged.HandPosition(right: true) : null;
+
         private void Render()
         {
             bool shaking = _state.Hitstop > 0;
             _fighters[0].Render(_state.P1, shaking && _feel.LastVictim == 0);
             _fighters[1].Render(_state.P2, shaking && _feel.LastVictim == 1);
+            _ropes.Render(_state, ThrowingHand);
             _hitboxes.Render(_state);
             _camera.Tick(_state, Time.unscaledDeltaTime);
             _hud.Tick(_state);

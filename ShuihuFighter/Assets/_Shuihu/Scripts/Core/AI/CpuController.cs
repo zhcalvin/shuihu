@@ -296,6 +296,21 @@ namespace Shuihu.Core.AI
             Super: "2 3 6LH",
             JumpIn: "9 5*24 5H");
 
+        private static readonly CpuPlaybook HuSanniang = new CpuPlaybook(
+            PokeRangeCm: 90,
+            CloseRange: new[]
+            {
+                "5L 5*3 2 3 6L",            // 快刀 → 日月连环
+                "2L 5*4 2 3 6L",            // 削足刀 → 日月连环
+                "5H 5*15 2 3 6H",           // 日月交剪 → 日月连环(重)
+                "2H",                       // 扫堂刀
+                "5H 5*12 5H",               // 日月交剪 → 回身斩
+            },
+            LongPoke: "2 1 4L",             // 红锦套索 from mid-screen
+            AntiAir: "6 2 3L",              // 鹞子翻身
+            Super: "2 3 6LH",
+            JumpIn: "9 5*20 5H");
+
         public static CpuPlaybook For(string characterId)
         {
             switch (characterId)
@@ -304,6 +319,7 @@ namespace Shuihu.Core.AI
                 case CharacterIds.LuZhishen: return LuZhishen;
                 case CharacterIds.LinChong: return LinChong;
                 case CharacterIds.LiKui: return LiKui;
+                case CharacterIds.HuSanniang: return HuSanniang;
                 default: throw new ArgumentException($"No CPU playbook for '{characterId}'", nameof(characterId));
             }
         }

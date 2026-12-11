@@ -49,6 +49,13 @@ namespace Shuihu.Core.Training
                 Make("likui.trial3", CharacterIds.LiKui, new[] { "5H", "5HH", "623L" }),
                 Make("likui.trial4", CharacterIds.LiKui, new[] { "5H", "236L", "super" }),
             },
+            [CharacterIds.HuSanniang] = new[]
+            {
+                Make("husanniang.trial1", CharacterIds.HuSanniang, new[] { "5L", "5L", "236L" }),
+                Make("husanniang.trial2", CharacterIds.HuSanniang, new[] { "2L", "5H", "236H" }),
+                Make("husanniang.trial3", CharacterIds.HuSanniang, new[] { "5L", "5H", "5HH" }),
+                Make("husanniang.trial4", CharacterIds.HuSanniang, new[] { "2L", "5L", "236L", "super" }),
+            },
             [CharacterIds.LuZhishen] = new[]
             {
                 Lu("luzhishen.trial1", "5L", "236L"),

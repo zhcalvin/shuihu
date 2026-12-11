@@ -1,24 +1,25 @@
 # 项目状态
 
-更新：2026-12-11 · 当前阶段：**可玩的完整游戏：主菜单、对战电脑（四档难度）、十八碗闯关、训练** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-11 · 当前阶段：**可玩的完整游戏，5 名角色（武松、林冲、鲁智深、李逵、扈三娘），网页版已上线 momoyu.ltd** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 211/211（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 244/244（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
-| 核心测试（Unity 外，dotnet） | PASS 208/208 | `cd tests/Shuihu.Core.Tests && dotnet test` |
+| 核心测试（Unity 外，dotnet） | PASS 241/241 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 25/25，覆盖率 99% | `pytest tools/tripo/tests` |
-| 连段挑战可完成性 | PASS 13/13（含林冲 4 个）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
+| 连段挑战可完成性 | PASS 21/21（5 名角色）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
 | 出招表 / 连段挑战界面 | PASS：Play 模式截图检查 | 截图在 `Artifacts/screens/` |
 | Play 模式手动检查 | PASS：画面、简体中文 HUD、关节人偶各招式姿势已截图检查 | 截图在 `Artifacts/screens/`（不进 git） |
 | macOS 开发版构建 | PASS：168 MB；启动后日志无错误 | 菜单 Shuihu → Build → macOS |
 | iOS Xcode 工程（IL2CPP） | PASS：0 错误 | 菜单 Shuihu → Build → iOS Xcode 工程 |
 | iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm` | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
-| iPhone 真机运行 | NOT_RUN：需要你在 Xcode 里选签名 Team 并连接手机 | — |
+| iPhone 真机运行 | PASS：个人 Team 签名，已装到你的 iPhone（免费描述文件 7 天后过期，需重装） | `xcrun devicectl device install app` |
+| 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
 | Android | NOT_RUN：未安装 Android 模块，目前不在范围内 | — |
 | 人工手感 / 平衡 | NOT_RUN：需要真人试玩 | — |
 
@@ -104,7 +105,20 @@
 - **鲁智深**（第三个角色）：Tripo 生成一个版本（光头、络腮胡、念珠、袒露右臂花绣、赭色僧袍）+ 水磨禅杖（一头月牙一头铲），共花 $0.70（余额 $7.10）。动捕沿用双手兵器动作，另下载 Great Sword Power Slash（横扫禅杖）和 High Spin Attack（旋风禅杖）；倒拔垂杨柳（投技）保留程序姿势。模型腿短身粗，按腿长缩放会变成巨人，所以加了身高上限（头顶 2.05 m × 体型系数，鲁智深 2.14 m）。
   - 对战电脑可选鲁智深；十八碗对手轮换：林冲 → 鲁智深 → 武松·影。
 
+## 2026-12-11 李逵、扈三娘、网页版加载
+
+- **李逵**（第四个角色，黑旋风）：双板斧，血厚但慢。招式：黑旋风（旋转连斩，重版弹墙）、劈天斧（无敌升龙）、莽撞冲（重版躲打击、弹墙）、开山斧（弹地）、超必杀「沂岭杀四虎」。新增 `DualWeaponProp`（双手各持一把兵器）；Mixamo 下载斧头下劈、横扫、360 回旋三个动作。
+- **扈三娘**（第五个角色，一丈青）：日月双刀 + 红锦套索，全场最快、血最少（9600）。招式：快刀（4 帧）、日月交剪（两段）、日月连环（突进连斩）、鹞子翻身（无敌升空斩）、**红锦套索**（远距离投技：轻版约 2 m、重版约 2.6 m，破防御、抓不到跳起的人、落空后收绳硬直很长；把对手拽离地面拉向自己），超必杀「一丈青·日月双刀舞」。
+  - 套索有专门的画面：红色绳子从投掷手飞出，末端有绳圈；抓中后套在对手胸口直到落地，落空就收回。绳子位置由 `Anim/LassoRope.cs` 根据模拟状态算出（有测试），`LassoRopeView` 只负责画。
+  - Tripo 生成一个版本（红色战袍、绿腰带、银色护肩、高发髻红丝带）+ 一把单刀（双手各一把），共 $0.50；Mixamo 下载 Throw（抛索动作）。Tripo 余额 $5.60。
+  - 长兵器朝镜头时会"消失"，所以双持兵器的轴线大部分压到屏幕平面内。
+- **阵容**：对战电脑五人可选；十八碗轮换：林冲 → 扈三娘 → 鲁智深 → 李逵 → 武松·影（第 18 碗固定是武松·影）。
+- **网页版加载**：之前线上进度条一直是 0%（Nginx 实时 gzip 不带文件大小）。现在构建时预压缩（gzip），Nginx 原样发送 .gz 文件并带 `Content-Encoding` 和真实大小；网页版贴图限制尺寸并用 Crunch 压缩，去掉 Unity 启动画面。下载量从约 63 MB 降到 38 MB。
+- **momoyu**：本地预览服务器同样支持 .gz；新增真浏览器验收测试 `tests/browser-shuihu.mjs`（首页位置、进度条、点菜单开打、无报错）；已部署（release `20261211T193420Z-07b9284b`）。
+
 ## 已知问题 / 风险
+
+- **网页版右下角「trial version」水印**：从第一次上线就有，不是代码问题。原因是构建时编辑器的许可证带了试用水印权限（引擎里的 `UseTrialWatermark`），许可证本身显示是正常的 Unity Personal。通常在 Unity Hub → 设置 → 许可证里刷新（或退回后重新激活 Personal）就好了，之后重新构建网页版。许可证操作需要你来做。
 
 - **平衡**：40 场 CPU 对战中鲁智深赢了 33 场。这主要反映的是 CPU 的出招套路，需要真人测试后再调数值。
 - **中文字体**：现在用的是系统字体回退，iOS 和 macOS 上能正常显示。正式版要打包思源字体（OFL 许可）。
@@ -117,7 +131,8 @@
 
 ## 下一步（建议顺序）
 
-1. **你**：试玩三种模式，反馈难度曲线、计分和恢复是否合适。
+1. **你**：试玩三种模式和新角色（李逵、扈三娘），反馈难度曲线、计分和恢复是否合适。
+2. 燕青（相扑摔跤手）作为第六个角色。
 2. Mixamo 动捕替换程序化姿势（待机律动、飞踢、被击飞、倒地、起身、防御），按帧数据对齐出招时间。
 3. （已完成）美术管线：已选定 **Tripo API** 做 3D 生成和自动绑骨（Mixamo 规格骨骼），**Mixamo** 补充武打动作。命令行工具 `tools/tripo/tripo.py` 已就绪（pytest 20/20，覆盖率 98%），等负责人配置 API Key（存放在 `~/.config/tripo/api_key`，不进仓库）并充值。生成武松的提示词见 `tools/tripo/prompts/wusong.txt`。注意：按 Tripo 条款，免费用户的生成结果归 Tripo 所有，商用必须是付费用户。原计划：先试做一个武松模型，流程是 AI 原画 → 3D 生成 → Blender 修模、绑骨 → 导入，然后用现有的姿势数据驱动它。
 4. 菜单、选人、结算画面；桌面本地双人对战。

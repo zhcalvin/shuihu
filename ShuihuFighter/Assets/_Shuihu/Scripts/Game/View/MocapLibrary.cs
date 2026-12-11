@@ -103,6 +103,35 @@ namespace Shuihu.Game.View
                 ["likui.214H"] = "axe_horizontal",
                 ["likui.super"] = "combo_punch",
             },
+            // 扈三娘: a saber in each fist. One-handed axe swings serve as saber cuts, the two-handed
+            // set crosses both blades low, and the 红锦套索 is cast with an overhand throw.
+            [CharacterIds.HuSanniang] = new Dictionary<string, string>
+            {
+                [MocapStates.Idle] = "fight_idle",
+                [MocapStates.Walk] = "fight_walk",
+                [MocapStates.Jump] = "jump",
+                [MocapStates.Block] = "block",
+                [MocapStates.BlockCrouch] = "block_low",
+                [MocapStates.Hit] = "hit_head",
+                [MocapStates.Launched] = "flying_back",
+                [MocapStates.Knockdown] = "flying_back",
+                [MocapStates.GetUp] = "getting_up",
+                ["husanniang.5L"] = "jab",
+                ["husanniang.2L"] = "spear_crouch_slash",
+                ["husanniang.5H"] = "axe_horizontal",
+                ["husanniang.5HH"] = "axe_spin",
+                ["husanniang.6H"] = "axe_chop",
+                ["husanniang.2H"] = "sweep",
+                ["husanniang.jL"] = "kick_flying",
+                ["husanniang.jH"] = "spear_jump_attack",
+                ["husanniang.236L"] = "combo_punch",
+                ["husanniang.236H"] = "combo_punch",
+                ["husanniang.623L"] = "uppercut",
+                ["husanniang.623H"] = "uppercut",
+                ["husanniang.214L"] = "lasso_throw",
+                ["husanniang.214H"] = "lasso_throw",
+                ["husanniang.super"] = "spear_combo",
+            },
             // 鲁智深: same two-handed set swinging the 禅杖; 倒拔垂杨柳 (a grab) stays procedural.
             [CharacterIds.LuZhishen] = new Dictionary<string, string>
             {

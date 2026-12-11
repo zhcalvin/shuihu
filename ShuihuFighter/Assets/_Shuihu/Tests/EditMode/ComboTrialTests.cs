@@ -109,7 +109,7 @@ namespace Shuihu.Core.Tests
         [Test]
         public void Trials_ReferenceRealMoves()
         {
-            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui })
+            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.HuSanniang })
             {
                 var def = CharacterRegistry.Get(id);
                 Assert.That(ComboTrials.For(id).Count, Is.GreaterThanOrEqualTo(4), id);
@@ -124,7 +124,7 @@ namespace Shuihu.Core.Tests
 
         private static IEnumerable<TestCaseData> AllTrials()
         {
-            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui })
+            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.HuSanniang })
             {
                 foreach (var t in ComboTrials.For(id)) yield return new TestCaseData(t).SetName("Trial_IsPossible_" + t.Id);
             }

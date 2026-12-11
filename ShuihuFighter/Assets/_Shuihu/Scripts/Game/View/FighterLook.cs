@@ -38,6 +38,14 @@ namespace Shuihu.Game.View
                 Sash = new Color(0.75f, 0.12f, 0.10f), Weapon = Color.clear,
                 HeadbandColor = new Color(0.70f, 0.12f, 0.10f), TorsoWidth = 0.40f, SkirtLength = 0.30f,
             },
+            // 扈三娘: red robe, green sash, silver armor plates, two steel sabers.
+            [CharacterIds.HuSanniang] = new FighterLook
+            {
+                Robe = new Color(0.78f, 0.14f, 0.12f), Trousers = new Color(0.20f, 0.16f, 0.18f),
+                Skin = new Color(0.92f, 0.78f, 0.68f), Shoes = new Color(0.08f, 0.08f, 0.09f),
+                Sash = new Color(0.16f, 0.36f, 0.26f), Weapon = Color.clear,
+                HeadbandColor = Color.clear, TorsoWidth = 0.30f, SkirtLength = 0.45f,
+            },
             // 鲁智深: saffron monk robe, grey trousers, iron 水磨禅杖, bald.
             [CharacterIds.LuZhishen] = new FighterLook
             {

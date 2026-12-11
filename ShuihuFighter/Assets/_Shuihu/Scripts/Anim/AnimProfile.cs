@@ -94,6 +94,25 @@ namespace Shuihu.Anim
                 ["likui.214H"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
                 ["likui.super"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
             }),
+            // 扈三娘: a saber in each fist, cut like fast strikes; the rigged view adds the saber props.
+            [CharacterIds.HuSanniang] = new AnimProfile(CharacterIds.HuSanniang, 0.94f, new SkeletonDims().Scaled(0.94f), new Dictionary<string, MoveAnim>
+            {
+                ["husanniang.5L"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
+                ["husanniang.2L"] = new MoveAnim(StrikeStyle.LowKick, Effector.LeadFoot),
+                ["husanniang.5H"] = new MoveAnim(StrikeStyle.Straight, Effector.RearHand),
+                ["husanniang.6H"] = new MoveAnim(StrikeStyle.HighKick, Effector.LeadFoot, 0.8f, 0.4f),
+                ["husanniang.5HH"] = new MoveAnim(StrikeStyle.Straight, Effector.RearHand),
+                ["husanniang.2H"] = new MoveAnim(StrikeStyle.Sweep, Effector.LeadFoot),
+                ["husanniang.jL"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["husanniang.jH"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["husanniang.236L"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["husanniang.236H"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["husanniang.623L"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.85f),
+                ["husanniang.623H"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.85f),
+                ["husanniang.214L"] = new MoveAnim(StrikeStyle.Grab, Effector.LeadHand),
+                ["husanniang.214H"] = new MoveAnim(StrikeStyle.Grab, Effector.LeadHand),
+                ["husanniang.super"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+            }),
             [CharacterIds.LuZhishen] = new AnimProfile(CharacterIds.LuZhishen, 1.08f,
                 new SkeletonDims { WeaponLength = 1.9f, WeaponGrip = 0.58f }.Scaled(1.08f),
                 new Dictionary<string, MoveAnim>

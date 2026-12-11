@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Shuihu.Game.View
 {
     /// <summary>
-    /// A one-handed weapon in each fist (李逵's two 板斧). Each handle runs through its fist along the
+    /// A one-handed weapon in each fist (李逵's two 板斧, 扈三娘's 日月双刀). Each handle runs through its fist along the
     /// knuckle line with the head past the index finger; the blade is turned into the screen plane so
     /// the silhouette always reads. Works on top of mocap or procedural poses.
     /// </summary>
@@ -22,7 +22,13 @@ namespace Shuihu.Game.View
         private static readonly Dictionary<string, Spec> ByCharacter = new Dictionary<string, Spec>
         {
             [CharacterIds.LiKui] = new Spec("Props/axe_banfu", new Vector3(-0.097f, 0.580f, 0.809f), new Vector3(0.327f, 0.786f, -0.524f), 1.217f, 0.78f, 0.2f),
+            // 扈三娘's 日月双刀: the narrow end is the tip; the fist holds the cord-wrapped handle by the guard.
+            [CharacterIds.HuSanniang] = new Spec("Props/saber_riyue", new Vector3(-0.499f, -0.416f, 0.761f), new Vector3(-0.582f, -0.489f, -0.649f), 1.302f, 0.92f, 0.11f),
         };
+
+        /// <summary>How much of the handle's depth (toward / away from the camera) is kept: long blades
+        /// pointing at the camera vanish, so they are mostly turned into the screen plane.</summary>
+        private const float DepthKeep = 0.35f;
 
         private readonly Transform _left;
         private readonly Transform _right;
@@ -64,7 +70,8 @@ namespace Shuihu.Game.View
         private void PlaceOne(Transform weapon, Transform hand, Vector3 knuckles)
         {
             if (hand == null || knuckles.sqrMagnitude < 1e-6f) return;
-            var axis = knuckles.normalized;
+            var flat = new Vector3(knuckles.x, knuckles.y, knuckles.z * DepthKeep);
+            var axis = flat.sqrMagnitude > 1e-6f ? flat.normalized : knuckles.normalized;
             var blade = Vector3.Cross(axis, Vector3.forward);
             if (blade.sqrMagnitude < 1e-4f) blade = Vector3.up;
             var rotation = Quaternion.LookRotation(axis, blade.normalized) * _meshFrameInverse;

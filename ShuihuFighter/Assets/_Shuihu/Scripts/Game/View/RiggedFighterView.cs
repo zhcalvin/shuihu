@@ -237,6 +237,12 @@ namespace Shuihu.Game.View
             ApplyFlash();
         }
 
+        public Vector3? HandPosition(bool right)
+        {
+            var hand = _rig != null ? _rig.Hand(right) : null;
+            return hand != null ? hand.position : (Vector3?)null;
+        }
+
         private void ApplyFlash()
         {
             float now = Time.unscaledTime;

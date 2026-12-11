@@ -62,7 +62,7 @@ namespace Shuihu.Core.Modes
         /// <summary>Ending a stage below this share of health counts as near-fatal (重伤).</summary>
         private const int WoundedBelowPercent = 25;
 
-        private static readonly string[] Rotation = { CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.WuSong };
+        private static readonly string[] Rotation = { CharacterIds.LinChong, CharacterIds.HuSanniang, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.WuSong };
 
         private static int PlayerMax => CharacterRegistry.Get(PlayerId).MaxHealth;
 
@@ -71,7 +71,7 @@ namespace Shuihu.Core.Modes
         public static ChallengeStage StageFor(int number)
         {
             if (number < 1 || number > StageCount) throw new ArgumentOutOfRangeException(nameof(number), $"Stage must be 1..{StageCount}");
-            // Rotation 林冲 → 鲁智深 → 李逵 → 武松·影; the last bowl is always Wu Song's own shadow.
+            // Rotation 林冲 → 扈三娘 → 鲁智深 → 李逵 → 武松·影; the last bowl is always Wu Song's own shadow.
             string opponent = number == StageCount ? CharacterIds.WuSong : Rotation[(number - 1) % Rotation.Length];
             // Levels 1..8 spread over the stages, rounding up so the first steps come early.
             int span = StageCount - 1;
