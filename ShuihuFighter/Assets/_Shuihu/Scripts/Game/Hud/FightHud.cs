@@ -145,7 +145,8 @@ namespace Shuihu.Game.Hud
             GuiKit.Fill(GuiKit.S(Anchored(x, barW, pct, side)), pct < 0.25f ? new Color(1f, 0.45f, 0.2f) : Life);
 
             var anchor = side == 0 ? TextAnchor.UpperLeft : TextAnchor.UpperRight;
-            GuiKit.Text(new Rect(x, BarY + BarH + 6f, barW, 44f), Loc.CharacterName(f.CharacterId), 36, anchor, Ink);
+            bool mirrorCopy = side == 1 && s.P1.CharacterId == s.P2.CharacterId;
+            GuiKit.Text(new Rect(x, BarY + BarH + 6f, barW, 44f), Loc.CharacterName(f.CharacterId, mirrorCopy), 36, anchor, Ink);
 
             DrawMeter(f, side, x, barW);
             int wins = side == 0 ? s.P1Wins : s.P2Wins;

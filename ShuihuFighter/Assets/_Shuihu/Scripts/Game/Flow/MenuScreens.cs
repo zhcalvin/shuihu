@@ -78,7 +78,7 @@ namespace Shuihu.Game.Flow
             bool won = s.Winner == 0;
             string headline = Loc.T(draw ? "result.draw" : won ? "result.win" : "result.lose");
             MenuUi.Title(headline, 170f, 130, won ? MenuUi.Gold : draw ? MenuUi.Paper : MenuUi.Vermilion);
-            string names = Loc.CharacterName(s.P1.CharacterId) + "  vs  " + Loc.CharacterName(s.P2.CharacterId);
+            string names = Loc.CharacterName(s.P1.CharacterId) + "  vs  " + Loc.CharacterName(s.P2.CharacterId, s.P1.CharacterId == s.P2.CharacterId);
             MenuUi.Title(names, 360f, 44, MenuUi.Paper);
             MenuUi.Title(Loc.T("result.rounds", s.P1Wins, s.P2Wins), 430f, 40, MenuUi.Muted);
             float x = (w - ItemW) / 2f;

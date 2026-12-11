@@ -31,7 +31,7 @@ namespace Shuihu.Core.Data.Characters
                 StandHurtbox = BoxSpec.CenteredCm(60, 0, 170),
                 CrouchHurtbox = BoxSpec.CenteredCm(70, 0, 110),
                 AirHurtbox = BoxSpec.CenteredCm(56, 20, 130),
-                GroundPushbox = BoxSpec.CenteredCm(50, 0, 100),
+                GroundPushbox = BoxSpec.CenteredCm(66, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(50, 40, 110),
                 Moves = Index(moves.ToArray()),
                 Commands = new[]

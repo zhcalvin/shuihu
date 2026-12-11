@@ -146,7 +146,7 @@ namespace Shuihu.Game
             _fighters = new[]
             {
                 FighterViews.Create(_world, p1Character, 0),
-                FighterViews.Create(_world, p2Character, 1),
+                FighterViews.Create(_world, p2Character, 1, alternate: p1Character == p2Character),
             };
             _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters);
 

@@ -14,9 +14,10 @@ namespace Shuihu.Game.View
     public static class FighterViews
     {
         /// <summary>The rigged model if one was imported for the character, otherwise the grey-box mannequin.</summary>
-        public static IFighterView Create(Transform parent, string characterId, int player)
+        /// <param name="alternate">Second copy of the same character (mirror match): use the alternate colours.</param>
+        public static IFighterView Create(Transform parent, string characterId, int player, bool alternate = false)
         {
-            var rigged = RiggedFighterView.TryCreate(parent, characterId, player);
+            var rigged = RiggedFighterView.TryCreate(parent, characterId, player, alternate);
             return rigged != null ? rigged : FighterView.Create(parent, characterId, player);
         }
     }

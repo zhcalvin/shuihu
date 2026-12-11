@@ -132,6 +132,7 @@ namespace Shuihu.Game.Hud
                 "WASD 移動  J 輕  K 重  L 絕  I 怒(超必殺)  |  F5 出招表  F1 判定框  Esc 暫停",
                 "WASD move  J light  K heavy  L special  I super  |  F5 moves  F1 boxes  Esc pause",
             },
+            ["hud.shadow"] = new[] { "·影", "·影", " (Shadow)" },
             ["game.title"] = new[] { "水浒 · 梁山斗", "水滸 · 梁山鬥", "WATER MARGIN · LIANGSHAN DUEL" },
             ["game.subtitle"] = new[] { "替天行道　以武会友", "替天行道　以武會友", "Heroes of the Marsh" },
             ["menu.versus"] = new[] { "对战电脑", "對戰電腦", "VS CPU" },
@@ -228,5 +229,9 @@ namespace Shuihu.Game.Hud
         public static bool Has(string key) => key != null && Table.ContainsKey(key);
 
         public static string CharacterName(string characterId) => T("char." + characterId);
+
+        /// <summary>Name for a fighter; the second copy in a mirror match is the shadow (武松·影).</summary>
+        public static string CharacterName(string characterId, bool mirrorCopy) =>
+            mirrorCopy ? CharacterName(characterId) + T("hud.shadow") : CharacterName(characterId);
     }
 }

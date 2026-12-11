@@ -30,7 +30,7 @@ namespace Shuihu.Game.Flow
             MenuUi.Title(Loc.T("ch.stage", run.Stage) + "  /  " + ChallengeRules.StageCount, 310f, 76, MenuUi.Gold);
             float x = panel.x + 60f;
             float cw = panel.width - 120f;
-            MenuUi.Label(new Rect(x, 420f, cw, 50f), Loc.T("ch.opponent", Loc.CharacterName(stage.OpponentId)), 40, MenuUi.Paper);
+            MenuUi.Label(new Rect(x, 420f, cw, 50f), Loc.T("ch.opponent", Loc.CharacterName(stage.OpponentId, stage.OpponentId == ChallengeRules.PlayerId)), 40, MenuUi.Paper);
             MenuUi.Label(new Rect(x, 475f, cw, 44f), Loc.T("ch.level", stage.AiLevel) + "   " + MenuUi.Stars(stage.AiLevel, 8), 32, MenuUi.Paper);
             if (stage.CpuDamagePercent > 100)
                 MenuUi.Label(new Rect(x, 525f, cw, 44f), Loc.T("ch.damage", stage.CpuDamagePercent - 100), 32, MenuUi.Vermilion);
@@ -87,7 +87,7 @@ namespace Shuihu.Game.Flow
                 int slot = i - first;
                 float cx = panel.x + 40f + (slot % 2) * 530f;
                 float cy = panel.y + 20f + (slot / 2) * 66f;
-                string who = Loc.CharacterName(r.Stage.OpponentId);
+                string who = Loc.CharacterName(r.Stage.OpponentId, r.Stage.OpponentId == ChallengeRules.PlayerId);
                 string text = r.Outcome.Won
                     ? Loc.T("ch.stage", r.Stage.Number) + "  " + who + "   " + r.Score
                     : Loc.T("ch.stage", r.Stage.Number) + "  " + Loc.T("ch.lost", who);

@@ -29,6 +29,7 @@ namespace Shuihu.Game.View
         private MocapSet _mocapSet;
         private PoseBlender _blender;
         private GroundContact _ground;
+        private StrikeAligner _strikes;
         private bool _wasMocap;
         private Dictionary<string, float> _chestYaw = new Dictionary<string, float>();
         private float _yawOffset;
@@ -41,14 +42,22 @@ namespace Shuihu.Game.View
         private float _flashUntil;
         private bool _tinted;
 
-        public static RiggedFighterView TryCreate(Transform parent, string characterId, int player)
+        /// <summary>Mirror-match colours: the copy wears a darker, indigo-dyed outfit (武松·影).</summary>
+        private static readonly Color AlternateTint = new Color(0.5f, 0.58f, 0.95f);
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        public static RiggedFighterView TryCreate(Transform parent, string characterId, int player, bool alternate = false)
         {
             var prefab = Resources.Load<GameObject>("Characters/" + characterId);
             if (prefab == null) return null;
             var go = new GameObject($"Fighter P{player + 1} ({characterId}, rigged)");
             go.transform.SetParent(parent, false);
             var view = go.AddComponent<RiggedFighterView>();
-            if (view.Build(prefab, characterId)) return view;
+            if (view.Build(prefab, characterId))
+            {
+                if (alternate) view.Tint(AlternateTint);
+                return view;
+            }
             Destroy(go);
             return null;
         }
@@ -79,6 +88,7 @@ namespace Shuihu.Game.View
             _weapon = WeaponProp.TryCreate(transform, characterId, _profile.Dims);
             _blender = new PoseBlender(_rig.Hips);
             _ground = new GroundContact(_pivot, model, animator);
+            _strikes = new StrikeAligner(animator);
             _animator = animator;
             _characterId = characterId;
             _mocapReadyFrame = Time.frameCount + 2;
@@ -122,6 +132,18 @@ namespace Shuihu.Game.View
             var p = _animator.GetBoneTransform(pinky);
             var i = _animator.GetBoneTransform(index);
             return p != null && i != null ? (i.position - p.position).normalized : Vector3.zero;
+        }
+
+        /// <summary>Multiplies every body material's base colour (materials are per-instance already).</summary>
+        private void Tint(Color tint)
+        {
+            foreach (var r in _renderers)
+            {
+                foreach (var m in r.materials)
+                {
+                    if (m.HasProperty(BaseColorId)) m.SetColor(BaseColorId, m.GetColor(BaseColorId) * tint);
+                }
+            }
         }
 
         /// <summary>Per-instance materials with emission on (black), so a hit can make the body glow.</summary>
@@ -169,6 +191,7 @@ namespace Shuihu.Game.View
                 _blender.Apply();
                 bool standing = !f.Airborne && f.Action != FighterAction.Knockdown && f.Action != FighterAction.Launched;
                 _ground.Apply(standing);
+                _strikes.Apply(f, _profile);
                 if (_weapon != null)
                 {
                     var aim = WeaponAim.For(f);
