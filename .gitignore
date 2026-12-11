@@ -44,3 +44,6 @@ ShuihuFighter/Assets/_Recovery.meta
 __pycache__/
 .pytest_cache/
 .coverage
+
+# Throwaway editor probe scripts
+ShuihuFighter/AgentScripts/

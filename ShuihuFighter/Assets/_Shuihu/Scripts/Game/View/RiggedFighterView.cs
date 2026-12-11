@@ -28,6 +28,7 @@ namespace Shuihu.Game.View
         private MocapPlayer _mocap;
         private MocapSet _mocapSet;
         private PoseBlender _blender;
+        private GroundContact _ground;
         private bool _wasMocap;
         private Dictionary<string, float> _chestYaw = new Dictionary<string, float>();
         private float _yawOffset;
@@ -77,6 +78,7 @@ namespace Shuihu.Game.View
             _block = new MaterialPropertyBlock();
             _weapon = WeaponProp.TryCreate(transform, characterId, _profile.Dims);
             _blender = new PoseBlender(_rig.Hips);
+            _ground = new GroundContact(_pivot, model, animator);
             _animator = animator;
             _characterId = characterId;
             _mocapReadyFrame = Time.frameCount + 2;
@@ -165,6 +167,8 @@ namespace Shuihu.Game.View
             {
                 _mocap.Play(clip);
                 _blender.Apply();
+                bool standing = !f.Airborne && f.Action != FighterAction.Knockdown && f.Action != FighterAction.Launched;
+                _ground.Apply(standing);
                 if (_weapon != null)
                 {
                     var aim = WeaponAim.For(f);
@@ -179,6 +183,7 @@ namespace Shuihu.Game.View
                 bool leadIsRight = facing > 0f;
                 _rig.Apply(bones, facing, pose[Shuihu.Anim.Joint.Root], leadIsRight);
                 _blender.Apply();
+                _ground.PlantProcedural(_rig.Hips, !f.Airborne && f.Action != FighterAction.Knockdown && f.Action != FighterAction.Launched);
                 _weapon?.Place(bones[(int)Bone.Weapon], facing, _rig.Hand(leadIsRight));
             }
             ApplyFlash();
