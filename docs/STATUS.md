@@ -7,9 +7,9 @@
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 210/210（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 211/211（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
-| 核心测试（Unity 外，dotnet） | PASS 207/207 | `cd tests/Shuihu.Core.Tests && dotnet test` |
+| 核心测试（Unity 外，dotnet） | PASS 208/208 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 25/25，覆盖率 99% | `pytest tools/tripo/tests` |
 | 连段挑战可完成性 | PASS 13/13（含林冲 4 个）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
@@ -47,7 +47,7 @@
 - **水泊梁山场景**：AI 绘制的全景背景（替天行道旗，已人工检查四字顺序正确）、近处湖面、木栈台地面、战鼓和兵器架，加上夕阳光照。
 - 美术导入：菜单 Shuihu → 导入美术资源（解出贴图、建 URP 材质、重映射）。
 - 第一版本对战阵容是武松 vs 林冲；鲁智深的数据和测试保留，暂不在默认阵容里。
-- Tripo 累计花费约 $2.2（余额 $7.80）。
+- Tripo 累计花费约 $2.9（余额 $7.10）。
 
 ## 2026-12-11 打磨：架势、打击感、弹墙/弹地
 
@@ -95,6 +95,14 @@
 - **武松动捕出招对齐**：逐招在命中帧冻结测量拳脚到判定框的距离，原来 6 招偏差 13–55 cm（刺拳、追击上勾偏高，旋风腿命中时脚还在地上，飞脚、鸳鸯脚够不到）。新增两节骨骼 IK（`LimbIk` + `StrikeAligner`）：命中前 6 帧开始，把离判定框最近的拳/脚平滑拉进框内，收招时放开。现在 15 招全部在框内（最大偏差 2 cm），截图检查姿势自然。
 - **近身穿插**：站立推挤盒加宽（武松 50→66 cm，林冲 54→70 cm），空中推挤盒不变，仍可跳过对手打逆向。
 - **镜像对战**：同一角色对打时，对手换成靛色"影"配色，名字显示为"武松·影"（十八碗里每第三关）。
+
+## 2026-12-11 音效、字体、改名、鲁智深
+
+- **音效**：Kenney Impact Sounds（CC0，782 KB，从 kenney.nl 下载，许可证在 `Assets/_Shuihu/ThirdParty/`）。选了 35 个录音放在 `Resources/Audio/`：轻/中击、重击 + 身体闷响、防御、倒地/弹墙（木板）、超必杀钟声、落地脚步。重击和超必杀在录音下面叠一层合成低音增加分量；风声和开场鼓仍用合成。缺录音时自动退回合成音。
+- **字体**：思源黑体 CN Bold（Source Han Sans，SIL OFL，8.2 MB，来自 adobe-fonts 官方 GitHub release 分支），`Resources/Fonts/`。HUD 和菜单全部改用它。已检查三种语言用到的 3802 个字符全部有字形。
+- **改名**：应用名统一为「水浒·梁山斗」（和标题画面一致）。
+- **鲁智深**（第三个角色）：Tripo 生成一个版本（光头、络腮胡、念珠、袒露右臂花绣、赭色僧袍）+ 水磨禅杖（一头月牙一头铲），共花 $0.70（余额 $7.10）。动捕沿用双手兵器动作，另下载 Great Sword Power Slash（横扫禅杖）和 High Spin Attack（旋风禅杖）；倒拔垂杨柳（投技）保留程序姿势。模型腿短身粗，按腿长缩放会变成巨人，所以加了身高上限（头顶 2.05 m × 体型系数，鲁智深 2.14 m）。
+  - 对战电脑可选鲁智深；十八碗对手轮换：林冲 → 鲁智深 → 武松·影。
 
 ## 已知问题 / 风险
 

@@ -69,7 +69,8 @@ namespace Shuihu.Core.Modes
         public static ChallengeStage StageFor(int number)
         {
             if (number < 1 || number > StageCount) throw new ArgumentOutOfRangeException(nameof(number), $"Stage must be 1..{StageCount}");
-            string opponent = number % 3 == 0 ? CharacterIds.WuSong : CharacterIds.LinChong;
+            // Rotation: 林冲, 鲁智深, then a shadow 武松 every third bowl.
+            string opponent = number % 3 == 1 ? CharacterIds.LinChong : number % 3 == 2 ? CharacterIds.LuZhishen : CharacterIds.WuSong;
             // Levels 1..8 spread over the stages, rounding up so the first steps come early.
             int span = StageCount - 1;
             int level = 1 + ((number - 1) * (AI.CpuProfiles.MaxLevel - 1) + span / 2) / span;

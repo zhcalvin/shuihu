@@ -19,6 +19,8 @@ namespace Shuihu.Game.View
         private static readonly Dictionary<string, Spec> ByCharacter = new Dictionary<string, Spec>
         {
             [CharacterIds.LinChong] = new Spec("Props/spear_shemao", new Vector3(0f, -0.655f, 0.756f), 1.322f),
+            // 鲁智深's 水磨禅杖: spade head forward, crescent blade at the butt.
+            [CharacterIds.LuZhishen] = new Spec("Props/staff_chanzhang", new Vector3(-0.272f, -0.655f, 0.705f), 1.387f),
         };
 
         private readonly Transform _root;

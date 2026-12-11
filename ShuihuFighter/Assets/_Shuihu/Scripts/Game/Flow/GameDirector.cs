@@ -27,7 +27,7 @@ namespace Shuihu.Game.Flow
         private const string BestStagesKey = "shuihu.challenge.bestStages";
         private const string BestScoreKey = "shuihu.challenge.bestScore";
 
-        private static readonly string[] Roster = { CharacterIds.WuSong, CharacterIds.LinChong };
+        private static readonly string[] Roster = { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen };
 
         private FightController _fight;
         private Screen _screen;
@@ -73,8 +73,8 @@ namespace Shuihu.Game.Flow
         private void StartAttract()
         {
             _attractRound++;
-            var p1 = Roster[_attractRound % 2];
-            var p2 = Roster[(_attractRound + 1) % 2];
+            var p1 = Roster[_attractRound % Roster.Length];
+            var p2 = Roster[(_attractRound + 1) % Roster.Length];
             _fight.Begin(FightSetup.Attract(p1, p2));
         }
 

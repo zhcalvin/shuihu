@@ -13,6 +13,9 @@ namespace Shuihu.Game.View
     {
         /// <summary>Degrees the model turns toward the camera (fighting-game 3/4 view).</summary>
         private const float TurnToCamera = 35f;
+        /// <summary>Head-top height (m) of a 1.0-scale fighter, matching 武松.</summary>
+        private const float ReferenceTopHeight = 2.05f;
+        private const float HeightTolerance = 1.05f;
         /// <summary>Seconds for the body's yaw to settle when a clip with a different stance angle starts.</summary>
         private const float YawSettleSeconds = 0.06f;
         private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
@@ -74,6 +77,7 @@ namespace Shuihu.Game.View
             var probe = RigRetarget.TryBind(_pivot, model);
             if (probe == null || probe.LegLength <= 0.01f) return false;
             model.localScale *= _profile.Dims.LegReach / probe.LegLength;
+            CapHeight(model);
             _rig = RigRetarget.TryBind(_pivot, model);
 
             var animator = model.GetComponent<Animator>();
@@ -93,6 +97,23 @@ namespace Shuihu.Game.View
             _characterId = characterId;
             _mocapReadyFrame = Time.frameCount + 2;
             return true;
+        }
+
+        /// <summary>
+        /// Scaling by leg length suits realistic proportions; a stocky, short-legged model (鲁智深) would
+        /// end up a giant. Cap the head-top height at the reference height times the character's size.
+        /// </summary>
+        private void CapHeight(Transform model)
+        {
+            Transform top = null;
+            foreach (var t in model.GetComponentsInChildren<Transform>())
+            {
+                if (t.name.EndsWith("HeadTop_End")) top = t;
+            }
+            if (top == null) return;
+            float height = top.position.y - _pivot.position.y;
+            float max = ReferenceTopHeight * _profile.Scale;
+            if (height > max * HeightTolerance) model.localScale *= max / height;
         }
 
         /// <summary>Mocap for the states/moves that have a downloaded clip; procedural poses for the rest.</summary>

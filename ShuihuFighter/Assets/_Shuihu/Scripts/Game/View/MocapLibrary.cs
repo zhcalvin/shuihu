@@ -74,6 +74,31 @@ namespace Shuihu.Game.View
                 ["linchong.jH"] = "spear_jump_attack",
                 ["linchong.super"] = "spear_combo",
             },
+            // 鲁智深: same two-handed set swinging the 禅杖; 倒拔垂杨柳 (a grab) stays procedural.
+            [CharacterIds.LuZhishen] = new Dictionary<string, string>
+            {
+                [MocapStates.Idle] = "spear_idle",
+                [MocapStates.Walk] = "spear_walk",
+                [MocapStates.Crouch] = "spear_crouch",
+                [MocapStates.Jump] = "spear_jump",
+                [MocapStates.Block] = "spear_block",
+                [MocapStates.BlockCrouch] = "spear_block_low",
+                [MocapStates.Hit] = "hit_head",
+                [MocapStates.Launched] = "flying_back",
+                [MocapStates.Knockdown] = "flying_back",
+                [MocapStates.GetUp] = "getting_up",
+                ["luzhishen.5L"] = "spear_thrust",
+                ["luzhishen.2L"] = "spear_crouch_slash",
+                ["luzhishen.5H"] = "staff_power",
+                ["luzhishen.6H"] = "spear_chop",
+                ["luzhishen.5HH"] = "spear_low",
+                ["luzhishen.2H"] = "spear_low",
+                ["luzhishen.jL"] = "kick_flying",
+                ["luzhishen.jH"] = "spear_jump_attack",
+                ["luzhishen.236L"] = "staff_spin",
+                ["luzhishen.236H"] = "staff_spin",
+                ["luzhishen.super"] = "spear_combo",
+            },
         };
 
         public static IEnumerable<string> ClipNames(string characterId) =>
