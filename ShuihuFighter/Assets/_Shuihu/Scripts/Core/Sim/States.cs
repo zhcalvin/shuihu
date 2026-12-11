@@ -89,6 +89,16 @@ namespace Shuihu.Core.Sim
         public int StartDistance { get; init; } = Units.Cm(300);
         public int IntroFrames { get; init; } = 100;
         public int RoundOverFrames { get; init; } = 210;
+        /// <summary>Damage dealt by each side, in percent (challenge mode makes later CPUs hit harder).</summary>
+        public int P1DamagePercent { get; init; } = 100;
+        public int P2DamagePercent { get; init; } = 100;
+        /// <summary>Health each side starts with; 0 = full (challenge mode carries wounds between stages).</summary>
+        public int P1StartHealth { get; init; }
+        public int P2StartHealth { get; init; }
+
+        public int DamagePercentOf(int player) => player == 0 ? P1DamagePercent : P2DamagePercent;
+
+        public int StartHealthOf(int player) => player == 0 ? P1StartHealth : P2StartHealth;
 
         public static MatchConfig Default { get; } = new MatchConfig();
 

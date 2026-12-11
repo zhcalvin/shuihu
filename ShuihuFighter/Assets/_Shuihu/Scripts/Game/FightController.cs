@@ -5,6 +5,7 @@ using Shuihu.Core.Data;
 using Shuihu.Core.Sim;
 using Shuihu.Core.Training;
 using Shuihu.Game.Feel;
+using Shuihu.Game.Flow;
 using Shuihu.Game.Hud;
 using Shuihu.Game.Input;
 using Shuihu.Game.View;
@@ -13,9 +14,10 @@ using UnityEngine;
 namespace Shuihu.Game
 {
     /// <summary>
-    /// Entry point. Builds the grey-box scene in code, then runs the deterministic simulation at a
-    /// fixed 60 Hz (independent of render rate) and feeds its state to the views. Drop this on an
-    /// empty GameObject, or use the menu Shuihu → 创建原型场景.
+    /// Runs one fight: builds the stage, then the deterministic simulation at a fixed 60 Hz
+    /// (independent of render rate), feeding its state to the views and HUD. Which fight to run
+    /// comes from a <see cref="FightSetup"/>, chosen by the <see cref="GameDirector"/> menus (added
+    /// automatically). Drop this on an empty GameObject, or use the menu Shuihu → 创建原型场景.
     /// </summary>
     public sealed class FightController : MonoBehaviour
     {
@@ -25,7 +27,11 @@ namespace Shuihu.Game
         [SerializeField] private string p1Character = CharacterIds.WuSong;
         [SerializeField] private string p2Character = CharacterIds.LinChong;
         [SerializeField] private bool startInTraining = true;
-        [SerializeField, Range(1, 5)] private int cpuDifficulty = 3;
+        [SerializeField, Range(1, CpuProfiles.MaxLevel)] private int cpuDifficulty = 3;
+        [Tooltip("Add the title / mode-select menus. Off = boot straight into a fight (tests, tools).")]
+        [SerializeField] private bool withMenus = true;
+
+        private FightSetup _setup;
 
         private MatchState _state;
         private CpuBrain _cpu;
@@ -50,13 +56,39 @@ namespace Shuihu.Game
         /// <summary>Attract / demo mode: the CPU also plays P1. Toggle at any time.</summary>
         public bool P1IsCpu { get; set; }
 
-        /// <summary>Starts a new match in versus (CPU opponent) or training mode.</summary>
+        /// <summary>The fight being played.</summary>
+        public FightSetup Setup => _setup;
+
+        /// <summary>False hides the fight HUD (attract mode behind the menus).</summary>
+        public bool HudVisible { get; set; } = true;
+
+        /// <summary>The player chose "back to menu" in the pause menu.</summary>
+        public event Action MenuRequested;
+
+        /// <summary>Starts a new match in versus (CPU opponent) or training mode with the current fighters.</summary>
         public void Restart(bool training)
         {
-            _training = training;
+            var setup = training
+                ? FightSetup.Training(p1Character, p2Character)
+                : FightSetup.Versus(p1Character, p2Character, cpuDifficulty);
+            Begin(setup with { P1IsCpu = P1IsCpu });
+        }
+
+        /// <summary>Starts the fight described by <paramref name="setup"/>.</summary>
+        public void Begin(FightSetup setup)
+        {
+            _setup = setup ?? throw new ArgumentNullException(nameof(setup));
+            p1Character = setup.P1;
+            p2Character = setup.P2;
+            _training = setup.IsTraining;
+            P1IsCpu = setup.P1IsCpu;
             _paused = false;
+            _showMoveList = false;
+            _trialIndex = -1;
             StartMatch();
         }
+
+        public void SetPaused(bool paused) => _paused = paused;
 
         private PlayerInputReader _input;
         private CameraRig _camera;
@@ -76,10 +108,14 @@ namespace Shuihu.Game
             Loc.Init();
 
             _training = startInTraining;
+            _setup = startInTraining
+                ? FightSetup.Training(p1Character, p2Character)
+                : FightSetup.Versus(p1Character, p2Character, cpuDifficulty);
             _input = new PlayerInputReader();
             _hud = new FightHud();
             BuildStaticWorld();
             StartMatch();
+            if (withMenus && GetComponent<GameDirector>() == null) gameObject.AddComponent<GameDirector>();
         }
 
         private void BuildStaticWorld()
@@ -114,10 +150,9 @@ namespace Shuihu.Game
             };
             _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters);
 
-            var config = _training ? MatchConfig.Training : MatchConfig.Default;
-            _state = MatchFactory.Create(p1Character, p2Character, config);
-            _cpu = CpuBrain.Create(_training ? _dummyMode : CpuMode.Fighter, cpuDifficulty, _seed++);
-            _p1Cpu = CpuBrain.Create(CpuMode.Fighter, cpuDifficulty, _seed++);
+            _state = MatchFactory.Create(p1Character, p2Character, _setup.Config);
+            _cpu = CpuBrain.Create(_training ? _dummyMode : CpuMode.Fighter, _setup.CpuLevel, _seed++);
+            _p1Cpu = CpuBrain.Create(CpuMode.Fighter, _setup.CpuLevel, _seed++);
             _advantage = new FrameAdvantageTracker();
             _accumulator = 0f;
             _error = null;
@@ -186,7 +221,8 @@ namespace Shuihu.Game
         private void OnGUI()
         {
             if (_hud == null || _state == null) return; // not booted yet, or a script reload during Play mode
-            var ctx = new HudContext(_training, _paused, _hitboxes.Visible, _dummyMode, _advantage, _error);
+            if (!HudVisible) return;
+            var ctx = new HudContext(_training, _paused, _hitboxes.Visible, _dummyMode, _advantage, _error, withMenus);
             var action = _hud.Draw(_state, ctx);
             if (!_paused) DrawTrainingPanels();
             if (!_paused) _input.Touch.Draw();
@@ -195,10 +231,11 @@ namespace Shuihu.Game
 
         private void HandleShortcuts()
         {
+            if (!HudVisible) return; // attract mode behind the menus: the director owns the keys
             if (PlatformInput.WasPressed(GameKey.Pause)) Apply(_paused ? HudAction.Resume : HudAction.Pause);
-            if (PlatformInput.WasPressed(GameKey.Restart)) Apply(HudAction.Restart);
-            if (PlatformInput.WasPressed(GameKey.SwitchMode)) Apply(HudAction.SwitchMode);
-            if (PlatformInput.WasPressed(GameKey.SwapCharacters)) Apply(HudAction.Swap);
+            if (_training && PlatformInput.WasPressed(GameKey.Restart)) Apply(HudAction.Restart);
+            if (_training && !withMenus && PlatformInput.WasPressed(GameKey.SwitchMode)) Apply(HudAction.SwitchMode);
+            if (_training && PlatformInput.WasPressed(GameKey.SwapCharacters)) Apply(HudAction.Swap);
             if (PlatformInput.WasPressed(GameKey.ToggleHitboxes)) Apply(HudAction.ToggleHitboxes);
             if (PlatformInput.WasPressed(GameKey.CycleDummy)) Apply(HudAction.CycleDummy);
             if (PlatformInput.WasPressed(GameKey.Language)) Apply(HudAction.Language);
@@ -218,14 +255,14 @@ namespace Shuihu.Game
                     StartMatch();
                     break;
                 case HudAction.SwitchMode:
-                    _training = !_training;
-                    _paused = false;
-                    StartMatch();
+                    Restart(!_training);
                     break;
                 case HudAction.Swap:
-                    (p1Character, p2Character) = (p2Character, p1Character);
+                    Begin(_setup with { P1 = p2Character, P2 = p1Character });
+                    break;
+                case HudAction.Menu:
                     _paused = false;
-                    StartMatch();
+                    MenuRequested?.Invoke();
                     break;
                 case HudAction.ToggleHitboxes: _hitboxes.Visible = !_hitboxes.Visible; break;
                 case HudAction.CycleDummy:

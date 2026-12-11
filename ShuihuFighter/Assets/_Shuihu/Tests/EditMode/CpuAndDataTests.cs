@@ -95,7 +95,7 @@ namespace Shuihu.Core.Tests
         public void Brain_RejectsInvalidDifficulty()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => CpuBrain.Create(CpuMode.Fighter, 0, 1));
-            Assert.Throws<ArgumentOutOfRangeException>(() => CpuBrain.Create(CpuMode.Fighter, 6, 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => CpuBrain.Create(CpuMode.Fighter, CpuProfiles.MaxLevel + 1, 1));
         }
 
         [Test]

@@ -25,7 +25,11 @@ namespace Shuihu.PlayModeTests
         private FightController Boot()
         {
             _root = new GameObject("Shuihu Fight (test)");
-            return _root.AddComponent<FightController>();
+            var fight = _root.AddComponent<FightController>();
+            // Boot straight into the fight: no title menu / attract demo.
+            var director = _root.GetComponent<Shuihu.Game.Flow.GameDirector>();
+            if (director != null) Object.DestroyImmediate(director);
+            return fight;
         }
 
         [UnityTest]

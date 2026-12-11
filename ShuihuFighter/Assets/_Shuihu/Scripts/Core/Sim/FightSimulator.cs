@@ -117,7 +117,7 @@ namespace Shuihu.Core.Sim
                 CharacterId = characterId,
                 X = player == 0 ? -config.StartDistance / 2 : config.StartDistance / 2,
                 Facing = player == 0 ? 1 : -1,
-                Health = def.MaxHealth,
+                Health = config.StartHealthOf(player) > 0 ? Math.Min(config.StartHealthOf(player), def.MaxHealth) : def.MaxHealth,
                 Meter = config.IsTraining ? CombatTuning.MaxMeter : 0,
             };
         }

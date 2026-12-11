@@ -14,6 +14,7 @@ namespace Shuihu.Game.Input
         Light, Heavy, Special, SuperShortcut,
         ToggleHitboxes, CycleDummy, ToggleTouch, Restart, Pause, SwitchMode, SwapCharacters, Language,
         MoveList, NextTrial,
+        Confirm, Back,
     }
 
     public readonly struct TouchPoint
@@ -71,6 +72,8 @@ namespace Shuihu.Game.Input
                 case GameKey.Language: return new[] { Key.F4 };
                 case GameKey.MoveList: return new[] { Key.F5 };
                 case GameKey.NextTrial: return new[] { Key.T };
+                case GameKey.Confirm: return new[] { Key.Enter, Key.Space, Key.J, Key.NumpadEnter };
+                case GameKey.Back: return new[] { Key.Escape, Key.Backspace, Key.K };
                 default: return new Key[0];
             }
         }
@@ -161,6 +164,8 @@ namespace Shuihu.Game.Input
                 case GameKey.Language: return new[] { KeyCode.F4 };
                 case GameKey.MoveList: return new[] { KeyCode.F5 };
                 case GameKey.NextTrial: return new[] { KeyCode.T };
+                case GameKey.Confirm: return new[] { KeyCode.Return, KeyCode.Space, KeyCode.J, KeyCode.KeypadEnter };
+                case GameKey.Back: return new[] { KeyCode.Escape, KeyCode.Backspace, KeyCode.K };
                 default: return new KeyCode[0];
             }
         }

@@ -132,10 +132,11 @@ namespace Shuihu.Core.Sim
             };
         }
 
-        private static int ScaledDamage(FighterState attacker, FighterState defender, Contact c)
+        private static int ScaledDamage(FighterState attacker, FighterState defender, Contact c, MatchConfig config)
         {
             int scale = CombatTuning.ComboScalePercent(defender.ComboHits, c.Move.Kind);
             int dmg = c.Window.Props.Damage * attacker.DamagePercent / 100 * scale / 100;
+            dmg = dmg * config.DamagePercentOf(attacker.Player) / 100;
             return c.Counter ? dmg * CombatTuning.CounterDamagePercent / 100 : dmg;
         }
 
@@ -156,7 +157,7 @@ namespace Shuihu.Core.Sim
         private static Applied ApplyHit(FighterState attacker, FighterState defender, Contact c, MatchConfig config)
         {
             var p = c.Window.Props;
-            int damage = ScaledDamage(attacker, defender, c);
+            int damage = ScaledDamage(attacker, defender, c, config);
             var struck = Struck(defender, damage, p.MeterGain, config);
             bool launch = defender.Airborne || p.Knockdown || p.LaunchVy > 0 || p.GroundBounce || p.WallBounce;
 
@@ -206,7 +207,7 @@ namespace Shuihu.Core.Sim
                 StunFrames = p.Blockstun,
                 Crouching = GuardDirection(defender, attacker) == 1,
                 PushVelocity = p.Pushback * CombatTuning.BlockPushbackPercent / 100 * attacker.Facing,
-                Health = HealthAfter(defender.Health, p.ChipDamage, true),
+                Health = HealthAfter(defender.Health, p.ChipDamage * config.DamagePercentOf(attacker.Player) / 100, true),
                 Meter = AddMeter(defender.Meter, p.MeterGain / 4),
             };
             int hitstop = Math.Max(CombatTuning.MinHitstop, CombatTuning.HitstopFor(p.Strength) - CombatTuning.BlockHitstopReduction);
@@ -217,7 +218,7 @@ namespace Shuihu.Core.Sim
         private static Applied ApplyThrow(FighterState attacker, FighterState defender, Contact c, MatchConfig config)
         {
             var p = c.Window.Props;
-            int damage = ScaledDamage(attacker, defender, c);
+            int damage = ScaledDamage(attacker, defender, c, config);
             var thrown = Struck(defender, damage, p.MeterGain, config) with
             {
                 Action = FighterAction.Launched,

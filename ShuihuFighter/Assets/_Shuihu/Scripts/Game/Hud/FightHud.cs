@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Shuihu.Game.Hud
 {
-    public enum HudAction { None, Pause, Resume, Restart, SwitchMode, Swap, ToggleHitboxes, CycleDummy, Language, MoveList, NextTrial }
+    public enum HudAction { None, Pause, Resume, Restart, SwitchMode, Swap, ToggleHitboxes, CycleDummy, Language, MoveList, NextTrial, Menu }
 
     public sealed record HudContext(
         bool Training,
@@ -13,7 +13,8 @@ namespace Shuihu.Game.Hud
         bool HitboxesVisible,
         CpuMode DummyMode,
         FrameAdvantageTracker Advantage,
-        string Error);
+        string Error,
+        bool WithMenus = false);
 
     /// <summary>Grey-box fighting HUD drawn with OnGUI in 1080p reference units.</summary>
     public sealed class FightHud
@@ -120,12 +121,12 @@ namespace Shuihu.Game.Hud
             DrawCombos(w);
             DrawBanners(w);
             if (ctx.Training) DrawTraining(ctx);
-            if (!Application.isMobilePlatform) GuiKit.Text(new Rect(0, 1030, w, 40), Loc.T("hud.help"), 22, TextAnchor.MiddleCenter, new Color(0.15f, 0.15f, 0.15f, 0.85f), false);
+            if (!Application.isMobilePlatform) GuiKit.Text(new Rect(0, 1030, w, 40), Loc.T(ctx.Training ? "hud.help" : "hud.help.fight"), 22, TextAnchor.MiddleCenter, new Color(0.15f, 0.15f, 0.15f, 0.85f), false);
             if (ctx.Error != null) GuiKit.Text(new Rect(0, 560, w, 60), ctx.Error, 28, TextAnchor.MiddleCenter, Color.red);
 
             if (ctx.Paused) return DrawPauseMenu(ctx, w);
             if (GuiKit.Button(new Rect(w / 2f - 45f, 128f, 90f, 64f), "II")) return HudAction.Pause;
-            if (s.Phase == MatchPhase.MatchOver && GuiKit.Button(new Rect(w / 2f - 160f, 680f, 320f, 90f), Loc.T("hud.restart"), 40))
+            if (!ctx.WithMenus && s.Phase == MatchPhase.MatchOver && GuiKit.Button(new Rect(w / 2f - 160f, 680f, 320f, 90f), Loc.T("hud.restart"), 40))
                 return HudAction.Restart;
             return HudAction.None;
         }
@@ -252,9 +253,16 @@ namespace Shuihu.Game.Hud
             int row = 0;
             if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.resume"), 36)) return HudAction.Resume;
             if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.restart"), 36)) return HudAction.Restart;
-            string mode = Loc.T("hud.switchmode") + " (" + Loc.T(ctx.Training ? "hud.versus" : "hud.training") + ")";
-            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), mode, 32)) return HudAction.SwitchMode;
-            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.swap"), 36)) return HudAction.Swap;
+            if (ctx.WithMenus)
+            {
+                if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("menu.backtomenu"), 36)) return HudAction.Menu;
+            }
+            else
+            {
+                string mode = Loc.T("hud.switchmode") + " (" + Loc.T(ctx.Training ? "hud.versus" : "hud.training") + ")";
+                if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), mode, 32)) return HudAction.SwitchMode;
+            }
+            if (ctx.Training && GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.swap"), 36)) return HudAction.Swap;
             if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.movelist"), 36)) return HudAction.MoveList;
             if (ctx.Training && GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.trials"), 36)) return HudAction.NextTrial;
             string boxes = Loc.T("hud.hitboxes") + (ctx.HitboxesVisible ? " ✓" : "");

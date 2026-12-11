@@ -126,6 +126,68 @@ namespace Shuihu.Game.Hud
             ["touch.heavy"] = new[] { "重", "重", "H" },
             ["touch.special"] = new[] { "绝", "絕", "S" },
             ["touch.super"] = new[] { "怒", "怒", "SP" },
+            ["hud.help.fight"] = new[]
+            {
+                "WASD 移动  J 轻  K 重  L 绝  I 怒(超必杀)  |  F5 出招表  F1 判定框  Esc 暂停",
+                "WASD 移動  J 輕  K 重  L 絕  I 怒(超必殺)  |  F5 出招表  F1 判定框  Esc 暫停",
+                "WASD move  J light  K heavy  L special  I super  |  F5 moves  F1 boxes  Esc pause",
+            },
+            ["game.title"] = new[] { "水浒 · 梁山斗", "水滸 · 梁山鬥", "WATER MARGIN · LIANGSHAN DUEL" },
+            ["game.subtitle"] = new[] { "替天行道　以武会友", "替天行道　以武會友", "Heroes of the Marsh" },
+            ["menu.versus"] = new[] { "对战电脑", "對戰電腦", "VS CPU" },
+            ["menu.challenge"] = new[] { "十八碗闯关", "十八碗闖關", "The Eighteen Bowls" },
+            ["menu.training"] = new[] { "训练模式", "訓練模式", "Training" },
+            ["menu.language"] = new[] { "语言：简体中文", "語言：繁體中文", "Language: English" },
+            ["menu.quit"] = new[] { "退出游戏", "退出遊戲", "Quit" },
+            ["menu.backtomenu"] = new[] { "返回主菜单", "返回主選單", "Main menu" },
+            ["menu.hint"] = new[] { "↑↓ 选择　←→ 调整　J / 回车 确定　K / Esc 返回", "↑↓ 選擇　←→ 調整　J / Enter 確定　K / Esc 返回", "↑↓ select   ←→ change   J / Enter confirm   K / Esc back" },
+            ["setup.title"] = new[] { "对战设定", "對戰設定", "VERSUS SETUP" },
+            ["setup.player"] = new[] { "我方", "我方", "You" },
+            ["setup.cpu"] = new[] { "对手", "對手", "Opponent" },
+            ["setup.difficulty"] = new[] { "难度", "難度", "Difficulty" },
+            ["setup.start"] = new[] { "开战！", "開戰！", "FIGHT!" },
+            ["setup.back"] = new[] { "返回", "返回", "Back" },
+            ["diff.Easy"] = new[] { "简单", "簡單", "Easy" },
+            ["diff.Normal"] = new[] { "普通", "普通", "Normal" },
+            ["diff.Hard"] = new[] { "困难", "困難", "Hard" },
+            ["diff.Master"] = new[] { "宗师", "宗師", "Master" },
+            ["diff.desc.Easy"] = new[] { "反应慢，很少防御，只出单招", "反應慢，很少防禦，只出單招", "Slow, rarely blocks, single hits only" },
+            ["diff.desc.Normal"] = new[] { "会防御，偶尔连段", "會防禦，偶爾連段", "Blocks sometimes, some combos" },
+            ["diff.desc.Hard"] = new[] { "稳定防御和对空，惩罚破绽，会用超必杀", "穩定防禦和對空，懲罰破綻，會用超必殺", "Blocks and anti-airs, punishes mistakes, uses supers" },
+            ["diff.desc.Master"] = new[] { "反应极快，几乎不放过任何破绽", "反應極快，幾乎不放過任何破綻", "Lightning reactions, punishes nearly everything" },
+            ["result.win"] = new[] { "胜利！", "勝利！", "YOU WIN!" },
+            ["result.lose"] = new[] { "败北", "敗北", "DEFEAT" },
+            ["result.draw"] = new[] { "平局", "平局", "DRAW" },
+            ["result.rematch"] = new[] { "再战一场", "再戰一場", "Rematch" },
+            ["result.rounds"] = new[] { "回合 {0} : {1}", "回合 {0} : {1}", "Rounds {0} : {1}" },
+            ["ch.lore"] = new[] { "三碗不过冈？武松连饮十八碗，连闯十八关！", "三碗不過岡？武松連飲十八碗，連闖十八關！", "Three bowls and none may cross the ridge? Wu Song drinks eighteen, and fights eighteen." },
+            ["ch.rules"] = new[] { "每关一回合　对手越来越强、伤害越来越高　体力带入下一关，休整只能恢复一部分", "每關一回合　對手越來越強、傷害越來越高　體力帶入下一關，休整只能恢復一部分", "One round per bowl. Each foe is smarter and hits harder. Wounds carry over; rest heals only part." },
+            ["ch.stage"] = new[] { "第 {0} 碗", "第 {0} 碗", "BOWL {0}" },
+            ["ch.opponent"] = new[] { "对手：{0}", "對手：{0}", "Opponent: {0}" },
+            ["ch.level"] = new[] { "电脑等级 {0} / 8", "電腦等級 {0} / 8", "CPU level {0} / 8" },
+            ["ch.damage"] = new[] { "对手伤害 +{0}%", "對手傷害 +{0}%", "Enemy damage +{0}%" },
+            ["ch.health"] = new[] { "武松体力", "武松體力", "Wu Song's health" },
+            ["ch.total"] = new[] { "总分 {0}", "總分 {0}", "Total {0}" },
+            ["ch.go"] = new[] { "开战", "開戰", "Fight" },
+            ["ch.clear"] = new[] { "第 {0} 碗 · 过关！", "第 {0} 碗 · 過關！", "BOWL {0} CLEARED!" },
+            ["ch.score.win"] = new[] { "胜利", "勝利", "Victory" },
+            ["ch.score.health"] = new[] { "剩余体力", "剩餘體力", "Health left" },
+            ["ch.score.time"] = new[] { "剩余时间", "剩餘時間", "Time left" },
+            ["ch.score.combo"] = new[] { "最大连击", "最大連擊", "Best combo" },
+            ["ch.score.perfect"] = new[] { "无伤", "無傷", "Perfect" },
+            ["ch.score.mult"] = new[] { "关卡倍率 ×{0}", "關卡倍率 ×{0}", "Stage bonus ×{0}" },
+            ["ch.score.stage"] = new[] { "本关得分", "本關得分", "Stage score" },
+            ["ch.recover"] = new[] { "休整恢复：体力 +{0}%", "休整恢復：體力 +{0}%", "Rest: health +{0}%" },
+            ["ch.recover.wounded"] = new[] { "伤势过重，只恢复 +{0}% 体力", "傷勢過重，只恢復 +{0}% 體力", "Badly wounded: only +{0}% health" },
+            ["ch.recover.full"] = new[] { "无伤过关，体力全满！", "無傷過關，體力全滿！", "Flawless: full health!" },
+            ["ch.next"] = new[] { "下一碗", "下一碗", "Next bowl" },
+            ["ch.over"] = new[] { "闯关结束", "闖關結束", "CHALLENGE OVER" },
+            ["ch.cleared"] = new[] { "十八碗全部饮尽！打虎英雄！", "十八碗全部飲盡！打虎英雄！", "All eighteen bowls! A tiger-slaying hero!" },
+            ["ch.reached"] = new[] { "闯过 {0} / {1} 关", "闖過 {0} / {1} 關", "Cleared {0} / {1}" },
+            ["ch.best"] = new[] { "最佳纪录：{0} 关 · {1} 分", "最佳紀錄：{0} 關 · {1} 分", "Best: {0} bowls · {1} pts" },
+            ["ch.newbest"] = new[] { "新纪录！", "新紀錄！", "NEW RECORD!" },
+            ["ch.retry"] = new[] { "再次挑战", "再次挑戰", "Try again" },
+            ["ch.lost"] = new[] { "败于 {0}", "敗於 {0}", "lost to {0}" },
         };
 
         public static void Init()
@@ -160,6 +222,8 @@ namespace Shuihu.Game.Hud
         }
 
         public static string T(string key, object arg) => string.Format(T(key), arg);
+
+        public static string T(string key, object a, object b) => string.Format(T(key), a, b);
 
         public static bool Has(string key) => key != null && Table.ContainsKey(key);
 
