@@ -194,7 +194,21 @@ namespace Shuihu.Game.Hud
         public static void Init()
         {
             int saved = PlayerPrefs.GetInt(PrefKey, -1);
-            Current = saved >= 0 && saved <= (int)Lang.En ? (Lang)saved : Detect(Application.systemLanguage);
+            if (saved >= 0 && saved <= (int)Lang.En) Current = (Lang)saved;
+            else if (Application.platform == RuntimePlatform.WebGLPlayer) Current = FromUrl(Application.absoluteURL);
+            else Current = Detect(Application.systemLanguage);
+        }
+
+        /// <summary>
+        /// Web build (momoyu.ltd): Chinese by default like the site itself, whatever the browser language;
+        /// an explicit <c>lang=en</c> / <c>lang=zh-TW</c> in the page address overrides it.
+        /// </summary>
+        public static Lang FromUrl(string url)
+        {
+            string u = (url ?? string.Empty).ToLowerInvariant();
+            if (u.Contains("lang=en")) return Lang.En;
+            if (u.Contains("lang=zh-tw") || u.Contains("lang=zh-hk") || u.Contains("lang=zh-hant")) return Lang.Hant;
+            return Lang.Hans;
         }
 
         public static Lang Detect(SystemLanguage system)

@@ -46,7 +46,9 @@ namespace Shuihu.Game.Flow
             _fight = GetComponent<FightController>();
             _fight.MenuRequested += ToTitle;
             _titleItems.AddRange(new[] { TitleItem.Versus, TitleItem.Challenge, TitleItem.Training, TitleItem.Language });
-            if (!Application.isEditor && !Application.isMobilePlatform) _titleItems.Add(TitleItem.Quit);
+            // Only native desktop builds can quit; a web page or phone app is closed by the browser / OS.
+            bool canQuit = !Application.isEditor && !Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
+            if (canQuit) _titleItems.Add(TitleItem.Quit);
             ToTitle();
         }
 
