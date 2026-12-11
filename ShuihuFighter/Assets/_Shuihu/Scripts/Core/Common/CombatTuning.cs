@@ -45,6 +45,14 @@ namespace Shuihu.Core
         public const int KoLaunchVx = 300;
         public const int KoLaunchVy = 900;
 
+        // Bounces (弹地 / 踢飞).
+        /// <summary>Downward speed of a standing opponent slammed by a ground-bounce hit.</summary>
+        public const int SlamVy = -400;
+        public const int GroundBounceVy = 1000;
+        public const int GroundBounceKeepVxPercent = 40;
+        public const int WallBounceVy = 700;
+        public const int WallBounceKeepVxPercent = 45;
+
         // Pushback slide: velocity keeps this percent each frame until it drops below the minimum.
         public const int PushbackDecayPercent = 80;
         public const int MinPushVelocity = 30;

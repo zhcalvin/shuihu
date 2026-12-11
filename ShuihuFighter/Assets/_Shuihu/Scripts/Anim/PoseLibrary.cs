@@ -12,40 +12,92 @@ namespace Shuihu.Anim
         public const float AnkleHeight = 0.06f;
         private const float A = AnkleHeight;
 
+        /// <summary>One idle bounce cycle (KOF-style 律动): the legs dip and push, the body rides on top.</summary>
+        public const int IdlePeriodFrames = 36;
+        private const float BounceDepth = 0.04f;
+
+        /// <summary>
+        /// Fighting stance (架势): wide base, chest up, lead fist out at chin height, rear fist cocked
+        /// by the jaw. The whole body bounces with the knees on a fixed rhythm.
+        /// </summary>
         public static PoseSpec Stance(int frame)
         {
-            float b = Breath(frame);
+            var (dip, sway) = Bounce(frame);
             return new PoseSpec
             {
-                PelvisY = 0.84f + b, Spine = 10f, Head = -8f,
-                LeadArm = LimbGoal.Reach(0.36f, 1.25f + b), RearArm = LimbGoal.Reach(0.18f, 1.12f + b),
-                LeadLeg = LimbGoal.Reach(0.24f, A), RearLeg = LimbGoal.Reach(-0.22f, A),
-                Weapon = 150f,
+                PelvisX = sway, PelvisY = 0.82f - dip, Spine = -2f + sway * 120f, Head = 6f,
+                LeadArm = LimbGoal.Reach(0.40f + sway, 1.42f - dip * 0.6f),
+                RearArm = LimbGoal.Reach(0.16f + sway, 1.38f - dip * 0.7f),
+                LeadLeg = LimbGoal.Reach(0.36f, A), RearLeg = LimbGoal.Reach(-0.32f, A),
+                Weapon = 100f,
             };
         }
 
-        public static PoseSpec Walk(int frame, int direction)
+        /// <summary>Stance for weapon users: both hands low on the shaft, spear leveled at the opponent.</summary>
+        public static PoseSpec ArmedStance(int frame)
+        {
+            var (dip, sway) = Bounce(frame);
+            return Stance(frame) with
+            {
+                Spine = 2f + sway * 120f,
+                LeadArm = LimbGoal.Reach(0.32f + sway, 1.08f - dip * 0.5f),
+                Weapon = 98f,
+            };
+        }
+
+        /// <summary>Stance for the given body type (armed characters hold their weapon in guard).</summary>
+        public static PoseSpec Stance(int frame, bool armed) => armed ? ArmedStance(frame) : Stance(frame);
+
+        /// <summary>(knee dip in meters, small forward/back weight shift in meters) for an idle frame.</summary>
+        public static (float Dip, float Sway) Bounce(int frame)
+        {
+            float phase = frame * (2f * MathF.PI / IdlePeriodFrames);
+            float dip = BounceDepth * 0.5f * (1f - MathF.Cos(phase));
+            float sway = 0.012f * MathF.Sin(phase);
+            return (dip, sway);
+        }
+
+        public static PoseSpec Walk(int frame, int direction, bool armed = false)
         {
             float phase = frame * 0.22f * direction;
             float s = MathF.Sin(phase), c = MathF.Cos(phase);
-            return Stance(frame) with
+            return Stance(0, armed) with
             {
-                PelvisY = 0.84f - 0.015f * MathF.Abs(MathF.Sin(phase * 2f)),
-                Spine = 10f + 3f * direction,
-                LeadLeg = LimbGoal.Reach(0.24f + 0.11f * s, A + MathF.Max(0f, 0.08f * c)),
-                RearLeg = LimbGoal.Reach(-0.22f - 0.11f * s, A + MathF.Max(0f, -0.08f * c)),
+                PelvisY = 0.83f - 0.025f * MathF.Abs(MathF.Sin(phase * 2f)),
+                Spine = 2f + 3f * direction,
+                LeadLeg = LimbGoal.Reach(0.30f + 0.13f * s, A + MathF.Max(0f, 0.09f * c)),
+                RearLeg = LimbGoal.Reach(-0.28f - 0.13f * s, A + MathF.Max(0f, -0.09f * c)),
             };
         }
 
         public static PoseSpec Crouch(int frame)
         {
-            float b = Breath(frame) * 0.5f;
+            float b = -Bounce(frame).Dip * 0.4f;
             return new PoseSpec
             {
                 PelvisX = -0.02f, PelvisY = 0.55f + b, Spine = 22f, Head = -18f,
                 LeadArm = LimbGoal.Reach(0.34f, 0.98f + b), RearArm = LimbGoal.Reach(0.18f, 0.90f + b),
                 LeadLeg = LimbGoal.Reach(0.30f, A), RearLeg = LimbGoal.Reach(-0.26f, A),
                 Weapon = 140f,
+            };
+        }
+
+        /// <summary>Forward dash: a low, leaning run.</summary>
+        public static PoseSpec Dash(int frame) => Walk(frame * 2, 1) with
+        {
+            PelvisX = 0.06f, PelvisY = 0.79f, Spine = 26f, Head = -18f,
+            LeadArm = LimbGoal.Reach(0.30f, 1.08f), RearArm = LimbGoal.Reach(-0.20f, 1.00f),
+        };
+
+        /// <summary>Back dash: a short hop away, chest back, guard up.</summary>
+        public static PoseSpec BackDash(int frame)
+        {
+            float lift = MathF.Max(0f, MathF.Sin(MathF.Min(frame, 14) / 14f * MathF.PI)) * 0.10f;
+            return Stance(0) with
+            {
+                PelvisX = -0.06f, PelvisY = 0.84f + lift, Spine = -6f, Head = 8f,
+                LeadArm = LimbGoal.Reach(0.28f, 1.40f + lift), RearArm = LimbGoal.Reach(0.16f, 1.30f + lift),
+                LeadLeg = LimbGoal.Reach(0.18f, A + lift), RearLeg = LimbGoal.Reach(-0.30f, A + lift * 0.5f),
             };
         }
 
@@ -108,9 +160,9 @@ namespace Shuihu.Anim
         {
             switch (style)
             {
-                case StrikeStyle.Jab: return Stance(0) with { Spine = 6f, LeadArm = LimbGoal.Reach(0.22f, 1.30f) };
-                case StrikeStyle.Straight: return Stance(0) with { PelvisX = -0.06f, Spine = 2f, RearArm = LimbGoal.Reach(-0.05f, 1.12f), LeadArm = LimbGoal.Reach(0.30f, 1.30f) };
-                case StrikeStyle.Rush: return Stance(0) with { PelvisY = 0.76f, Spine = 18f, RearArm = LimbGoal.Reach(-0.05f, 1.05f), LeadArm = LimbGoal.Reach(0.10f, 1.05f) };
+                case StrikeStyle.Jab: return Stance(0) with { Spine = -4f, LeadArm = LimbGoal.Reach(0.16f, 1.40f), RearArm = LimbGoal.Reach(0.02f, 1.20f) };
+                case StrikeStyle.Straight: return Stance(0) with { PelvisX = -0.08f, Spine = -8f, Head = 10f, RearArm = LimbGoal.Reach(-0.30f, 1.18f), LeadArm = LimbGoal.Reach(0.42f, 1.36f) };
+                case StrikeStyle.Rush: return Stance(0) with { PelvisX = -0.06f, PelvisY = 0.76f, Spine = -6f, Head = 10f, RearArm = LimbGoal.Reach(-0.28f, 1.10f), LeadArm = LimbGoal.Reach(-0.10f, 1.12f) };
                 case StrikeStyle.Uppercut: return Squat() with { Spine = 20f, LeadArm = LimbGoal.Reach(0.20f, 0.85f) };
                 case StrikeStyle.LowKick: return Crouch(0) with { LeadLeg = LimbGoal.Reach(0.15f, 0.25f) };
                 case StrikeStyle.Sweep: return Crouch(0) with { PelvisY = 0.48f, Spine = 30f, LeadLeg = LimbGoal.Reach(0.10f, A) };
@@ -119,6 +171,8 @@ namespace Shuihu.Anim
                 case StrikeStyle.StaffLow: return Crouch(0) with { LeadArm = LimbGoal.Reach(0.10f, 0.95f), Weapon = 70f };
                 case StrikeStyle.StaffSwing: return Stance(0) with { PelvisX = -0.06f, Spine = -4f, LeadArm = LimbGoal.Reach(-0.05f, 1.60f), Weapon = 210f };
                 case StrikeStyle.StaffSlam: return Jump(1300) with { LeadArm = LimbGoal.Reach(0f, 1.75f), Weapon = 200f };
+                case StrikeStyle.HighKick: return Stance(0) with { Spine = -10f, LeadLeg = LimbGoal.Reach(0.26f, 0.70f), LeadArm = LimbGoal.Reach(0.32f, 1.45f), RearArm = LimbGoal.Reach(-0.30f, 1.30f) };
+                case StrikeStyle.StaffChop: return Stance(0) with { PelvisX = -0.05f, Spine = -8f, Head = 6f, LeadArm = LimbGoal.Reach(0.00f, 1.80f), RearArm = LimbGoal.Reach(-0.10f, 1.70f), Weapon = 195f };
                 default: return Stance(0) with { LeadArm = LimbGoal.Reach(0.35f, 1.20f), RearArm = LimbGoal.Reach(0.30f, 1.10f) };
             }
         }
@@ -128,10 +182,10 @@ namespace Shuihu.Anim
         {
             switch (style)
             {
-                case StrikeStyle.Jab: return Stance(0) with { PelvisX = 0.06f, Spine = 16f, Head = -10f, RearArm = LimbGoal.Reach(0.20f, 1.15f), LeadLeg = LimbGoal.Reach(0.30f, A) };
-                case StrikeStyle.Straight: return Stance(0) with { PelvisX = 0.14f, PelvisY = 0.82f, Spine = 22f, Head = -14f, LeadArm = LimbGoal.Reach(0.10f, 1.15f), LeadLeg = LimbGoal.Reach(0.40f, A), RearLeg = LimbGoal.Reach(-0.30f, A) };
-                case StrikeStyle.Rush: return Stance(0) with { PelvisX = 0.20f, PelvisY = 0.80f, Spine = 26f, Head = -16f, RearArm = LimbGoal.Reach(0.00f, 1.10f), LeadLeg = LimbGoal.Reach(0.45f, A), RearLeg = LimbGoal.Reach(-0.35f, A) };
-                case StrikeStyle.Uppercut: return new PoseSpec { PelvisY = 0.95f, Spine = -6f, Head = -15f, RearArm = LimbGoal.Reach(0.05f, 1.10f), LeadLeg = LimbGoal.Angles(35f, -70f), RearLeg = LimbGoal.Angles(-10f, -5f) };
+                case StrikeStyle.Jab: return Stance(0) with { PelvisX = 0.08f, Spine = 6f, Head = 0f, RearArm = LimbGoal.Reach(0.02f, 1.02f), LeadLeg = LimbGoal.Reach(0.44f, A), RearLeg = LimbGoal.Reach(-0.30f, A) };
+                case StrikeStyle.Straight: return Stance(0) with { PelvisX = 0.16f, PelvisY = 0.78f, Spine = 10f, Head = -2f, LeadArm = LimbGoal.Reach(0.02f, 1.00f), LeadLeg = LimbGoal.Reach(0.58f, A), RearLeg = LimbGoal.Reach(-0.32f, A) };
+                case StrikeStyle.Rush: return Stance(0) with { PelvisX = 0.24f, PelvisY = 0.74f, Spine = 12f, Head = -4f, RearArm = LimbGoal.Reach(0.04f, 0.98f), LeadLeg = LimbGoal.Reach(0.66f, A), RearLeg = LimbGoal.Reach(-0.34f, A) };
+                case StrikeStyle.Uppercut: return new PoseSpec { PelvisY = 0.95f, Spine = -10f, Head = -18f, RearArm = LimbGoal.Reach(-0.20f, 1.05f), LeadLeg = LimbGoal.Angles(35f, -70f), RearLeg = LimbGoal.Angles(-10f, -5f) };
                 case StrikeStyle.LowKick: return Crouch(0) with { Spine = 14f, RearLeg = LimbGoal.Reach(-0.30f, A) };
                 case StrikeStyle.Sweep: return Crouch(0) with { PelvisX = 0.12f, PelvisY = 0.42f, Spine = 38f, Head = -25f, LeadArm = LimbGoal.Reach(0.45f, 0.14f), RearArm = LimbGoal.Reach(0.00f, 0.75f), RearLeg = LimbGoal.Reach(-0.25f, A) };
                 case StrikeStyle.AirKick: return Jump(0) with { Spine = -8f, RearLeg = LimbGoal.Angles(-20f, -60f), LeadArm = LimbGoal.Angles(100f, 40f), RearArm = LimbGoal.Angles(-30f, 60f) };
@@ -139,6 +193,8 @@ namespace Shuihu.Anim
                 case StrikeStyle.StaffLow: return Crouch(0) with { PelvisX = 0.08f, Spine = 30f };
                 case StrikeStyle.StaffSwing: return Stance(0) with { PelvisX = 0.12f, Spine = 20f, Head = -12f, LeadLeg = LimbGoal.Reach(0.38f, A), RearLeg = LimbGoal.Reach(-0.30f, A) };
                 case StrikeStyle.StaffSlam: return Jump(0) with { Spine = 24f };
+                case StrikeStyle.HighKick: return Stance(0) with { PelvisX = 0.02f, Spine = -20f, Head = 12f, RearLeg = LimbGoal.Reach(-0.14f, A), LeadArm = LimbGoal.Reach(0.18f, 1.48f), RearArm = LimbGoal.Reach(-0.48f, 1.30f) };
+                case StrikeStyle.StaffChop: return Stance(0) with { PelvisX = 0.14f, PelvisY = 0.76f, Spine = 32f, Head = -16f, LeadLeg = LimbGoal.Reach(0.42f, A), RearLeg = LimbGoal.Reach(-0.32f, A) };
                 default: return Stance(0) with { PelvisX = 0.08f, Spine = 18f };
             }
         }
@@ -160,6 +216,5 @@ namespace Shuihu.Anim
 
         private static LimbGoal ScaleGoal(LimbGoal g, float k) => g.IsReach ? LimbGoal.Reach(g.A * k, g.B * k) : g;
 
-        private static float Breath(int frame) => 0.012f * MathF.Sin(frame * 0.08f);
     }
 }

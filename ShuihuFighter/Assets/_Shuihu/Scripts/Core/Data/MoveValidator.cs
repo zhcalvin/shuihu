@@ -28,6 +28,10 @@ namespace Shuihu.Core.Data
                 {
                     errors.Add($"{c.MoveId}: command context does not match move posture");
                 }
+                if (c.IsFollowUp && !def.Moves.ContainsKey(c.After))
+                {
+                    errors.Add($"{c.MoveId}: follow-up of unknown move '{c.After}'");
+                }
             }
             return errors;
         }

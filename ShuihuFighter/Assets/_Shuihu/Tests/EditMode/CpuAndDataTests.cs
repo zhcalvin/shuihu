@@ -38,7 +38,7 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void CpuFighter_LandsHitsOnIdleDummy([Values(CharacterIds.WuSong, CharacterIds.LuZhishen)] string character)
+        public void CpuFighter_LandsHitsOnIdleDummy([Values(CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen)] string character)
         {
             var s = TestDriver.Create(character, CharacterIds.LuZhishen, MatchConfig.Training, -200, 200);
             int hits = CountHits(s, CpuBrain.Create(CpuMode.Fighter, 3, 42), CpuBrain.Create(CpuMode.Idle, 1, 7), 1200);

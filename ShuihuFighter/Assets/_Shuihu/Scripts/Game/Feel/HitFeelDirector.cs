@@ -15,14 +15,16 @@ namespace Shuihu.Game.Feel
     {
         private const float KoSlowMoSeconds = 1.4f;
         private const float KoSlowMoScale = 0.3f;
+        private static readonly Color HitGlow = new Color(1f, 0.55f, 0.3f);
+        private static readonly Color CounterGlow = new Color(1f, 0.15f, 0.1f);
 
         private readonly CameraRig _camera;
         private readonly HitSparkPool _sparks;
         private readonly ProceduralSfx _sfx;
-        private readonly FighterView[] _fighters;
+        private readonly IFighterView[] _fighters;
         private float _slowMoUntil;
 
-        public HitFeelDirector(CameraRig camera, HitSparkPool sparks, ProceduralSfx sfx, FighterView[] fighters)
+        public HitFeelDirector(CameraRig camera, HitSparkPool sparks, ProceduralSfx sfx, IFighterView[] fighters)
         {
             _camera = camera;
             _sparks = sparks;
@@ -53,7 +55,6 @@ namespace Shuihu.Game.Feel
                     LastVictim = 1 - e.Player;
                     _sparks.Spawn(pos, SparkKind.Block, e.Strength);
                     _camera.Shake(0.02f);
-                    _fighters[1 - e.Player].Flash(new Color(0.6f, 0.85f, 1f), 0.05f);
                     _sfx.Play(Sfx.Block, 0.8f);
                     break;
                 case FightEventType.Throw:
@@ -61,7 +62,7 @@ namespace Shuihu.Game.Feel
                     _sparks.Spawn(pos, SparkKind.Hit, HitStrength.Heavy);
                     _camera.Shake(0.14f);
                     _camera.Punch(0.08f);
-                    _fighters[1 - e.Player].Flash(Color.white, 0.1f);
+                    _fighters[1 - e.Player].Flash(HitGlow, 0.2f);
                     _sfx.Play(Sfx.HitHeavy);
                     Haptics.Impact(HapticStrength.Heavy);
                     break;
@@ -78,6 +79,22 @@ namespace Shuihu.Game.Feel
                     _camera.Shake(e.Strength >= HitStrength.Heavy ? 0.08f : 0.04f);
                     _sfx.Play(Sfx.Thud);
                     Haptics.Impact(HapticStrength.Light);
+                    break;
+                case FightEventType.GroundBounce:
+                    _sparks.Spawn(pos + new Vector3(0f, 0.1f, 0f), SparkKind.Dust, HitStrength.Heavy);
+                    _camera.Shake(0.12f);
+                    _camera.Punch(0.05f);
+                    _sfx.Play(Sfx.Thud, 1f, 0f);
+                    _sfx.Play(Sfx.HitHeavy, 0.5f);
+                    Haptics.Impact(HapticStrength.Heavy);
+                    break;
+                case FightEventType.WallBounce:
+                    _sparks.Spawn(pos + new Vector3(0f, 0.9f, 0f), SparkKind.Dust, HitStrength.Heavy);
+                    _sparks.Spawn(pos + new Vector3(0f, 0.9f, 0f), SparkKind.Hit, HitStrength.Medium);
+                    _camera.Shake(0.15f);
+                    _sfx.Play(Sfx.Thud, 1f, 0f);
+                    _sfx.Play(Sfx.HitHeavy, 0.6f);
+                    Haptics.Impact(HapticStrength.Heavy);
                     break;
                 case FightEventType.Land:
                     _sfx.Play(Sfx.Thud, 0.25f, 0.1f);
@@ -103,7 +120,7 @@ namespace Shuihu.Game.Feel
             LastVictim = 1 - e.Player;
             var kind = e.Strength == HitStrength.Super ? SparkKind.Super : e.Counter ? SparkKind.Counter : SparkKind.Hit;
             _sparks.Spawn(pos, kind, e.Strength);
-            _fighters[1 - e.Player].Flash(Color.white, e.Strength >= HitStrength.Heavy ? 0.08f : 0.05f);
+            _fighters[1 - e.Player].Flash(e.Counter ? CounterGlow : HitGlow, e.Strength >= HitStrength.Heavy ? 0.22f : 0.14f);
 
             switch (e.Strength)
             {

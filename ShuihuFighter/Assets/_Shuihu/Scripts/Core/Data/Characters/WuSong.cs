@@ -13,7 +13,11 @@ namespace Shuihu.Core.Data.Characters
     {
         public static CharacterDef Create()
         {
-            var moves = new List<MoveData>(Normals()) { LungeL(), LungeH(), RisingL(), RisingH(), Super() };
+            var moves = new List<MoveData>(Normals())
+            {
+                TigerTail(), CrushingFollowUp(), LungeL(), LungeH(), RisingL(), RisingH(),
+                SpinKick("wusong.214L", 9, 600, false), MandarinDuckKick(), Super(),
+            };
             return new CharacterDef
             {
                 Id = CharacterIds.WuSong,
@@ -36,14 +40,19 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("wusong.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
                     new CommandSpec("wusong.623H", Motion.DragonPunch, ButtonCombo.Heavy),
                     new CommandSpec("wusong.623L", Motion.DragonPunch, ButtonCombo.Light),
+                    new CommandSpec("wusong.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
+                    new CommandSpec("wusong.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
                     new CommandSpec("wusong.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
                     new CommandSpec("wusong.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
                     new CommandSpec("wusong.623L", Motion.Forward, ButtonCombo.Special, Assisted: true),
+                    new CommandSpec("wusong.214L", Motion.Back, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("wusong.236L", Motion.None, ButtonCombo.Special, Assisted: true),
+                    new CommandSpec("wusong.5HH", Motion.None, ButtonCombo.Heavy, After: "wusong.5H"),
                     new CommandSpec("wusong.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("wusong.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
                     new CommandSpec("wusong.2H", Motion.Down, ButtonCombo.Heavy),
                     new CommandSpec("wusong.2L", Motion.Down, ButtonCombo.Light),
+                    new CommandSpec("wusong.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("wusong.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("wusong.5L", Motion.None, ButtonCombo.Light),
                 },
@@ -86,6 +95,70 @@ namespace Shuihu.Core.Data.Characters
                     Strength = HitStrength.Heavy, MeterGain = 80,
                 }),
         };
+
+        // 虎尾脚 6H: slow overhead axe kick. Beats crouch-blocking; can't be chained into or cancelled.
+        private static MoveData TigerTail() =>
+            Strike("wusong.6H", MoveKind.Normal, Posture.Standing, 18, 3, 14, BoxSpec.Cm(25, 105, 80, 55),
+                new HitProperties
+                {
+                    Damage = 700, Hitstun = 18, Blockstun = 12, Pushback = 700, Level = HitLevel.Overhead,
+                    Strength = HitStrength.Heavy, GroundBounce = true, LaunchVx = 150, MeterGain = 70,
+                }) with { IsCommandNormal = true, Steps = new[] { new MoveStep(1, 12, 200) } };
+
+        // 崩拳·追击 5H~H: follow-up that pops the opponent up for a juggle (伏虎冲天拳 / 旋风腿).
+        private static MoveData CrushingFollowUp() =>
+            Strike("wusong.5HH", MoveKind.Normal, Posture.Standing, 7, 3, 20, BoxSpec.Cm(15, 80, 95, 70),
+                new HitProperties
+                {
+                    Damage = 600, Hitstun = 20, Blockstun = 14, Pushback = 500, Strength = HitStrength.Heavy,
+                    LaunchVx = 120, LaunchVy = 1100, MeterGain = 80,
+                }, HeavyCancels) with { Steps = new[] { new MoveStep(1, 7, 350) } };
+
+        // 鸳鸯脚 (heavy, 醉打蒋门神): "先飞起左脚…再飞起右脚" — leaps forward with two flying kicks;
+        // the second sends the opponent into the wall (踢飞) for a wall bounce.
+        private static MoveData MandarinDuckKick()
+        {
+            const int leap = 5;
+            var box = BoxSpec.Cm(15, 60, 90, 70);
+            return MultiHit("wusong.214H", MoveKind.Special, Posture.Standing, 40, new[]
+            {
+                new HitWindow(10, 11, box, new HitProperties
+                {
+                    Damage = 450, ChipDamage = 50, Hitstun = 24, Blockstun = 12, Pushback = 150,
+                    Strength = HitStrength.Medium, MeterGain = 50,
+                }),
+                new HitWindow(16, 18, box, new HitProperties
+                {
+                    Damage = 750, ChipDamage = 80, Blockstun = 16, Pushback = 900, Strength = HitStrength.Heavy,
+                    Knockdown = true, WallBounce = true, LaunchVx = 1800, LaunchVy = 1000, MeterGain = 70,
+                }, 1),
+            }, CancelFlags.Super) with
+            {
+                Launch = new MoveLaunch(leap, 550, 850),
+                LandingRecovery = 10,
+            };
+        }
+
+        // 醉八仙·旋风腿: advancing two-hit spinning kick; the heavy version knocks down.
+        private static MoveData SpinKick(string id, int firstHit, int stepVx, bool heavy)
+        {
+            int second = firstHit + 5;
+            var box = BoxSpec.Cm(15, 70, 85, 60);
+            return MultiHit(id, MoveKind.Special, Posture.Standing, second + 2 + (heavy ? 24 : 20), new[]
+            {
+                new HitWindow(firstHit, firstHit + 1, box, new HitProperties
+                {
+                    Damage = heavy ? 450 : 400, ChipDamage = 50, Hitstun = 20, Blockstun = 12, Pushback = 200,
+                    Strength = HitStrength.Medium, MeterGain = 50,
+                }),
+                new HitWindow(second, second + 2, box, new HitProperties
+                {
+                    Damage = heavy ? 650 : 500, ChipDamage = 70, Hitstun = 22, Blockstun = 14, Pushback = 900,
+                    Strength = HitStrength.Heavy, Knockdown = heavy,
+                    LaunchVx = heavy ? 350 : 0, LaunchVy = heavy ? 1000 : 0, MeterGain = 60,
+                }, 1),
+            }, CancelFlags.Super) with { Steps = new[] { new MoveStep(1, second, stepVx) } };
+        }
 
         // 醉步冲拳 (light): combos from st.L, unsafe on block.
         private static MoveData LungeL() =>

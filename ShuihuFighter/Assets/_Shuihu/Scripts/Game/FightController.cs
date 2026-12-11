@@ -3,6 +3,7 @@ using Shuihu.Core;
 using Shuihu.Core.AI;
 using Shuihu.Core.Data;
 using Shuihu.Core.Sim;
+using Shuihu.Core.Training;
 using Shuihu.Game.Feel;
 using Shuihu.Game.Hud;
 using Shuihu.Game.Input;
@@ -22,7 +23,7 @@ namespace Shuihu.Game
         private const int MaxTicksPerFrame = 4;
 
         [SerializeField] private string p1Character = CharacterIds.WuSong;
-        [SerializeField] private string p2Character = CharacterIds.LuZhishen;
+        [SerializeField] private string p2Character = CharacterIds.LinChong;
         [SerializeField] private bool startInTraining = true;
         [SerializeField, Range(1, 5)] private int cpuDifficulty = 3;
 
@@ -36,6 +37,9 @@ namespace Shuihu.Game
         private float _accumulator;
         private string _error;
         private uint _seed = 1;
+        private bool _showMoveList;
+        private int _trialIndex = -1;
+        private TrialProgress _trial;
 
         /// <summary>Current simulation snapshot (read-only view for tests and tools).</summary>
         public MatchState State => _state;
@@ -56,7 +60,7 @@ namespace Shuihu.Game
 
         private PlayerInputReader _input;
         private CameraRig _camera;
-        private FighterView[] _fighters;
+        private IFighterView[] _fighters;
         private HitboxDebugView _hitboxes;
         private HitFeelDirector _feel;
         private FightHud _hud;
@@ -91,7 +95,7 @@ namespace Shuihu.Game
             sun.shadows = LightShadows.Soft;
             RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.52f);
 
-            StageView.Build(transform, config);
+            if (LiangshanStage.TryBuild(transform, config, sun) == null) StageView.Build(transform, config);
             _camera = CameraRig.Create(transform, config);
             _sparks = HitSparkPool.Create(transform);
             _sfx = ProceduralSfx.Create(transform);
@@ -105,8 +109,8 @@ namespace Shuihu.Game
             _world.SetParent(transform, false);
             _fighters = new[]
             {
-                FighterView.Create(_world, p1Character, 0),
-                FighterView.Create(_world, p2Character, 1),
+                FighterViews.Create(_world, p1Character, 0),
+                FighterViews.Create(_world, p2Character, 1),
             };
             _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters);
 
@@ -118,6 +122,7 @@ namespace Shuihu.Game
             _accumulator = 0f;
             _error = null;
             _hud.Reset();
+            _trial = TrialFor(_trialIndex);
         }
 
         private void Update()
@@ -158,6 +163,7 @@ namespace Shuihu.Game
                 _feel.Handle(_state);
                 _hud.Observe(_state);
                 _advantage = _advantage.Observe(_state);
+                if (_trial != null) _trial = ComboTrialTracker.Update(_trial, _state, 0);
             }
             catch (Exception ex)
             {
@@ -179,8 +185,10 @@ namespace Shuihu.Game
 
         private void OnGUI()
         {
+            if (_hud == null || _state == null) return; // not booted yet, or a script reload during Play mode
             var ctx = new HudContext(_training, _paused, _hitboxes.Visible, _dummyMode, _advantage, _error);
             var action = _hud.Draw(_state, ctx);
+            if (!_paused) DrawTrainingPanels();
             if (!_paused) _input.Touch.Draw();
             if (action != HudAction.None) Apply(action);
         }
@@ -195,6 +203,8 @@ namespace Shuihu.Game
             if (PlatformInput.WasPressed(GameKey.CycleDummy)) Apply(HudAction.CycleDummy);
             if (PlatformInput.WasPressed(GameKey.Language)) Apply(HudAction.Language);
             if (PlatformInput.WasPressed(GameKey.ToggleTouch)) _input.Touch.Visible = !_input.Touch.Visible;
+            if (PlatformInput.WasPressed(GameKey.MoveList)) Apply(HudAction.MoveList);
+            if (PlatformInput.WasPressed(GameKey.NextTrial)) Apply(HudAction.NextTrial);
         }
 
         private void Apply(HudAction action)
@@ -224,7 +234,36 @@ namespace Shuihu.Game
                     _cpu = CpuBrain.Create(_dummyMode, cpuDifficulty, _seed++);
                     break;
                 case HudAction.Language: Loc.Cycle(); break;
+                case HudAction.MoveList:
+                    _showMoveList = !_showMoveList;
+                    _paused = false;
+                    break;
+                case HudAction.NextTrial:
+                    if (!_training) break;
+                    _paused = false;
+                    _showMoveList = false;
+                    int count = ComboTrials.For(p1Character).Count;
+                    _trialIndex = _trialIndex + 1 >= count ? -1 : _trialIndex + 1;
+                    _trial = TrialFor(_trialIndex);
+                    break;
             }
+        }
+
+        /// <summary>Fresh progress for trial <paramref name="index"/> of P1's character (training only), or null.</summary>
+        private TrialProgress TrialFor(int index)
+        {
+            if (!_training || index < 0) return null;
+            var trials = ComboTrials.For(p1Character);
+            if (index >= trials.Count) return null;
+            return ComboTrialTracker.Start(trials[index]);
+        }
+
+        private void DrawTrainingPanels()
+        {
+            float w = Screen.width / GuiKit.Scale;
+            var def = CharacterRegistry.Get(p1Character);
+            if (_trial != null) TrainingPanels.DrawTrial(_trial, _trialIndex, ComboTrials.For(p1Character).Count, def);
+            if (_showMoveList) TrainingPanels.DrawMoveList(def, w);
         }
     }
 }

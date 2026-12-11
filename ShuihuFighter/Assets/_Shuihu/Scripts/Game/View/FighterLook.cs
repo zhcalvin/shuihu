@@ -22,6 +22,14 @@ namespace Shuihu.Game.View
                 Sash = new Color(0.93f, 0.90f, 0.82f), Weapon = Color.clear,
                 HeadbandColor = new Color(0.10f, 0.10f, 0.11f), TorsoWidth = 0.30f, SkirtLength = 0.40f,
             },
+            // 林冲: navy martial robe, dark trousers, red-shafted 丈八蛇矛, dark blue head wrap.
+            [CharacterIds.LinChong] = new FighterLook
+            {
+                Robe = new Color(0.16f, 0.22f, 0.38f), Trousers = new Color(0.14f, 0.14f, 0.16f),
+                Skin = new Color(0.84f, 0.68f, 0.54f), Shoes = new Color(0.08f, 0.08f, 0.09f),
+                Sash = new Color(0.40f, 0.25f, 0.15f), Weapon = new Color(0.55f, 0.10f, 0.10f),
+                HeadbandColor = new Color(0.12f, 0.16f, 0.30f), TorsoWidth = 0.33f, SkirtLength = 0.55f,
+            },
             // 鲁智深: saffron monk robe, grey trousers, iron 水磨禅杖, bald.
             [CharacterIds.LuZhishen] = new FighterLook
             {

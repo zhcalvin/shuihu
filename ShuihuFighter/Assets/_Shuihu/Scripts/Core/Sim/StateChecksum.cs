@@ -52,6 +52,8 @@ namespace Shuihu.Core.Sim
             h = Mix(h, f.ComboHits);
             h = Mix(h, f.JuggleCount);
             h = Mix(h, f.HardKnockdown ? 1 : 0);
+            h = Mix(h, f.PendingGroundBounce ? 1 : 0);
+            h = Mix(h, f.PendingWallBounce ? 1 : 0);
             h = Mix(h, f.LastConsumedPressFrame);
             for (int age = 0; age < 16; age++) h = Mix(h, (int)f.Inputs.At(age));
             return h;

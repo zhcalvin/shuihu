@@ -14,10 +14,12 @@ namespace Shuihu.Core.Data.Characters
         {
             var moves = new List<MoveData>(Normals())
             {
+                MountainSplitter(),
+                ReverseSweep(),
                 Grab("luzhishen.214L", 6, 34, 70, 1800),
                 Grab("luzhishen.214H", 8, 38, 95, 2000),
-                Whirlwind("luzhishen.236L", 14, 600, 500, 700, false),
-                Whirlwind("luzhishen.236H", 16, 750, 600, 800, true),
+                Whirlwind("luzhishen.236L", 11, 600, 500, 700, false),
+                Whirlwind("luzhishen.236H", 13, 750, 600, 800, true),
                 Super(),
             };
             return new CharacterDef
@@ -46,10 +48,12 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("luzhishen.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
                     new CommandSpec("luzhishen.214L", Motion.Forward, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("luzhishen.236L", Motion.None, ButtonCombo.Special, Assisted: true),
+                    new CommandSpec("luzhishen.5HH", Motion.None, ButtonCombo.Heavy, After: "luzhishen.5H"),
                     new CommandSpec("luzhishen.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("luzhishen.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
                     new CommandSpec("luzhishen.2H", Motion.Down, ButtonCombo.Heavy),
                     new CommandSpec("luzhishen.2L", Motion.Down, ButtonCombo.Light),
+                    new CommandSpec("luzhishen.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("luzhishen.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("luzhishen.5L", Motion.None, ButtonCombo.Light),
                 },
@@ -57,17 +61,18 @@ namespace Shuihu.Core.Data.Characters
         }
 
         private const CancelFlags NormalCancels = CancelFlags.Special | CancelFlags.Super;
+        private const CancelFlags LightCancels = CancelFlags.Chain | CancelFlags.Special | CancelFlags.Super;
 
         private static MoveData[] Normals() => new[]
         {
             // 杖尖点 st.L: long-range poke, +1 on block
             Strike("luzhishen.5L", MoveKind.Normal, Posture.Standing, 6, 2, 9, BoxSpec.Cm(30, 110, 95, 25),
-                new HitProperties { Damage = 350, Hitstun = 13, Blockstun = 11, Pushback = 600, MeterGain = 40 },
-                NormalCancels),
+                new HitProperties { Damage = 350, Hitstun = 15, Blockstun = 11, Pushback = 600, MeterGain = 40 },
+                LightCancels),
             // 铲地杖 cr.L: low
             Strike("luzhishen.2L", MoveKind.Normal, Posture.Crouching, 7, 2, 10, BoxSpec.Cm(25, 0, 90, 25),
-                new HitProperties { Damage = 300, Hitstun = 13, Blockstun = 11, Pushback = 600, Level = HitLevel.Low, MeterGain = 40 },
-                NormalCancels),
+                new HitProperties { Damage = 300, Hitstun = 15, Blockstun = 11, Pushback = 600, Level = HitLevel.Low, MeterGain = 40 },
+                LightCancels),
             // 横扫禅杖 st.H: long arc, slow, -9 on block
             Strike("luzhishen.5H", MoveKind.Normal, Posture.Standing, 13, 4, 22, BoxSpec.Cm(20, 80, 115, 70),
                 new HitProperties { Damage = 1100, Hitstun = 22, Blockstun = 16, Pushback = 1100, Strength = HitStrength.Heavy, MeterGain = 80 },
@@ -90,6 +95,24 @@ namespace Shuihu.Core.Data.Characters
                     Strength = HitStrength.Heavy, MeterGain = 80,
                 }) with { LandingRecovery = 4 },
         };
+
+        // 禅杖劈山 6H: very slow overhead staff chop with huge reach.
+        private static MoveData MountainSplitter() =>
+            Strike("luzhishen.6H", MoveKind.Normal, Posture.Standing, 22, 4, 18, BoxSpec.Cm(30, 50, 140, 120),
+                new HitProperties
+                {
+                    Damage = 1000, Hitstun = 20, Blockstun = 14, Pushback = 800, Level = HitLevel.Overhead,
+                    Strength = HitStrength.Heavy, MeterGain = 90,
+                }) with { IsCommandNormal = true };
+
+        // 回身扫杖 5H~H: follow-up low sweep that knocks down.
+        private static MoveData ReverseSweep() =>
+            Strike("luzhishen.5HH", MoveKind.Normal, Posture.Standing, 10, 3, 24, BoxSpec.Cm(25, 0, 140, 35),
+                new HitProperties
+                {
+                    Damage = 700, Blockstun = 14, Pushback = 900, Level = HitLevel.Low, Strength = HitStrength.Heavy,
+                    Knockdown = true, LaunchVx = 250, LaunchVy = 600, MeterGain = 80,
+                });
 
         // 倒拔垂杨柳 — command grab: unblockable, whiffs on airborne opponents, very punishable.
         private static MoveData Grab(string id, int startup, int recovery, int rangeCm, int damage) =>

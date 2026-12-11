@@ -39,3 +39,8 @@ Artifacts/
 # Unity crash-recovery scenes
 ShuihuFighter/Assets/_Recovery/
 ShuihuFighter/Assets/_Recovery.meta
+
+# Python tooling caches
+__pycache__/
+.pytest_cache/
+.coverage

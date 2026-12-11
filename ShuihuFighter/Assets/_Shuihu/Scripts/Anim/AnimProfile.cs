@@ -19,6 +19,8 @@ namespace Shuihu.Anim
         StaffSwing,
         StaffSlam,
         Grab,
+        HighKick,
+        StaffChop,
     }
 
     /// <summary>
@@ -39,6 +41,10 @@ namespace Shuihu.Anim
                 ["wusong.5L"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
                 ["wusong.2L"] = new MoveAnim(StrikeStyle.LowKick, Effector.LeadFoot),
                 ["wusong.5H"] = new MoveAnim(StrikeStyle.Straight, Effector.RearHand),
+                ["wusong.6H"] = new MoveAnim(StrikeStyle.HighKick, Effector.LeadFoot, 0.8f, 0.4f),
+                ["wusong.5HH"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.7f, 0.7f),
+                ["wusong.214L"] = new MoveAnim(StrikeStyle.HighKick, Effector.LeadFoot),
+                ["wusong.214H"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
                 ["wusong.2H"] = new MoveAnim(StrikeStyle.Sweep, Effector.LeadFoot),
                 ["wusong.jL"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
                 ["wusong.jH"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
@@ -48,6 +54,27 @@ namespace Shuihu.Anim
                 ["wusong.623H"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.85f),
                 ["wusong.super"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
             }),
+            // 林冲: 丈八蛇矛, held a little behind the middle so the blade reaches far.
+            [CharacterIds.LinChong] = new AnimProfile(CharacterIds.LinChong, 1.04f,
+                new SkeletonDims { WeaponLength = 2.2f, WeaponGrip = 0.5f }.Scaled(1.04f),
+                new Dictionary<string, MoveAnim>
+                {
+                    ["linchong.5L"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.92f),
+                    ["linchong.2L"] = new MoveAnim(StrikeStyle.StaffLow, Effector.WeaponTip, 0.92f),
+                    ["linchong.5H"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                    ["linchong.6H"] = new MoveAnim(StrikeStyle.StaffChop, Effector.WeaponTip, 0.9f, 0.45f),
+                    ["linchong.5HH"] = new MoveAnim(StrikeStyle.StaffSwing, Effector.WeaponTip, 0.9f, 0.7f),
+                    ["linchong.2H"] = new MoveAnim(StrikeStyle.StaffLow, Effector.WeaponTip, 0.92f),
+                    ["linchong.jL"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.9f, 0.4f),
+                    ["linchong.jH"] = new MoveAnim(StrikeStyle.StaffSlam, Effector.WeaponTip, 0.9f, 0.4f),
+                    ["linchong.236L"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                    ["linchong.236H"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                    ["linchong.623L"] = new MoveAnim(StrikeStyle.StaffSwing, Effector.WeaponTip, 0.7f, 0.9f),
+                    ["linchong.623H"] = new MoveAnim(StrikeStyle.StaffSwing, Effector.WeaponTip, 0.7f, 0.9f),
+                    ["linchong.214L"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                    ["linchong.214H"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                    ["linchong.super"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
+                }),
             [CharacterIds.LuZhishen] = new AnimProfile(CharacterIds.LuZhishen, 1.08f,
                 new SkeletonDims { WeaponLength = 1.9f, WeaponGrip = 0.58f }.Scaled(1.08f),
                 new Dictionary<string, MoveAnim>
@@ -55,6 +82,8 @@ namespace Shuihu.Anim
                     ["luzhishen.5L"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.92f),
                     ["luzhishen.2L"] = new MoveAnim(StrikeStyle.StaffLow, Effector.WeaponTip, 0.92f),
                     ["luzhishen.5H"] = new MoveAnim(StrikeStyle.StaffSwing, Effector.WeaponTip, 0.92f),
+                    ["luzhishen.6H"] = new MoveAnim(StrikeStyle.StaffChop, Effector.WeaponTip, 0.9f, 0.45f),
+                    ["luzhishen.5HH"] = new MoveAnim(StrikeStyle.StaffLow, Effector.WeaponTip, 0.92f),
                     ["luzhishen.2H"] = new MoveAnim(StrikeStyle.StaffLow, Effector.WeaponTip, 0.92f),
                     ["luzhishen.jL"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
                     ["luzhishen.jH"] = new MoveAnim(StrikeStyle.StaffSlam, Effector.WeaponTip, 0.9f, 0.4f),

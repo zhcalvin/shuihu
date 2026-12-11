@@ -10,12 +10,11 @@ namespace Shuihu.Game.View
     /// (<see cref="PoseSampler"/>) and lays primitives along the resulting bones. It only *reads*
     /// the simulation; in Phase 2 the same poses drive a rigged model instead.
     /// </summary>
-    public sealed class FighterView : MonoBehaviour
+    public sealed class FighterView : MonoBehaviour, IFighterView
     {
         private const float LeadDepth = -0.11f; // toward the camera
         private const float RearDepth = 0.11f;
         private const float WeaponDepth = -0.2f;
-        private const int SmearFrames = 2;
 
         private sealed class Part
         {
@@ -33,7 +32,6 @@ namespace Shuihu.Game.View
         private FighterLook _look;
         private Transform _head;
         private Transform _robe;
-        private Transform _smear;
         private Color _flashColor;
         private float _flashUntil;
 
@@ -77,8 +75,6 @@ namespace Shuihu.Game.View
             _robe = Track(ViewUtil.Prim(PrimitiveType.Cube, transform, "RobeSkirt", Vector3.zero, Vector3.one, look.Robe)).transform;
             Track(ViewUtil.Prim(PrimitiveType.Cube, _robe, "Sash", new Vector3(0f, 0.45f, 0f), new Vector3(1.08f, 0.14f, 1.08f), look.Sash));
 
-            _smear = ViewUtil.Unlit(PrimitiveType.Cube, transform, "Smear", new Color(1f, 1f, 1f, 0.22f)).transform;
-            _smear.gameObject.SetActive(false);
         }
 
         private void AddPart(Bone bone, PrimitiveType shape, float thickness, float depth, Color color)
@@ -114,7 +110,6 @@ namespace Shuihu.Game.View
             _head.localPosition = Local(head.End, facing, 0f);
             _head.localRotation = Quaternion.Euler(0f, 0f, SegmentAngle(head, facing));
             PlaceRobe(bones, facing);
-            RenderSmear(f);
             ApplyFlash();
         }
 
@@ -146,18 +141,6 @@ namespace Shuihu.Game.View
             _robe.localRotation = Quaternion.Euler(0f, 0f, SegmentAngle(new BoneSegment(Bone.Torso, top, bottom), facing));
             float width = (_look.TorsoWidth + 0.08f) * _profile.Scale;
             _robe.localScale = new Vector3(width, len, width * 0.7f);
-        }
-
-        /// <summary>A faint ghost over the hitbox on the first active frames reads as a motion smear.</summary>
-        private void RenderSmear(FighterState f)
-        {
-            var move = FighterRules.CurrentMove(f);
-            var boxes = FighterRules.ActiveHitboxes(f);
-            bool show = move != null && boxes.Count > 0 && f.ActionFrame < move.FirstActiveFrame + SmearFrames;
-            _smear.gameObject.SetActive(show);
-            if (!show) return;
-            _smear.position = ViewUtil.BoxCenter(boxes[0], 0f);
-            _smear.localScale = ViewUtil.BoxSize(boxes[0], 0.05f);
         }
 
         private void ApplyFlash()

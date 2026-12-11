@@ -25,11 +25,14 @@ namespace Shuihu.Anim
             if (f == null) throw new ArgumentNullException(nameof(f));
             if (profile == null) throw new ArgumentNullException(nameof(profile));
 
+            bool armed = profile.Dims.WeaponLength > 0f;
             switch (f.Action)
             {
-                case FighterAction.WalkForward: return Resolve(PoseLibrary.Walk(f.ActionFrame, 1), profile);
-                case FighterAction.WalkBack: return Resolve(PoseLibrary.Walk(f.ActionFrame, -1), profile);
+                case FighterAction.WalkForward: return Resolve(PoseLibrary.Walk(f.ActionFrame, 1, armed), profile);
+                case FighterAction.WalkBack: return Resolve(PoseLibrary.Walk(f.ActionFrame, -1, armed), profile);
                 case FighterAction.Crouch: return Resolve(PoseLibrary.Crouch(f.ActionFrame), profile);
+                case FighterAction.Dash: return Resolve(PoseLibrary.Dash(f.ActionFrame), profile);
+                case FighterAction.BackDash: return Resolve(PoseLibrary.BackDash(f.ActionFrame), profile);
                 case FighterAction.JumpSquat:
                 case FighterAction.Landing: return Resolve(PoseLibrary.Squat(), profile);
                 case FighterAction.Jump: return Resolve(PoseLibrary.Jump(f.Vy), profile);
@@ -38,14 +41,14 @@ namespace Shuihu.Anim
                 case FighterAction.Hitstun: return HitstunPose(f, profile);
                 case FighterAction.Knockdown: return KnockdownPose(f, profile);
                 case FighterAction.Attack: return AttackPose(f, profile);
-                default: return Resolve(PoseLibrary.Stance(f.ActionFrame), profile);
+                default: return Resolve(PoseLibrary.Stance(f.ActionFrame, armed), profile);
             }
         }
 
         private static JointPose HitstunPose(FighterState f, AnimProfile profile)
         {
             if (f.Airborne) return Resolve(PoseLibrary.Launched(f.Vy), profile);
-            var neutral = f.Crouching ? PoseLibrary.Crouch(0) : PoseLibrary.Stance(0);
+            var neutral = f.Crouching ? PoseLibrary.Crouch(0) : PoseLibrary.Stance(0, profile.Dims.WeaponLength > 0f);
             float t = Math.Clamp(f.StunFrames / HitstunBlendFrames, 0f, 1f);
             return JointPose.Blend(Resolve(neutral, profile), Resolve(PoseLibrary.Hit(f.Crouching), profile), t);
         }
@@ -61,7 +64,7 @@ namespace Shuihu.Anim
         private static JointPose AttackPose(FighterState f, AnimProfile profile)
         {
             var move = f.Def.Move(f.MoveId);
-            var basePose = Resolve(BaseSpec(f, move), profile);
+            var basePose = Resolve(BaseSpec(f, move, profile), profile);
             if (!profile.Moves.TryGetValue(move.Id, out var anim) || move.Hits.Count == 0) return basePose;
 
             var windup = Resolve(PoseLibrary.Windup(anim.Style), profile);
@@ -100,13 +103,13 @@ namespace Shuihu.Anim
             return JointPose.Blend(last, basePose, Ease.InOut((r - RecoveryHold) / (1f - RecoveryHold)));
         }
 
-        private static PoseSpec BaseSpec(FighterState f, MoveData move)
+        private static PoseSpec BaseSpec(FighterState f, MoveData move, AnimProfile profile)
         {
             switch (move.Posture)
             {
                 case Posture.Crouching: return PoseLibrary.Crouch(f.ActionFrame);
                 case Posture.Airborne: return PoseLibrary.Jump(f.Vy);
-                default: return PoseLibrary.Stance(f.ActionFrame);
+                default: return PoseLibrary.Stance(f.ActionFrame, profile.Dims.WeaponLength > 0f);
             }
         }
 

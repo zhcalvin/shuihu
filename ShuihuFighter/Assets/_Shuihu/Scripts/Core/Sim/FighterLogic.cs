@@ -51,6 +51,10 @@ namespace Shuihu.Core.Sim
                         return f with { StunFrames = f.Health <= 0 ? f.StunFrames : f.StunFrames - 1, ActionFrame = f.ActionFrame + 1 };
                     }
                     return ToNeutral(f);
+                case FighterAction.Dash:
+                    return f.ActionFrame < def.DashFrames ? f with { ActionFrame = f.ActionFrame + 1 } : ToNeutral(f);
+                case FighterAction.BackDash:
+                    return f.ActionFrame < def.BackDashFrames ? f with { ActionFrame = f.ActionFrame + 1 } : ToNeutral(f);
                 case FighterAction.JumpSquat:
                 {
                     int next = f.ActionFrame + 1;
@@ -85,6 +89,8 @@ namespace Shuihu.Core.Sim
                 ComboDamage = 0,
                 JuggleCount = 0,
                 HardKnockdown = false,
+                PendingGroundBounce = false,
+                PendingWallBounce = false,
             };
 
         // ---- 2. Facing ---------------------------------------------------------------------
@@ -103,7 +109,16 @@ namespace Shuihu.Core.Sim
             if (FighterRules.IsGroundNeutral(f))
             {
                 var match = FindCommand(f, def, frame, CommandContext.Ground, null);
-                return match != null ? StartMove(f, def, match, events) : new Decision(ChooseMovement(f), 0);
+                if (match != null) return StartMove(f, def, match, events);
+                int dash = DashDetector.Detect(f.Inputs, f.Facing);
+                return new Decision(dash != 0 ? StartDash(f, dash) : ChooseMovement(f), 0);
+            }
+
+            if (f.Action == FighterAction.Dash)
+            {
+                // Running attacks: a forward dash can be cancelled into any ground command.
+                var match = FindCommand(f, def, frame, CommandContext.Ground, null);
+                return match != null ? StartMove(f, def, match, events) : new Decision(f, 0);
             }
 
             if (f.Action == FighterAction.Jump && !f.AirAttackUsed)
@@ -129,6 +144,7 @@ namespace Shuihu.Core.Sim
                 if (c.Context != context) return false;
                 var target = def.Move(c.MoveId);
                 if (f.Meter < target.MeterCost) return false;
+                if (c.IsFollowUp) return cancelFrom != null && cancelFrom.Id == c.After;
                 return cancelFrom == null || CancelAllows(cancelFrom, target);
             });
         }
@@ -137,7 +153,7 @@ namespace Shuihu.Core.Sim
         {
             if (!f.MoveContact) return false;
             var move = def.Move(f.MoveId);
-            return move.CancelOnContact != CancelFlags.None &&
+            return (move.CancelOnContact != CancelFlags.None || def.HasFollowUp(move.Id)) &&
                    f.ActionFrame <= move.LastActiveFrame + CombatTuning.CancelLeewayFrames;
         }
 
@@ -148,7 +164,8 @@ namespace Shuihu.Core.Sim
                 case MoveKind.Super: return (from.CancelOnContact & CancelFlags.Super) != 0;
                 case MoveKind.Special: return (from.CancelOnContact & CancelFlags.Special) != 0;
                 default:
-                    return (from.CancelOnContact & CancelFlags.Chain) != 0 && from.IsLightNormal && to.IsLightNormal;
+                    return (from.CancelOnContact & CancelFlags.Chain) != 0 && from.IsLightNormal &&
+                           !to.IsCommandNormal && to.Posture != Posture.Airborne;
             }
         }
 
@@ -174,6 +191,14 @@ namespace Shuihu.Core.Sim
                 MoveId: move.Id, Value: move.SuperFreezeFrames));
             return new Decision(started, move.SuperFreezeFrames);
         }
+
+        private static FighterState StartDash(FighterState f, int direction) =>
+            f with
+            {
+                Action = direction > 0 ? FighterAction.Dash : FighterAction.BackDash,
+                ActionFrame = 1,
+                Crouching = false,
+            };
 
         private static FighterState ChooseMovement(FighterState f)
         {
@@ -201,6 +226,7 @@ namespace Shuihu.Core.Sim
             int y = g.Y + g.Vy;
             int vy = g.Vy - def.Gravity;
             if (y > 0) return g with { X = x, Y = y, Vy = vy };
+            if (g.Action == FighterAction.Launched && g.PendingGroundBounce) return GroundBounce(g, x, events);
             return Land(g with { X = x, Y = 0, Vx = 0, Vy = 0, Airborne = false }, def, events);
         }
 
@@ -212,6 +238,14 @@ namespace Shuihu.Core.Sim
                     return f with { X = f.X + def.WalkForwardSpeed * f.Facing };
                 case FighterAction.WalkBack:
                     return f with { X = f.X - def.WalkBackSpeed * f.Facing };
+                case FighterAction.Dash:
+                    return f with { X = f.X + DashVelocity(def.DashSpeed, f.ActionFrame, def.DashFrames) * f.Facing };
+                case FighterAction.BackDash:
+                {
+                    int travel = def.BackDashFrames - def.BackDashRecoveryFrames;
+                    int v = f.ActionFrame <= travel ? DashVelocity(def.BackDashSpeed, f.ActionFrame, travel) : 0;
+                    return f with { X = f.X - v * f.Facing };
+                }
                 case FighterAction.Attack:
                 {
                     var move = def.Move(f.MoveId);
@@ -224,6 +258,29 @@ namespace Shuihu.Core.Sim
                 default:
                     return f;
             }
+        }
+
+        /// <summary>Full speed for the first two thirds, then slowing to a stop.</summary>
+        private static int DashVelocity(int speed, int frame, int total)
+        {
+            int fullUntil = total * 2 / 3;
+            if (frame <= fullUntil) return speed;
+            int left = total - frame + 1;
+            int tail = total - fullUntil;
+            return tail <= 0 ? 0 : speed * left / (tail + 1);
+        }
+
+        private static FighterState GroundBounce(FighterState f, int x, List<FightEvent> events)
+        {
+            events.Add(new FightEvent(FightEventType.GroundBounce, f.Player, x, 0, HitStrength.Heavy));
+            return f with
+            {
+                X = x,
+                Y = 0,
+                Vx = f.Vx * CombatTuning.GroundBounceKeepVxPercent / 100,
+                Vy = CombatTuning.GroundBounceVy,
+                PendingGroundBounce = false,
+            };
         }
 
         private static FighterState Land(FighterState f, CharacterDef def, List<FightEvent> events)
@@ -239,6 +296,7 @@ namespace Shuihu.Core.Sim
                         ActionFrame = 1,
                         StunFrames = f.HardKnockdown ? CombatTuning.HardKnockdownFrames : CombatTuning.SoftKnockdownFrames,
                         HardKnockdown = false,
+                        PendingWallBounce = false,
                     };
                 case FighterAction.Attack:
                 {

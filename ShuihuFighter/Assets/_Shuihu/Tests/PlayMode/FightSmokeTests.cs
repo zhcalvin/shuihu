@@ -37,7 +37,10 @@ namespace Shuihu.PlayModeTests
 
             Assert.That(fight.HasError, Is.False);
             Assert.That(fight.State.Phase, Is.EqualTo(MatchPhase.Fight));
-            Assert.That(Object.FindObjectsByType<Shuihu.Game.View.FighterView>().Length, Is.EqualTo(2));
+            // Rigged model if the character has one, grey-box mannequin otherwise — two fighters either way.
+            int views = Object.FindObjectsByType<Shuihu.Game.View.FighterView>().Length
+                      + Object.FindObjectsByType<Shuihu.Game.View.RiggedFighterView>().Length;
+            Assert.That(views, Is.EqualTo(2));
         }
 
         [UnityTest]

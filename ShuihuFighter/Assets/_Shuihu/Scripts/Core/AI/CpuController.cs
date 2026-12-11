@@ -228,12 +228,28 @@ namespace Shuihu.Core.AI
             CloseGrab: "2 1 4L",            // 倒拔垂杨柳
             GrabRangeCm: 75);
 
+        private static readonly CpuPlaybook LinChong = new CpuPlaybook(
+            PokeRangeCm: 150,
+            CloseRange: new[]
+            {
+                "5L 5*4 2 3 6L",            // 点枪 → 蛇矛突
+                "2L 5*5 2 3 6L",            // 扫臁枪 → 蛇矛突
+                "5H 5*10 2 3 6H",           // 中平枪 → 蛇矛突(重)
+                "2H",                       // 拨草寻蛇
+                "2 1 4L",                   // 回马枪
+            },
+            LongPoke: "5H",                 // 中平枪: the longest normal in the game
+            AntiAir: "6 2 3L",              // 蛇矛挑天
+            Super: "2 3 6LH",
+            JumpIn: "9 5*24 5H");
+
         public static CpuPlaybook For(string characterId)
         {
             switch (characterId)
             {
                 case CharacterIds.WuSong: return WuSong;
                 case CharacterIds.LuZhishen: return LuZhishen;
+                case CharacterIds.LinChong: return LinChong;
                 default: throw new ArgumentException($"No CPU playbook for '{characterId}'", nameof(characterId));
             }
         }

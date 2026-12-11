@@ -73,6 +73,7 @@ namespace Shuihu.Core.Sim
 
         public static bool IsInvulnerable(FighterState f)
         {
+            if (f.Action == FighterAction.BackDash) return f.ActionFrame <= f.Def.BackDashInvulnFrames;
             var move = CurrentMove(f);
             return move?.Invulnerable != null && move.Invulnerable.Contains(f.ActionFrame);
         }

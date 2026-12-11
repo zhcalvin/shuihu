@@ -158,7 +158,7 @@ namespace Shuihu.Core.Sim
             var p = c.Window.Props;
             int damage = ScaledDamage(attacker, defender, c);
             var struck = Struck(defender, damage, p.MeterGain, config);
-            bool launch = defender.Airborne || p.Knockdown || p.LaunchVy > 0;
+            bool launch = defender.Airborne || p.Knockdown || p.LaunchVy > 0 || p.GroundBounce || p.WallBounce;
 
             var hurt = launch
                 ? struck with
@@ -166,8 +166,10 @@ namespace Shuihu.Core.Sim
                     Action = FighterAction.Launched,
                     Airborne = true,
                     Vx = (p.LaunchVx != 0 ? p.LaunchVx : CombatTuning.DefaultJuggleVx) * attacker.Facing,
-                    Vy = p.LaunchVy > 0 ? p.LaunchVy : CombatTuning.DefaultJuggleVy,
+                    Vy = LaunchVy(p),
                     HardKnockdown = p.Knockdown,
+                    PendingGroundBounce = p.GroundBounce,
+                    PendingWallBounce = p.WallBounce,
                     JuggleCount = defender.JuggleCount + 1,
                     PushVelocity = 0,
                     StunFrames = 0,
@@ -186,6 +188,12 @@ namespace Shuihu.Core.Sim
             var evt = new FightEvent(FightEventType.Hit, attacker.Player, c.X, c.Y, p.Strength, c.Counter, damage,
                 hurt.ComboHits, c.Move.Id);
             return new Applied(MarkContact(attacker, c, true, p.MeterGain), hurt, hitstop, evt);
+        }
+
+        private static int LaunchVy(HitProperties p)
+        {
+            if (p.LaunchVy != 0) return p.LaunchVy;
+            return p.GroundBounce ? CombatTuning.SlamVy : CombatTuning.DefaultJuggleVy;
         }
 
         private static Applied ApplyBlock(FighterState attacker, FighterState defender, Contact c, MatchConfig config)

@@ -19,7 +19,7 @@ namespace Shuihu.Core.Sim
             return SeparateBodies(a4, b4, config);
         }
 
-        private static int WallLimit(FighterState f, MatchConfig config) =>
+        internal static int WallLimit(FighterState f, MatchConfig config) =>
             config.StageHalfWidth - FighterRules.PushHalfWidth(f.Def);
 
         private static int Clamp(int v, int min, int max) => v < min ? min : v > max ? max : v;

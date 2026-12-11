@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Shuihu.Game.Hud
 {
-    public enum HudAction { None, Pause, Resume, Restart, SwitchMode, Swap, ToggleHitboxes, CycleDummy, Language }
+    public enum HudAction { None, Pause, Resume, Restart, SwitchMode, Swap, ToggleHitboxes, CycleDummy, Language, MoveList, NextTrial }
 
     public sealed record HudContext(
         bool Training,
@@ -244,20 +244,23 @@ namespace Shuihu.Game.Hud
         private static HudAction DrawPauseMenu(HudContext ctx, float w)
         {
             GuiKit.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.6f));
-            GuiKit.Text(new Rect(0f, 150f, w, 120f), Loc.T("hud.paused"), 90, TextAnchor.MiddleCenter, Color.white);
+            GuiKit.Text(new Rect(0f, 120f, w, 110f), Loc.T("hud.paused"), 84, TextAnchor.MiddleCenter, Color.white);
             float bx = w / 2f - 220f;
-            float by = 300f;
-            const float bh = 84f;
-            const float gap = 98f;
-            if (GuiKit.Button(new Rect(bx, by, 440f, bh), Loc.T("hud.resume"), 40)) return HudAction.Resume;
-            if (GuiKit.Button(new Rect(bx, by + gap, 440f, bh), Loc.T("hud.restart"), 40)) return HudAction.Restart;
+            float by = 250f;
+            const float bh = 70f;
+            const float gap = 80f;
+            int row = 0;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.resume"), 36)) return HudAction.Resume;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.restart"), 36)) return HudAction.Restart;
             string mode = Loc.T("hud.switchmode") + " (" + Loc.T(ctx.Training ? "hud.versus" : "hud.training") + ")";
-            if (GuiKit.Button(new Rect(bx, by + gap * 2, 440f, bh), mode, 34)) return HudAction.SwitchMode;
-            if (GuiKit.Button(new Rect(bx, by + gap * 3, 440f, bh), Loc.T("hud.swap"), 40)) return HudAction.Swap;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), mode, 32)) return HudAction.SwitchMode;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.swap"), 36)) return HudAction.Swap;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.movelist"), 36)) return HudAction.MoveList;
+            if (ctx.Training && GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.trials"), 36)) return HudAction.NextTrial;
             string boxes = Loc.T("hud.hitboxes") + (ctx.HitboxesVisible ? " ✓" : "");
-            if (GuiKit.Button(new Rect(bx, by + gap * 4, 440f, bh), boxes, 40)) return HudAction.ToggleHitboxes;
-            if (ctx.Training && GuiKit.Button(new Rect(bx, by + gap * 5, 440f, bh), Loc.T("hud.cycledummy"), 40)) return HudAction.CycleDummy;
-            if (GuiKit.Button(new Rect(bx, by + gap * 6, 440f, bh), Loc.T("hud.language"), 40)) return HudAction.Language;
+            if (GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), boxes, 36)) return HudAction.ToggleHitboxes;
+            if (ctx.Training && GuiKit.Button(new Rect(bx, by + gap * row++, 440f, bh), Loc.T("hud.cycledummy"), 36)) return HudAction.CycleDummy;
+            if (GuiKit.Button(new Rect(bx, by + gap * row, 440f, bh), Loc.T("hud.language"), 36)) return HudAction.Language;
             return HudAction.None;
         }
     }

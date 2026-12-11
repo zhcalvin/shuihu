@@ -39,10 +39,12 @@ namespace Shuihu.Core.Sim
 
             var r1 = FighterLogic.Advance(p1, p2, frame);
             var r2 = FighterLogic.Advance(p2, p1, frame);
-            var (b1, b2) = PhysicsResolver.Resolve(p1, p2, r1.State, r2.State, s.Config);
+            var (c1, c2) = PhysicsResolver.Resolve(p1, p2, r1.State, r2.State, s.Config);
 
             var events = new List<FightEvent>(r1.Events);
             events.AddRange(r2.Events);
+            var b1 = BounceRules.WallBounce(c1, c2, s.Config, events);
+            var b2 = BounceRules.WallBounce(c2, c1, s.Config, events);
 
             int hitstop = 0;
             if (live)

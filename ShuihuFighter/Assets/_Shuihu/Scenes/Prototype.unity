@@ -149,7 +149,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Shuihu.Game::Shuihu.Game.FightController
   p1Character: wusong
-  p2Character: luzhishen
+  p2Character: linchong
   startInTraining: 1
   cpuDifficulty: 3
 --- !u!4 &67839247

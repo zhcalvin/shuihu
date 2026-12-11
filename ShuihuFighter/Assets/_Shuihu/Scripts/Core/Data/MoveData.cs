@@ -16,7 +16,7 @@ namespace Shuihu.Core.Data
     public enum CancelFlags
     {
         None = 0,
-        Chain = 1 << 0,   // light normal -> light normal
+        Chain = 1 << 0,   // light normal -> light or heavy normal (not command normals)
         Special = 1 << 1,
         Super = 1 << 2,
     }
@@ -35,6 +35,10 @@ namespace Shuihu.Core.Data
         public bool Knockdown { get; init; }
         public int LaunchVx { get; init; }
         public int LaunchVy { get; init; }
+        /// <summary>弹地: the defender is slammed down and bounces back up once, open to a juggle.</summary>
+        public bool GroundBounce { get; init; }
+        /// <summary>踢飞: the defender flies into the wall (or screen edge) and bounces back once.</summary>
+        public bool WallBounce { get; init; }
         public int MeterGain { get; init; }
     }
 
@@ -57,6 +61,8 @@ namespace Shuihu.Core.Data
         public MoveKind Kind { get; init; }
         public Posture Posture { get; init; }
         public bool IsThrow { get; init; }
+        /// <summary>Direction + button normal (e.g. 6H overhead): light normals can't chain into it.</summary>
+        public bool IsCommandNormal { get; init; }
         public int TotalFrames { get; init; }
         public IReadOnlyList<HitWindow> Hits { get; init; } = Array.Empty<HitWindow>();
         public IReadOnlyList<MoveStep> Steps { get; init; } = Array.Empty<MoveStep>();

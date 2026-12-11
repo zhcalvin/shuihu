@@ -19,6 +19,8 @@ namespace Shuihu.Core.Sim
         Blockstun,
         Launched,
         Knockdown,
+        Dash,
+        BackDash,
     }
 
     public enum MatchPhase { Intro, Fight, RoundOver, MatchOver }
@@ -64,6 +66,10 @@ namespace Shuihu.Core.Sim
         public int ComboDamage { get; init; }
         public int JuggleCount { get; init; }
         public bool HardKnockdown { get; init; }
+        /// <summary>Launched by a 弹地 hit: the next landing bounces instead of knocking down.</summary>
+        public bool PendingGroundBounce { get; init; }
+        /// <summary>Launched by a 踢飞 hit: reaching the wall or screen edge bounces back.</summary>
+        public bool PendingWallBounce { get; init; }
 
         public int LastConsumedPressFrame { get; init; } = -1;
         public InputHistory Inputs { get; init; } = InputHistory.Empty;
@@ -104,6 +110,8 @@ namespace Shuihu.Core.Sim
         KO,
         TimeOver,
         MatchEnd,
+        GroundBounce,
+        WallBounce,
     }
 
     /// <summary>
