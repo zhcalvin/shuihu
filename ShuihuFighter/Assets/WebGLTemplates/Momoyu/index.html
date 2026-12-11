@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #140d0a; }
+    body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #140d0a; outline: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+      background: radial-gradient(ellipse at center, #3a2116 0%, #140d0a 70%); color: #f3e3c3;
+      font: 600 16px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; transition: opacity .4s; }
+    #loading img { width: min(560px, 78vw); height: auto; }
+    #bar { width: min(420px, 70vw); height: 8px; border-radius: 4px; background: rgba(243,227,195,.18); overflow: hidden; }
+    #fill { width: 0; height: 100%; background: linear-gradient(90deg, #c8321e, #f2c14e); transition: width .2s; }
+    #error { display: none; max-width: 80vw; color: #ffb4a2; text-align: center; }
+    #rotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 24px;
+      background: rgba(20,13,10,.94); color: #f3e3c3; font: 600 18px/1.6 -apple-system, "PingFang SC", sans-serif; z-index: 5; }
+    @media (orientation: portrait) and (max-width: 900px) { #rotate.ready { display: flex; } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading">
+    <img src="TemplateData/logo.png" alt="水浒·梁山斗">
+    <div id="bar"><div id="fill"></div></div>
+    <div id="status">正在加载… Loading…</div>
+    <div id="error"></div>
+  </div>
+  <div id="rotate">请把手机横过来游玩<br>Please rotate your phone to landscape</div>
+  <script>
+    (function () {
+      var canvas = document.getElementById('unity-canvas');
+      var loading = document.getElementById('loading');
+      var fill = document.getElementById('fill');
+      var status = document.getElementById('status');
+      var error = document.getElementById('error');
+      var rotate = document.getElementById('rotate');
+      var config = {
+        dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+        frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+        codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+        streamingAssetsUrl: 'StreamingAssets',
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Cap the render resolution on high-DPI phones to keep the frame rate up.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        matchWebGLToCanvasSize: true,
+        showBanner: function (message, type) {
+          if (type === 'error') { error.style.display = 'block'; error.textContent = message; }
+          else console.warn(message);
+        }
+      };
+      // Keep game keys (arrows, space) from scrolling the surrounding page.
+      window.addEventListener('keydown', function (e) {
+        if ([32, 37, 38, 39, 40].indexOf(e.keyCode) >= 0) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      canvas.addEventListener('pointerdown', function () { canvas.focus(); });
+
+      var script = document.createElement('script');
+      script.src = 'Build/{{{ LOADER_FILENAME }}}';
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          fill.style.width = Math.round(progress * 100) + '%';
+          status.textContent = '正在加载… Loading… ' + Math.round(progress * 100) + '%';
+        }).then(function () {
+          loading.style.opacity = '0';
+          setTimeout(function () { loading.style.display = 'none'; }, 450);
+          rotate.classList.add('ready');
+          canvas.focus();
+        }).catch(function (message) {
+          error.style.display = 'block';
+          error.textContent = '加载失败，请刷新重试。Failed to load, please refresh. ' + message;
+        });
+      };
+      script.onerror = function () {
+        error.style.display = 'block';
+        error.textContent = '加载失败，请检查网络后刷新。Failed to load, please refresh.';
+      };
+      document.body.appendChild(script);
+    })();
+  </script>
+</body>
+</html>

@@ -27,7 +27,23 @@ namespace Shuihu.EditorTools
         public static void BuildIosXcode() =>
             Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"));
 
-        public static BuildSummary Run(BuildTarget target, string outputPath)
+        /// <summary>
+        /// Web build for momoyu.ltd: uncompressed files (the site's Nginx gzips wasm/data on the fly, so no
+        /// special Content-Encoding setup is needed), the Momoyu page template, browser data caching.
+        /// </summary>
+        [MenuItem("Shuihu/Build/Web (WebGL, momoyu)")]
+        public static void BuildWeb()
+        {
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.template = "PROJECT:Momoyu";
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.runInBackground = false;
+            Run(BuildTarget.WebGL, Path.Combine(OutputRoot, "webgl"), development: false);
+        }
+
+        public static BuildSummary Run(BuildTarget target, string outputPath, bool development = true)
         {
             if (!File.Exists(ScenePath))
             {
@@ -40,7 +56,7 @@ namespace Shuihu.EditorTools
                 locationPathName = outputPath,
                 target = target,
                 targetGroup = BuildPipeline.GetBuildTargetGroup(target),
-                options = BuildOptions.Development,
+                options = development ? BuildOptions.Development : BuildOptions.None,
             };
             var summary = BuildPipeline.BuildPlayer(options).summary;
             string line = $"[Shuihu] Build {target}: {summary.result}, {summary.totalErrors} errors, " +
