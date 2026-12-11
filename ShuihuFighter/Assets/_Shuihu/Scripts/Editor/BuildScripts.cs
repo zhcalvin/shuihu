@@ -28,14 +28,18 @@ namespace Shuihu.EditorTools
             Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"));
 
         /// <summary>
-        /// Web build for momoyu.ltd: uncompressed files (the site's Nginx gzips wasm/data on the fly, so no
-        /// special Content-Encoding setup is needed), the Momoyu page template, browser data caching.
+        /// Web build for momoyu.ltd: gzip-precompressed player, crunch-compressed capped textures
+        /// (<see cref="WebTextures"/>), no splash, the Momoyu page template, browser data caching.
         /// </summary>
         [MenuItem("Shuihu/Build/Web (WebGL, momoyu)")]
         public static void BuildWeb()
         {
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            // Precompressed at build time; momoyu's Nginx serves the .gz files with Content-Encoding and a
+            // real Content-Length, so the loading bar shows progress.
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
             PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.SplashScreen.show = false;
+            WebTextures.Apply();
             PlayerSettings.WebGL.dataCaching = true;
             PlayerSettings.WebGL.template = "PROJECT:Momoyu";
             PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;

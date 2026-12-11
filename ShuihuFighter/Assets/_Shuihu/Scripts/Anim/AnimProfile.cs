@@ -75,6 +75,25 @@ namespace Shuihu.Anim
                     ["linchong.214H"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
                     ["linchong.super"] = new MoveAnim(StrikeStyle.StaffPoke, Effector.WeaponTip, 0.95f),
                 }),
+            // 李逵: two short broad axes swung like heavy fists; the rigged view adds the axe props.
+            [CharacterIds.LiKui] = new AnimProfile(CharacterIds.LiKui, 1.05f, new SkeletonDims().Scaled(1.05f), new Dictionary<string, MoveAnim>
+            {
+                ["likui.5L"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
+                ["likui.2L"] = new MoveAnim(StrikeStyle.LowKick, Effector.LeadFoot),
+                ["likui.5H"] = new MoveAnim(StrikeStyle.Straight, Effector.RearHand),
+                ["likui.6H"] = new MoveAnim(StrikeStyle.HighKick, Effector.LeadFoot, 0.8f, 0.4f),
+                ["likui.5HH"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.7f, 0.7f),
+                ["likui.2H"] = new MoveAnim(StrikeStyle.Sweep, Effector.LeadFoot),
+                ["likui.jL"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["likui.jH"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["likui.236L"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["likui.236H"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["likui.623L"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.85f),
+                ["likui.623H"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.85f),
+                ["likui.214L"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["likui.214H"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+                ["likui.super"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
+            }),
             [CharacterIds.LuZhishen] = new AnimProfile(CharacterIds.LuZhishen, 1.08f,
                 new SkeletonDims { WeaponLength = 1.9f, WeaponGrip = 0.58f }.Scaled(1.08f),
                 new Dictionary<string, MoveAnim>

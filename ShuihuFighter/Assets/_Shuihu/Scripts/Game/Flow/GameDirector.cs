@@ -27,7 +27,7 @@ namespace Shuihu.Game.Flow
         private const string BestStagesKey = "shuihu.challenge.bestStages";
         private const string BestScoreKey = "shuihu.challenge.bestScore";
 
-        private static readonly string[] Roster = { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen };
+        private static readonly string[] Roster = { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui };
 
         private FightController _fight;
         private Screen _screen;

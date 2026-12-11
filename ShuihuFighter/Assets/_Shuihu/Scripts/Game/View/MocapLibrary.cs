@@ -74,6 +74,35 @@ namespace Shuihu.Game.View
                 ["linchong.jH"] = "spear_jump_attack",
                 ["linchong.super"] = "spear_combo",
             },
+            // 李逵: brawls like Wu Song with an axe in each fist (punch clips read as axe swings);
+            // the axe pack adds the downward chop, the horizontal swing and the 360 whirlwind.
+            [CharacterIds.LiKui] = new Dictionary<string, string>
+            {
+                [MocapStates.Idle] = "fight_idle",
+                [MocapStates.Walk] = "fight_walk",
+                [MocapStates.Jump] = "jump",
+                [MocapStates.Block] = "block",
+                [MocapStates.BlockCrouch] = "block_low",
+                [MocapStates.Hit] = "hit_head",
+                [MocapStates.Launched] = "flying_back",
+                [MocapStates.Knockdown] = "flying_back",
+                [MocapStates.GetUp] = "getting_up",
+                ["likui.5L"] = "jab",
+                ["likui.2L"] = "kick_low",
+                ["likui.5H"] = "axe_chop",
+                ["likui.6H"] = "axe_chop",
+                ["likui.5HH"] = "uppercut",
+                ["likui.2H"] = "sweep",
+                ["likui.jL"] = "kick_flying",
+                ["likui.jH"] = "spear_jump_attack",
+                ["likui.236L"] = "axe_spin",
+                ["likui.236H"] = "axe_spin",
+                ["likui.623L"] = "uppercut",
+                ["likui.623H"] = "uppercut",
+                ["likui.214L"] = "axe_horizontal",
+                ["likui.214H"] = "axe_horizontal",
+                ["likui.super"] = "combo_punch",
+            },
             // 鲁智深: same two-handed set swinging the 禅杖; 倒拔垂杨柳 (a grab) stays procedural.
             [CharacterIds.LuZhishen] = new Dictionary<string, string>
             {

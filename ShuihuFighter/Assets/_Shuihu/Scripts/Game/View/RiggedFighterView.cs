@@ -28,6 +28,7 @@ namespace Shuihu.Game.View
         private Renderer[] _renderers;
         private MaterialPropertyBlock _block;
         private WeaponProp _weapon;
+        private DualWeaponProp _dual;
         private MocapPlayer _mocap;
         private MocapSet _mocapSet;
         private PoseBlender _blender;
@@ -90,6 +91,7 @@ namespace Shuihu.Game.View
             }
             _block = new MaterialPropertyBlock();
             _weapon = WeaponProp.TryCreate(transform, characterId, _profile.Dims);
+            _dual = DualWeaponProp.TryCreate(transform, characterId);
             _blender = new PoseBlender(_rig.Hips);
             _ground = new GroundContact(_pivot, model, animator);
             _strikes = new StrikeAligner(animator);
@@ -230,6 +232,8 @@ namespace Shuihu.Game.View
                 _ground.PlantProcedural(_rig.Hips, !f.Airborne && f.Action != FighterAction.Knockdown && f.Action != FighterAction.Launched);
                 _weapon?.Place(bones[(int)Bone.Weapon], facing, _rig.Hand(leadIsRight));
             }
+            _dual?.Place(_rig.Hand(false), Knuckles(HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftIndexProximal),
+                _rig.Hand(true), Knuckles(HumanBodyBones.RightLittleProximal, HumanBodyBones.RightIndexProximal));
             ApplyFlash();
         }
 

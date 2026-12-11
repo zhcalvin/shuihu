@@ -30,6 +30,14 @@ namespace Shuihu.Game.View
                 Sash = new Color(0.40f, 0.25f, 0.15f), Weapon = new Color(0.55f, 0.10f, 0.10f),
                 HeadbandColor = new Color(0.12f, 0.16f, 0.30f), TorsoWidth = 0.33f, SkirtLength = 0.55f,
             },
+            // 李逵: black open vest, red sash, dark grey trousers, two iron axes.
+            [CharacterIds.LiKui] = new FighterLook
+            {
+                Robe = new Color(0.10f, 0.10f, 0.11f), Trousers = new Color(0.25f, 0.25f, 0.27f),
+                Skin = new Color(0.62f, 0.44f, 0.32f), Shoes = new Color(0.55f, 0.45f, 0.30f),
+                Sash = new Color(0.75f, 0.12f, 0.10f), Weapon = Color.clear,
+                HeadbandColor = new Color(0.70f, 0.12f, 0.10f), TorsoWidth = 0.40f, SkirtLength = 0.30f,
+            },
             // 鲁智深: saffron monk robe, grey trousers, iron 水磨禅杖, bald.
             [CharacterIds.LuZhishen] = new FighterLook
             {

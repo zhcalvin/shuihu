@@ -9,6 +9,7 @@ namespace Shuihu.Core.Data
         public const string WuSong = "wusong";
         public const string LuZhishen = "luzhishen";
         public const string LinChong = "linchong";
+        public const string LiKui = "likui";
     }
 
     public enum ButtonCombo { Light, Heavy, Special, LightHeavy, SpecialHeavy }

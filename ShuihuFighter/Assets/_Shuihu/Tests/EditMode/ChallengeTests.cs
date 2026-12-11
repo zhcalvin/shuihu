@@ -185,11 +185,12 @@ namespace Shuihu.Core.Tests
     public class ChallengeRosterTests
     {
         [Test]
-        public void Opponents_RotateLinChongLuZhishenShadowWuSong()
+        public void Opponents_RotateLinChongLuZhishenLiKuiShadowWuSong()
         {
             Assert.That(ChallengeRules.StageFor(1).OpponentId, Is.EqualTo(CharacterIds.LinChong));
             Assert.That(ChallengeRules.StageFor(2).OpponentId, Is.EqualTo(CharacterIds.LuZhishen));
-            Assert.That(ChallengeRules.StageFor(3).OpponentId, Is.EqualTo(CharacterIds.WuSong));
+            Assert.That(ChallengeRules.StageFor(3).OpponentId, Is.EqualTo(CharacterIds.LiKui));
+            Assert.That(ChallengeRules.StageFor(4).OpponentId, Is.EqualTo(CharacterIds.WuSong));
             Assert.That(ChallengeRules.StageFor(ChallengeRules.StageCount).OpponentId, Is.EqualTo(CharacterIds.WuSong), "the final bowl is Wu Song's own shadow");
         }
     }

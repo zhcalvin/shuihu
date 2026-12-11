@@ -12,7 +12,7 @@ namespace Shuihu.Core.Tests
     /// </summary>
     public class PoseStyleTests
     {
-        private static readonly string[] Characters = { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen };
+        private static readonly string[] Characters = { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui };
 
         private static BoneSegment[] Bones(FighterState f)
         {

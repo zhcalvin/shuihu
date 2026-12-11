@@ -42,6 +42,13 @@ namespace Shuihu.Core.Training
                 Lin("linchong.trial3", "5H", "5HH", "623L"),
                 Lin("linchong.trial4", "5H", "236L", "super"),
             },
+            [CharacterIds.LiKui] = new[]
+            {
+                Make("likui.trial1", CharacterIds.LiKui, new[] { "5L", "236L" }),
+                Make("likui.trial2", CharacterIds.LiKui, new[] { "2L", "5H", "236H" }),
+                Make("likui.trial3", CharacterIds.LiKui, new[] { "5H", "5HH", "623L" }),
+                Make("likui.trial4", CharacterIds.LiKui, new[] { "5H", "236L", "super" }),
+            },
             [CharacterIds.LuZhishen] = new[]
             {
                 Lu("luzhishen.trial1", "5L", "236L"),
