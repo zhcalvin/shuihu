@@ -202,9 +202,9 @@ namespace Shuihu.Game.Hud
             switch (system)
             {
                 case SystemLanguage.ChineseTraditional: return Lang.Hant;
-                case SystemLanguage.ChineseSimplified:
-                case SystemLanguage.Chinese: return Lang.Hans;
-                default: return Lang.En;
+                case SystemLanguage.English: return Lang.En;
+                // Chinese, and any language we don't translate yet, default to Simplified Chinese.
+                default: return Lang.Hans;
             }
         }
 

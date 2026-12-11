@@ -28,14 +28,39 @@ namespace Shuihu.Game.Flow
         private const float ItemW = 620f;
         private const float ItemH = 78f;
         private const float ItemGap = 92f;
+        private const float LogoHeight = 290f;
+        private static Texture2D _logo;
+        private static bool _logoLoaded;
+
+        /// <summary>Game logo (Resources/Branding/logo.png); null falls back to the text title.</summary>
+        private static Texture2D Logo
+        {
+            get
+            {
+                if (_logoLoaded) return _logo;
+                _logoLoaded = true;
+                _logo = Resources.Load<Texture2D>("Branding/logo");
+                return _logo;
+            }
+        }
 
         /// <summary>Returns the clicked item index, or -1.</summary>
         public static int Title(int cursor, IReadOnlyList<string> items, string record)
         {
             float w = MenuUi.Width;
             MenuUi.Dim(0.35f);
-            MenuUi.Title(Loc.T("game.title"), 110f, 104, MenuUi.Gold);
-            MenuUi.Title(Loc.T("game.subtitle"), 262f, 40, MenuUi.Paper);
+            var logo = Logo;
+            if (logo != null)
+            {
+                float lw = LogoHeight * logo.width / logo.height;
+                GUI.DrawTexture(GuiKit.S(new Rect((w - lw) / 2f, 12f, lw, LogoHeight)), logo, ScaleMode.ScaleToFit);
+                MenuUi.Title(Loc.T("game.subtitle"), 300f, 36, MenuUi.Paper);
+            }
+            else
+            {
+                MenuUi.Title(Loc.T("game.title"), 110f, 104, MenuUi.Gold);
+                MenuUi.Title(Loc.T("game.subtitle"), 262f, 40, MenuUi.Paper);
+            }
             int clicked = -1;
             float x = (w - ItemW) / 2f;
             for (int i = 0; i < items.Count; i++)
