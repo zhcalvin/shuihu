@@ -15,6 +15,24 @@ namespace Shuihu.Game.Hud
         private static Texture2D _disc;
         private static Texture2D _ring;
         private static readonly Dictionary<int, GUIStyle> Styles = new Dictionary<int, GUIStyle>();
+        private static Font _font;
+        private static bool _fontLoaded;
+
+        /// <summary>
+        /// Source Han Sans CN Bold (SIL OFL, Resources/Fonts) — covers 简体 and the 繁體 strings we use.
+        /// Null falls back to the platform font.
+        /// </summary>
+        public static Font UiFont
+        {
+            get
+            {
+                if (_fontLoaded) return _font;
+                _fontLoaded = true;
+                _font = Resources.Load<Font>("Fonts/SourceHanSansCN-Bold");
+                if (_font == null) Debug.LogWarning("[Shuihu] Resources/Fonts/SourceHanSansCN-Bold missing; using the system font");
+                return _font;
+            }
+        }
 
         public static float Scale => Screen.height / RefHeight;
 
@@ -53,6 +71,7 @@ namespace Shuihu.Game.Hud
         public static bool Button(Rect refRect, string text, int refSize = 34)
         {
             var style = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(refSize * Scale) };
+            if (UiFont != null) style.font = UiFont;
             return GUI.Button(S(refRect), text, style);
         }
 
@@ -69,10 +88,12 @@ namespace Shuihu.Game.Hud
             {
                 fontSize = size,
                 alignment = anchor,
-                fontStyle = bold ? FontStyle.Bold : FontStyle.Normal,
+                // The bundled font is already bold; synthesising bold on top of it smears the strokes.
+                fontStyle = bold && UiFont == null ? FontStyle.Bold : FontStyle.Normal,
                 wordWrap = false,
                 clipping = TextClipping.Overflow,
             };
+            if (UiFont != null) style.font = UiFont;
             Styles[key] = style;
             return style;
         }

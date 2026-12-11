@@ -4,19 +4,48 @@ using UnityEngine;
 
 namespace Shuihu.Game.Feel
 {
-    public enum Sfx { HitLight, HitMedium, HitHeavy, HitSuper, Block, Whoosh, Gong, Drum, Thud, Ko }
+    public enum Sfx { HitLight, HitMedium, HitHeavy, HitSuper, Block, Whoosh, Gong, Drum, Thud, Ko, Step }
 
     /// <summary>
-    /// Placeholder sound effects synthesized at startup (no audio files needed). Each impact
-    /// layers a low "thump" (body) with a noise "crack" (contact) — the same recipe real fighting-game
-    /// hits use. Replace with recorded SFX (e.g. Sonniss GDC bundle) in Phase 2.
+    /// Fight sound effects: recorded impacts (Kenney Impact Sounds, CC0, in Resources/Audio — a random
+    /// variation per play) layered with sounds synthesized at startup. Heavy hits keep a synthesized
+    /// low "thump" under the recording for weight; whooshes and the round drum are synthesized only.
+    /// If the recordings are missing, every sound falls back to its synthesized version.
     /// </summary>
     public sealed class ProceduralSfx : MonoBehaviour
     {
         private const int Rate = 44100;
-        private const int Voices = 8;
+        private const int Voices = 16;
+
+        /// <summary>A folder of variations under Resources/Audio and its volume.</summary>
+        private readonly struct Layer
+        {
+            public readonly string Folder;
+            public readonly float Volume;
+
+            public Layer(string folder, float volume)
+            {
+                Folder = folder;
+                Volume = volume;
+            }
+        }
+
+        /// <summary>Recorded layers per sound, and how loud the synthesized version still plays under them.</summary>
+        private static readonly Dictionary<Sfx, (Layer[] Layers, float SynthVolume)> Mix = new Dictionary<Sfx, (Layer[], float)>
+        {
+            [Sfx.HitLight] = (new[] { new Layer("hit_light", 0.8f) }, 0f),
+            [Sfx.HitMedium] = (new[] { new Layer("hit_light", 1f), new Layer("hit_heavy", 0.45f) }, 0f),
+            [Sfx.HitHeavy] = (new[] { new Layer("hit_heavy", 1f), new Layer("body_heavy", 0.6f) }, 0.5f),
+            [Sfx.HitSuper] = (new[] { new Layer("hit_heavy", 1f), new Layer("body_heavy", 0.8f) }, 0.7f),
+            [Sfx.Block] = (new[] { new Layer("block", 0.8f) }, 0.25f),
+            [Sfx.Thud] = (new[] { new Layer("thud", 0.9f) }, 0.4f),
+            [Sfx.Gong] = (new[] { new Layer("bell", 0.8f) }, 0.4f),
+            [Sfx.Ko] = (new[] { new Layer("hit_heavy", 1f), new Layer("body_heavy", 1f) }, 0.8f),
+            [Sfx.Step] = (new[] { new Layer("step", 0.7f) }, 0f),
+        };
 
         private readonly Dictionary<Sfx, AudioClip> _clips = new Dictionary<Sfx, AudioClip>();
+        private readonly Dictionary<string, AudioClip[]> _recorded = new Dictionary<string, AudioClip[]>();
         private readonly List<AudioSource> _voices = new List<AudioSource>();
         private int _nextVoice;
 
@@ -33,16 +62,53 @@ namespace Shuihu.Game.Feel
                 sfx._voices.Add(src);
             }
             sfx.Synthesize();
+            sfx.LoadRecordings();
             return sfx;
         }
 
         public void Play(Sfx id, float volume = 1f, float pitchJitter = 0.06f)
         {
-            if (!_clips.TryGetValue(id, out var clip)) return;
+            float pitch = 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter);
+            float synthVolume = 1f;
+            if (Mix.TryGetValue(id, out var mix) && HasRecordings(mix.Layers))
+            {
+                foreach (var layer in mix.Layers) PlayClip(Pick(layer.Folder), volume * layer.Volume, pitch);
+                synthVolume = mix.SynthVolume;
+            }
+            if (synthVolume > 0f && _clips.TryGetValue(id, out var clip)) PlayClip(clip, volume * synthVolume, pitch);
+        }
+
+        private void PlayClip(AudioClip clip, float volume, float pitch)
+        {
+            if (clip == null) return;
             var voice = _voices[_nextVoice];
             _nextVoice = (_nextVoice + 1) % _voices.Count;
-            voice.pitch = 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter);
+            voice.pitch = pitch;
             voice.PlayOneShot(clip, volume);
+        }
+
+        private bool HasRecordings(Layer[] layers)
+        {
+            foreach (var layer in layers)
+            {
+                if (!_recorded.TryGetValue(layer.Folder, out var set) || set.Length == 0) return false;
+            }
+            return true;
+        }
+
+        private AudioClip Pick(string folder) =>
+            _recorded.TryGetValue(folder, out var set) && set.Length > 0 ? set[UnityEngine.Random.Range(0, set.Length)] : null;
+
+        private void LoadRecordings()
+        {
+            foreach (var mix in Mix.Values)
+            {
+                foreach (var layer in mix.Layers)
+                {
+                    if (_recorded.ContainsKey(layer.Folder)) continue;
+                    _recorded[layer.Folder] = Resources.LoadAll<AudioClip>("Audio/" + layer.Folder);
+                }
+            }
         }
 
         private void Synthesize()

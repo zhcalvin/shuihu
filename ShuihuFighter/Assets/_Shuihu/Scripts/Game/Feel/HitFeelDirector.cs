@@ -97,7 +97,7 @@ namespace Shuihu.Game.Feel
                     Haptics.Impact(HapticStrength.Heavy);
                     break;
                 case FightEventType.Land:
-                    _sfx.Play(Sfx.Thud, 0.25f, 0.1f);
+                    _sfx.Play(Sfx.Step, 0.8f, 0.1f);
                     break;
                 case FightEventType.KO:
                     _slowMoUntil = Time.unscaledTime + KoSlowMoSeconds;
