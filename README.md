@@ -23,8 +23,8 @@ shuihu/
 │       │   │   ├── Anim/                ★ 程序化姿势：骨骼、两段 IK、按帧数据生成出招动作（纯 C#）
 │       │   │   ├── Game/                Unity 表现层（只读取核心状态）
 │       │   │   │   ├── Input/           键盘 / 手柄 / 触屏虚拟摇杆
-│       │   │   │   ├── View/            关节人偶、场景、2.5D 摄像机、判定框显示
-│       │   │   │   ├── Feel/            打击感：火花水墨、震屏、音效、震动、KO 慢放
+│       │   │   │   ├── View/            角色模型、场地（水泊梁山、景阳冈）、2.5D 摄像机、判定框显示
+│       │   │   │   ├── Feel/            打击感：火花水墨、震屏、音效、背景音乐、震动、KO 慢放
 │       │   │   │   ├── Hud/             血条、怒气、连击、横幅、简/繁/英本地化
 │       │   │   │   └── FightController  入口：固定 60Hz 主循环
 │       │   │   └── Editor/              一键建场景、iOS / URP 设置、帧数据校验、构建菜单
@@ -34,6 +34,8 @@ shuihu/
 │       │       └── PlayMode/            冒烟测试：真实启动游戏、CPU 对 CPU
 │       └── Plugins/iOS/ShuihuHaptics.mm iOS 震动原生插件
 ├── tests/Shuihu.Core.Tests/             在 Unity 外跑核心测试的 .NET 工程
+├── tools/MusicSynth/                    原创配乐合成器：简谱 + 锣鼓谱 → 唢呐/笛子/二胡/琵琶/锣鼓（render.sh 生成 OGG）
+├── tools/tripo/                         Tripo 生成模型 / 背景图的命令行工具和提示词
 └── docs/                              STATUS / DECISIONS / ENVIRONMENT / 打击感与参考资料
 ```
 

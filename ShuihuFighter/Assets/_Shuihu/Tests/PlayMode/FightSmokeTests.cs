@@ -48,6 +48,29 @@ namespace Shuihu.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator Stages_SwitchWithTheFightSetup()
+        {
+            var fight = Boot();
+            yield return null;
+            Assert.That(fight.Stage, Is.EqualTo(Shuihu.Core.Data.StageIds.Liangshan));
+
+            fight.Begin(fight.Setup with { Stage = Shuihu.Core.Data.StageIds.Jingyang });
+            int start = fight.State.Frame;
+            yield return WaitUntil(() => fight.State.Frame >= start + 30);
+
+            Assert.That(fight.HasError, Is.False);
+            Assert.That(fight.Stage, Is.EqualTo(Shuihu.Core.Data.StageIds.Jingyang));
+            var ridge = GameObject.Find("Stage (景阳冈)");
+            Assert.That(ridge, Is.Not.Null, "the 景阳冈 art is in Resources");
+            Assert.That(ridge.activeInHierarchy, Is.True);
+            Assert.That(GameObject.Find("Stage (水泊梁山)"), Is.Null, "the other stage is hidden");
+
+            fight.ShowStage(Shuihu.Core.Data.StageIds.Liangshan);
+            Assert.That(GameObject.Find("Stage (水泊梁山)"), Is.Not.Null);
+            Assert.That(ridge.activeInHierarchy, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator VersusDemo_CpuVsCpu_LandsHits()
         {
             var fight = Boot();

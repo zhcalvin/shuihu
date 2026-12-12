@@ -6,13 +6,13 @@ using UnityEngine;
 
 namespace Shuihu.Game.Flow
 {
-    public enum SelectClickKind { None, Pick, Difficulty, Start, Back }
+    public enum SelectClickKind { None, Pick, Difficulty, Stage, Start, Back }
 
     /// <summary>What the select screen reported this frame (mouse / touch).</summary>
     public readonly struct SelectClick
     {
         public readonly SelectClickKind Kind;
-        /// <summary>Portrait index for Pick, -1 / +1 for Difficulty.</summary>
+        /// <summary>Portrait index for Pick, -1 / +1 for Difficulty and Stage.</summary>
         public readonly int Value;
 
         public SelectClick(SelectClickKind kind, int value = 0)
@@ -26,7 +26,9 @@ namespace Shuihu.Game.Flow
     /// KOF / SF-style character select (OnGUI, 1080p reference units): a portrait grid in the
     /// middle with a red 1P cursor and a blue CPU cursor, and each side's pick standing full-length
     /// on its side of the screen with name, nickname and fighting style. The cursor being chosen
-    /// pulses. Drawing and taps only; keys live in the director.
+    /// pulses. Once both are picked, the stage and difficulty rows and the start button appear; the
+    /// stage on the select screen's background is the one chosen. Drawing and taps only; keys live in
+    /// the director.
     /// </summary>
     public static class SelectScreen
     {
@@ -35,9 +37,16 @@ namespace Shuihu.Game.Flow
         public const float TileH = 256f;
         public const float TileGap = 16f;
         public const float GridTop = 150f;
-        public const float StartButtonY = 900f;
+        public const float StartButtonY = 922f;
         private const float ButtonW = 460f;
-        private const float ButtonH = 78f;
+        private const float ButtonH = 72f;
+        private const float RowH = 60f;
+        private const float StageRowY = 748f;
+        private const float DifficultyRowY = 818f;
+        private const float DescriptionY = 884f;
+        /// <summary>Lighter dim once both fighters are picked, so the chosen stage shows behind.</summary>
+        private const float ReadyDim = 0.62f;
+        private const float PickDim = 0.88f;
         private const float FigureAspect = 0.625f;
         private const float FloorY = 1000f;
         private const float MaxFigureW = 560f;
@@ -59,9 +68,10 @@ namespace Shuihu.Game.Flow
             return new Rect(x0 + col * (TileW + TileGap), GridTop + row * (TileH + TileGap), TileW, TileH);
         }
 
-        public static SelectClick Draw(CharacterSelect s, AiDifficulty difficulty, bool training)
+        /// <param name="readyRow">Row with keyboard focus on the ready step: 0 stage, 1 difficulty.</param>
+        public static SelectClick Draw(CharacterSelect s, AiDifficulty difficulty, bool training, string stage, int readyRow)
         {
-            MenuUi.Dim(0.88f);
+            MenuUi.Dim(s.Step == SelectStep.Ready ? ReadyDim : PickDim);
             var result = new SelectClick(SelectClickKind.None);
             float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f));
 
@@ -78,16 +88,16 @@ namespace Shuihu.Game.Flow
             DrawCursor(Tile(s.Opponent), CpuColor, cpuAlpha, training ? Loc.T("select.dummy") : "CPU", tagRight: true, inset: s.Player == s.Opponent ? 10f : 0f);
             DrawCursor(Tile(s.Player), PlayerColor, playerAlpha, "1P", tagRight: false, inset: 0f);
 
-            float below = Tile(s.Roster.Count - 1).yMax + 18f;
+            float below = Tile(s.Roster.Count - 1).yMax + 12f;
             string prompt = s.Step == SelectStep.Player ? Loc.T("select.you")
                 : s.Step == SelectStep.Opponent ? Loc.T(training ? "select.dummy.pick" : "select.cpu")
                 : Loc.T("select.ready");
             var promptColor = s.Step == SelectStep.Opponent ? CpuColor : s.Step == SelectStep.Player ? PlayerColor : MenuUi.Gold;
-            MenuUi.Title(prompt, below, 40, promptColor);
+            MenuUi.Title(prompt, below, 34, promptColor);
 
             if (s.Step == SelectStep.Ready)
             {
-                var click = DrawReady(difficulty, training);
+                var click = DrawReady(difficulty, training, stage, readyRow);
                 if (click.Kind != SelectClickKind.None) result = click;
             }
             if (MenuUi.Item(new Rect(28f, 28f, 190f, 64f), "◀ " + Loc.T("setup.back"), false, 30)) result = new SelectClick(SelectClickKind.Back);
@@ -95,16 +105,18 @@ namespace Shuihu.Game.Flow
             return result;
         }
 
-        private static SelectClick DrawReady(AiDifficulty difficulty, bool training)
+        private static SelectClick DrawReady(AiDifficulty difficulty, bool training, string stage, int readyRow)
         {
             var result = new SelectClick(SelectClickKind.None);
             float w = MenuUi.Width;
+            float rowX = (w - GridWidth) / 2f;
+            int st = MenuUi.Selector(new Rect(rowX, StageRowY, GridWidth, RowH), Loc.T("setup.stage"), Loc.T("stage." + stage), readyRow == 0);
+            if (st != 0) result = new SelectClick(SelectClickKind.Stage, st);
             if (!training)
             {
-                float rowW = GridWidth;
-                int d = MenuUi.Selector(new Rect((w - rowW) / 2f, 770f, rowW, 76f), Loc.T("setup.difficulty"), Loc.T("diff." + difficulty), true);
+                int d = MenuUi.Selector(new Rect(rowX, DifficultyRowY, GridWidth, RowH), Loc.T("setup.difficulty"), Loc.T("diff." + difficulty), readyRow == 1);
                 if (d != 0) result = new SelectClick(SelectClickKind.Difficulty, d);
-                MenuUi.Title(Loc.T("diff.desc." + difficulty) + "   " + MenuUi.Stars(CpuProfiles.LevelOf(difficulty), CpuProfiles.MaxLevel), 852f, 26, MenuUi.Muted);
+                MenuUi.Title(Loc.T("diff.desc." + difficulty) + "   " + MenuUi.Stars(CpuProfiles.LevelOf(difficulty), CpuProfiles.MaxLevel), DescriptionY, 22, MenuUi.Muted);
             }
             string label = Loc.T(training ? "select.training" : "setup.start");
             if (MenuUi.Item(new Rect((w - ButtonW) / 2f, StartButtonY, ButtonW, ButtonH), label, true, 46)) result = new SelectClick(SelectClickKind.Start);

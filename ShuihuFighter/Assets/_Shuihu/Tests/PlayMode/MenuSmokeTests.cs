@@ -35,5 +35,22 @@ namespace Shuihu.PlayModeTests
             Assert.That(fight.P1IsCpu, Is.True);
             Assert.That(fight.State.Phase, Is.Not.EqualTo(MatchPhase.MatchOver));
         }
+
+        [UnityTest]
+        public IEnumerator Title_PlaysTheTitleTheme()
+        {
+            _root = new GameObject("Shuihu Game (test)");
+            _root.AddComponent<FightController>();
+            var director = _root.GetComponent<GameDirector>();
+
+            int start = Time.frameCount;
+            while (Time.frameCount < start + 10) yield return null;
+
+            Assert.That(director.Music, Is.Not.Null);
+            Assert.That(director.Music.Cue.Track, Is.EqualTo(Shuihu.Core.Modes.Soundtrack.MenuTheme));
+            Assert.That(director.Music.Cue.Loop, Is.True);
+            var source = director.Music.GetComponents<AudioSource>();
+            Assert.That(System.Array.Exists(source, s => s.clip != null && s.clip.name == "juyi"), "the clip is in Resources/Music");
+        }
     }
 }

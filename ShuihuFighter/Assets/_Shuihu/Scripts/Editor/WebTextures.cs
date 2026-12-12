@@ -44,12 +44,12 @@ namespace Shuihu.EditorTools
         private static int MaxSizeFor(string path)
         {
             string p = path.ToLowerInvariant();
-            if (p.Contains("/resources/stage/backdrop")) return 2048;
+            if (p.Contains("/resources/stage/") && p.Contains("backdrop")) return 2048;
             if (p.Contains("/resources/branding/icon")) return 256;
             if (p.Contains("/resources/portraits/")) return p.Contains("_full") ? 1024 : 512;
             if (p.Contains("/resources/branding/") || p.Contains("/resources/stage/")) return 1024;
             if (Characters.Any(c => p.Contains("/art/textures/" + c + "/"))) return 1024;
-            return 512; // props: drum, weapon rack, spear, staff, axe
+            return 512; // props: drum, weapon rack, boulder, notice board, spear, staff, axe
         }
     }
 }

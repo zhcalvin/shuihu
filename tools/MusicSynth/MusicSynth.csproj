@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Offline renderer for the game's original soundtrack: 简谱 (jianpu) scores and 锣鼓经-style
+    drum grids rendered with synthesized Chinese instruments (唢呐, 笛子, 二胡, 琵琶, 堂鼓, 锣, 钹, 梆子).
+    Usage: tools/MusicSynth/render.sh (renders WAVs, encodes OGG into the Unity project)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>MusicSynth</RootNamespace>
+  </PropertyGroup>
+
+</Project>

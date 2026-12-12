@@ -69,8 +69,8 @@ namespace Shuihu.Game
         public void Restart(bool training)
         {
             var setup = training
-                ? FightSetup.Training(p1Character, p2Character)
-                : FightSetup.Versus(p1Character, p2Character, cpuDifficulty);
+                ? FightSetup.Training(p1Character, p2Character, _setup.Stage)
+                : FightSetup.Versus(p1Character, p2Character, cpuDifficulty, _setup.Stage);
             Begin(setup with { P1IsCpu = P1IsCpu });
         }
 
@@ -90,6 +90,12 @@ namespace Shuihu.Game
 
         public void SetPaused(bool paused) => _paused = paused;
 
+        /// <summary>The stage on screen (the select screen previews a pick behind the menus).</summary>
+        public string Stage => _stages?.Current;
+
+        /// <summary>Swaps the scenery without restarting the fight (stage preview).</summary>
+        public void ShowStage(string stageId) => _stages?.Show(stageId);
+
         private PlayerInputReader _input;
         private CameraRig _camera;
         private IFighterView[] _fighters;
@@ -101,6 +107,7 @@ namespace Shuihu.Game
         private Transform _world;
         private HitSparkPool _sparks;
         private ProceduralSfx _sfx;
+        private StageSet _stages;
 
         private void Awake()
         {
@@ -133,7 +140,7 @@ namespace Shuihu.Game
             sun.shadows = LightShadows.Soft;
             RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.52f);
 
-            if (LiangshanStage.TryBuild(transform, config, sun) == null) StageView.Build(transform, config);
+            _stages = new StageSet(transform, config, sun);
             _camera = CameraRig.Create(transform, config);
             _sparks = HitSparkPool.Create(transform);
             _sfx = ProceduralSfx.Create(transform);
@@ -144,6 +151,7 @@ namespace Shuihu.Game
 
         private void StartMatch()
         {
+            _stages.Show(_setup.Stage);
             if (_world != null) Destroy(_world.gameObject);
             _world = new GameObject("Fighters").transform;
             _world.SetParent(transform, false);
