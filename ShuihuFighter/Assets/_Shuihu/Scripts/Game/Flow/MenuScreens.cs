@@ -1,28 +1,11 @@
 using System.Collections.Generic;
-using Shuihu.Core.AI;
 using Shuihu.Core.Sim;
 using Shuihu.Game.Hud;
 using UnityEngine;
 
 namespace Shuihu.Game.Flow
 {
-    /// <summary>What a selector screen reported this frame: a clicked row, or an arrow nudge on a row.</summary>
-    public readonly struct MenuClick
-    {
-        public readonly int Row;
-        public readonly int Delta;
-
-        public MenuClick(int row, int delta)
-        {
-            Row = row;
-            Delta = delta;
-        }
-
-        public static MenuClick None => new MenuClick(-1, 0);
-        public bool Any => Row >= 0;
-    }
-
-    /// <summary>Title, versus setup and versus result screens (drawing + mouse; keys live in the director).</summary>
+    /// <summary>Title and versus result screens (drawing + mouse; keys live in the director).</summary>
     public static class MenuScreens
     {
         private const float ItemW = 620f;
@@ -70,28 +53,6 @@ namespace Shuihu.Game.Flow
             if (record != null) MenuUi.Title(record, 380f + items.Count * ItemGap + 20f, 30, MenuUi.Gold);
             Hint();
             return clicked;
-        }
-
-        /// <summary>Rows: 0 your fighter, 1 opponent, 2 difficulty, 3 start, 4 back.</summary>
-        public static MenuClick VersusSetup(int cursor, string you, string cpu, AiDifficulty difficulty)
-        {
-            float w = MenuUi.Width;
-            MenuUi.Dim(0.55f);
-            MenuUi.Title(Loc.T("setup.title"), 120f, 80, MenuUi.Gold);
-            float rowW = 860f;
-            float x = (w - rowW) / 2f;
-            var result = MenuClick.None;
-            int d;
-            if ((d = MenuUi.Selector(new Rect(x, 300f, rowW, 86f), Loc.T("setup.player"), you, cursor == 0)) != 0) result = new MenuClick(0, d);
-            if ((d = MenuUi.Selector(new Rect(x, 400f, rowW, 86f), Loc.T("setup.cpu"), cpu, cursor == 1)) != 0) result = new MenuClick(1, d);
-            if ((d = MenuUi.Selector(new Rect(x, 500f, rowW, 86f), Loc.T("setup.difficulty"), Loc.T("diff." + difficulty), cursor == 2)) != 0)
-                result = new MenuClick(2, d);
-            MenuUi.Title(Loc.T("diff.desc." + difficulty) + "   " + MenuUi.Stars(CpuProfiles.LevelOf(difficulty), CpuProfiles.MaxLevel), 596f, 30, MenuUi.Muted);
-            float bx = (w - ItemW) / 2f;
-            if (MenuUi.Item(new Rect(bx, 690f, ItemW, ItemH), Loc.T("setup.start"), cursor == 3, 46)) result = new MenuClick(3, 0);
-            if (MenuUi.Item(new Rect(bx, 690f + ItemGap, ItemW, ItemH), Loc.T("setup.back"), cursor == 4)) result = new MenuClick(4, 0);
-            Hint();
-            return result;
         }
 
         /// <summary>Rows: 0 rematch, 1 main menu. Returns the clicked row, or -1.</summary>

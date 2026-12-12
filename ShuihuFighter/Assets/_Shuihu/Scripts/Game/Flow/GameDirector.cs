@@ -11,14 +11,14 @@ using UnityEngine;
 namespace Shuihu.Game.Flow
 {
     /// <summary>
-    /// The game around the fights: title (with a CPU-vs-CPU demo behind it), versus setup and
-    /// results, and the 十八碗 challenge run. Drives the <see cref="FightController"/> through
+    /// The game around the fights: title (with a CPU-vs-CPU demo behind it), the character select
+    /// screen, versus results, and the 十八碗 challenge run. Drives the <see cref="FightController"/> through
     /// <see cref="FightSetup"/>s and reads results back from its match state.
     /// </summary>
     [RequireComponent(typeof(FightController))]
     public sealed class GameDirector : MonoBehaviour
     {
-        private enum Screen { Title, VersusSetup, Fighting, VersusResult, ChallengeCard, ChallengeClear, ChallengeFinal }
+        private enum Screen { Title, Select, Fighting, VersusResult, ChallengeCard, ChallengeClear, ChallengeFinal }
 
         private enum TitleItem { Versus, Challenge, Training, Language, Quit }
 
@@ -35,6 +35,8 @@ namespace Shuihu.Game.Flow
         private int _you;
         private int _cpu = 1;
         private AiDifficulty _difficulty = AiDifficulty.Normal;
+        private CharacterSelect _select;
+        private bool _selectForTraining;
         private ChallengeRun _run;
         private int _stageMaxCombo;
         private bool _newRecord;
@@ -90,6 +92,29 @@ namespace Shuihu.Game.Flow
 
         private void StartVersus() =>
             StartFight(FightSetup.Versus(Roster[_you], Roster[_cpu], CpuProfiles.LevelOf(_difficulty)));
+
+        /// <summary>Opens the select screen on the last picks (versus, or training with a dummy).</summary>
+        private void OpenSelect(bool training)
+        {
+            _selectForTraining = training;
+            _select = CharacterSelect.Start(Roster, SelectScreen.Columns, _you, _cpu);
+            Show(Screen.Select);
+        }
+
+        private void ApplySelect((CharacterSelect Next, SelectOutcome Outcome) step)
+        {
+            _select = step.Next;
+            _you = step.Next.Player;
+            _cpu = step.Next.Opponent;
+            if (step.Outcome == SelectOutcome.Cancel) ToTitle();
+            else if (step.Outcome == SelectOutcome.Start) StartSelected();
+        }
+
+        private void StartSelected()
+        {
+            if (_selectForTraining) StartFight(FightSetup.Training(Roster[_you], Roster[_cpu]));
+            else StartVersus();
+        }
 
         private void StartChallengeStage()
         {
@@ -155,19 +180,36 @@ namespace Shuihu.Game.Flow
 
         private void HandleKeys()
         {
+            if (_screen == Screen.Select)
+            {
+                HandleSelectKeys();
+                return;
+            }
             int rows = RowCount();
             if (rows == 0) return;
             if (PlatformInput.WasPressed(GameKey.Up) || (SideBySide() && PlatformInput.WasPressed(GameKey.Left)))
                 _cursor = (_cursor + rows - 1) % rows;
             if (PlatformInput.WasPressed(GameKey.Down) || (SideBySide() && PlatformInput.WasPressed(GameKey.Right)))
                 _cursor = (_cursor + 1) % rows;
-            if (_screen == Screen.VersusSetup)
-            {
-                if (PlatformInput.WasPressed(GameKey.Left)) Nudge(_cursor, -1);
-                if (PlatformInput.WasPressed(GameKey.Right)) Nudge(_cursor, 1);
-            }
             if (PlatformInput.WasPressed(GameKey.Confirm)) Choose(_cursor);
             else if (PlatformInput.WasPressed(GameKey.Back)) Back();
+        }
+
+        /// <summary>Arrows move the cursor being chosen; once both are picked, ←→ set the difficulty.</summary>
+        private void HandleSelectKeys()
+        {
+            int dx = (PlatformInput.WasPressed(GameKey.Right) ? 1 : 0) - (PlatformInput.WasPressed(GameKey.Left) ? 1 : 0);
+            int dy = (PlatformInput.WasPressed(GameKey.Down) ? 1 : 0) - (PlatformInput.WasPressed(GameKey.Up) ? 1 : 0);
+            if (_select.Step == SelectStep.Ready)
+            {
+                if (dx != 0 && !_selectForTraining) NudgeDifficulty(dx);
+            }
+            else if (dx != 0 || dy != 0)
+            {
+                ApplySelect((_select.Move(dx, dy), SelectOutcome.None));
+            }
+            if (PlatformInput.WasPressed(GameKey.Confirm)) ApplySelect(_select.Confirm());
+            else if (PlatformInput.WasPressed(GameKey.Back)) ApplySelect(_select.Back());
         }
 
         private bool SideBySide() => _screen == Screen.ChallengeCard || _screen == Screen.ChallengeFinal;
@@ -177,7 +219,6 @@ namespace Shuihu.Game.Flow
             switch (_screen)
             {
                 case Screen.Title: return _titleItems.Count;
-                case Screen.VersusSetup: return 5;
                 case Screen.VersusResult: return 2;
                 case Screen.ChallengeCard: return 2;
                 case Screen.ChallengeClear: return 1;
@@ -190,7 +231,6 @@ namespace Shuihu.Game.Flow
         {
             switch (_screen)
             {
-                case Screen.VersusSetup:
                 case Screen.VersusResult:
                 case Screen.ChallengeCard:
                 case Screen.ChallengeFinal:
@@ -206,11 +246,6 @@ namespace Shuihu.Game.Flow
             switch (_screen)
             {
                 case Screen.Title: ChooseTitle(_titleItems[row]); break;
-                case Screen.VersusSetup:
-                    if (row == 3) StartVersus();
-                    else if (row == 4) ToTitle();
-                    else Nudge(row, 1);
-                    break;
                 case Screen.VersusResult:
                     if (row == 0) StartVersus();
                     else ToTitle();
@@ -234,9 +269,9 @@ namespace Shuihu.Game.Flow
         {
             switch (item)
             {
-                case TitleItem.Versus: Show(Screen.VersusSetup); break;
+                case TitleItem.Versus: OpenSelect(training: false); break;
                 case TitleItem.Challenge: BeginChallenge(); break;
-                case TitleItem.Training: StartFight(FightSetup.Training(Roster[_you], Roster[_cpu])); break;
+                case TitleItem.Training: OpenSelect(training: true); break;
                 case TitleItem.Language: Loc.Cycle(); break;
                 case TitleItem.Quit: Application.Quit(); break;
             }
@@ -249,16 +284,10 @@ namespace Shuihu.Game.Flow
             Show(Screen.ChallengeCard);
         }
 
-        private void Nudge(int row, int delta)
+        private void NudgeDifficulty(int delta)
         {
-            int n = Roster.Length;
-            if (row == 0) _you = (_you + delta + n) % n;
-            else if (row == 1) _cpu = (_cpu + delta + n) % n;
-            else if (row == 2)
-            {
-                int count = Enum.GetValues(typeof(AiDifficulty)).Length;
-                _difficulty = (AiDifficulty)(((int)_difficulty + delta + count) % count);
-            }
+            int count = Enum.GetValues(typeof(AiDifficulty)).Length;
+            _difficulty = (AiDifficulty)(((int)_difficulty + delta + count) % count);
         }
 
         // ---- Drawing ----------------------------------------------------------------------------
@@ -273,17 +302,9 @@ namespace Shuihu.Game.Flow
                 case Screen.Title:
                     clicked = MenuScreens.Title(_cursor, TitleLabels(), RecordLine());
                     break;
-                case Screen.VersusSetup:
-                {
-                    var click = MenuScreens.VersusSetup(_cursor, Loc.CharacterName(Roster[_you]), Loc.CharacterName(Roster[_cpu]), _difficulty);
-                    if (click.Any && click.Delta != 0)
-                    {
-                        _cursor = click.Row;
-                        Nudge(click.Row, click.Delta);
-                    }
-                    else if (click.Any) clicked = click.Row;
+                case Screen.Select:
+                    OnSelectClick(SelectScreen.Draw(_select, _difficulty, _selectForTraining));
                     break;
-                }
                 case Screen.VersusResult: clicked = MenuScreens.VersusResult(_cursor, _fight.State); break;
                 case Screen.ChallengeCard: clicked = ChallengeScreens.StageCard(_cursor, _run); break;
                 case Screen.ChallengeClear: clicked = ChallengeScreens.StageClear(_cursor, _run); break;
@@ -295,6 +316,17 @@ namespace Shuihu.Game.Flow
             {
                 _cursor = clicked;
                 Choose(clicked);
+            }
+        }
+
+        private void OnSelectClick(SelectClick click)
+        {
+            switch (click.Kind)
+            {
+                case SelectClickKind.Pick: ApplySelect(_select.Pick(click.Value)); break;
+                case SelectClickKind.Difficulty: NudgeDifficulty(click.Value); break;
+                case SelectClickKind.Start: StartSelected(); break;
+                case SelectClickKind.Back: ApplySelect(_select.Back()); break;
             }
         }
 

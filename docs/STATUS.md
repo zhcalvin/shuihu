@@ -7,9 +7,9 @@
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 288/288（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 297/297（含 PlayMode 冒烟和主菜单冒烟），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
-| 核心测试（Unity 外，dotnet） | PASS 285/285 | `cd tests/Shuihu.Core.Tests && dotnet test` |
+| 核心测试（Unity 外，dotnet） | PASS 294/294 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 25/25，覆盖率 99% | `pytest tools/tripo/tests` |
 | 连段挑战可完成性 | PASS 25/25（6 名角色）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
@@ -130,6 +130,13 @@
 - **画面**：弩箭有木杆、铁头、红色箭羽和金色拖尾，从弩口飞出后平滑并入模拟轨迹；射击时手被 IK 引到出箭位置（腰腹高度平端弩）；弩声和弩口烟尘；训练模式判定框显示弩箭判定。
 - **阵容**：对战电脑六人可选；十八碗轮换：林冲 → 扈三娘 → 燕青 → 鲁智深 → 李逵 → 武松·影（第 18 碗固定是武松·影）。
 - Tripo：燕青一个版本（白色无袖丝衫、满臂花绣、红绦、白头巾簪花）+ 川弩，共 $0.70；余额 $4.90。动作沿用现有 Mixamo 片段（射击用直拳伸臂，鹁鸽旋用 360 回旋，倒栽葱用抛掷，超杀用双手旋转）。
+
+### 选人界面（拳皇 / 街霸 6 式）
+
+- 「对战电脑」和「训练模式」都先进选人界面：中间是 3×2 头像格，红色 **1P** 光标和蓝色 **CPU**（训练模式为「陪练」）光标；左右两边站着双方当前选中的好汉全身像（对手一侧镜像，面朝中间），下面是名字、绰号和一句打法说明。
+- 流程：先选我方 → 再选对手 → 选难度 → 开战；返回键一步步退回。正在选的一方光标闪烁。键盘方向键移动，手机 / 鼠标直接点头像（点一下就选定并轮到下一方），再点「开战！」。下次打开会停在上次选的人。
+- 头像和全身像不是手画的：用游戏里真实的模型（Mixamo 待机姿势、带兵器）在编辑器里渲染成透明底 PNG（`Resources/Portraits`），转成四分之三正面、加了主光和轮廓光。加新角色后在 Play 模式下点菜单 Shuihu → 生成选人头像 重新生成。
+- 选人逻辑在核心层（`Core/Modes/CharacterSelect.cs`，不可变状态，有测试）；画面在 `Game/Flow/SelectScreen.cs`。旧的「◀ 武松 ▶」对战设定界面已删除。
 
 ## 已知问题 / 风险
 
