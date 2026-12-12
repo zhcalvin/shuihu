@@ -20,7 +20,7 @@
 | macOS 开发版构建 | PASS：168 MB；启动后日志无错误 | 菜单 Shuihu → Build → macOS |
 | iOS Xcode 工程（IL2CPP） | PASS：0 错误 | 菜单 Shuihu → Build → iOS Xcode 工程 |
 | iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm` | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
-| iPhone 真机运行 | PASS：个人 Team 签名，2026-12-12 已装新版（6 名角色、选人界面、景阳冈、背景音乐）到你的 iPhone 并启动（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
+| iPhone 真机运行 | PARTIAL：2026-12-12 装过一次带音乐和景阳冈的开发版；修好开发控制台后的正式版已签名构建（`Artifacts/build/ios-dd/.../ProductName.app`），手机当时未连接，还没装上。同一份代码的 iOS 模拟器版启动正常、日志无错误（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
 | 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
 | Android | NOT_RUN：未安装 Android 模块，目前不在范围内 | — |
 | 人工手感 / 平衡 | NOT_RUN：需要真人试玩 | — |
