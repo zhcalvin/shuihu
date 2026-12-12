@@ -187,7 +187,7 @@ namespace Shuihu.Game.Hud
             ["hud.shadow"] = new[] { "·影", "·影", " (Shadow)" },
             ["game.title"] = new[] { "水浒 · 梁山斗", "水滸 · 梁山鬥", "WATER MARGIN · LIANGSHAN DUEL" },
             ["game.subtitle"] = new[] { "替天行道　以武会友", "替天行道　以武會友", "Heroes of the Marsh" },
-            ["menu.versus"] = new[] { "对战电脑", "對戰電腦", "VS CPU" },
+            ["menu.versus"] = new[] { "快速对战", "快速對戰", "Quick Battle" },
             ["menu.challenge"] = new[] { "十八碗闯关", "十八碗闖關", "The Eighteen Bowls" },
             ["menu.training"] = new[] { "训练模式", "訓練模式", "Training" },
             ["menu.music.on"] = new[] { "音乐：开", "音樂：開", "Music: On" },

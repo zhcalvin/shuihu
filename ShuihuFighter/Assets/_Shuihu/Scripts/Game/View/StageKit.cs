@@ -35,9 +35,7 @@ namespace Shuihu.Game.View
             float tileMeters, Color tint, float smoothness)
         {
             float depth = backZ - frontZ;
-            var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            slab.name = name;
-            Object.Destroy(slab.GetComponent<Collider>());
+            var slab = ViewUtil.Primitive(PrimitiveType.Cube, name);
             slab.transform.SetParent(root, false);
             slab.transform.localPosition = new Vector3(0f, -0.15f, (frontZ + backZ) * 0.5f);
             slab.transform.localScale = new Vector3(width, 0.3f, depth);

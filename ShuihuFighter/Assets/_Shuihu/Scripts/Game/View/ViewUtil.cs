@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Shuihu.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Shuihu.Game.View
 {
@@ -15,12 +17,38 @@ namespace Shuihu.Game.View
         public static Vector3 BoxSize(Box b, float depth) =>
             new Vector3(Meters(b.Right - b.Left), Meters(b.Top - b.Bottom), depth);
 
-        /// <summary>Primitive without a collider (we never use Unity physics), with its own lit material.</summary>
+        private static readonly Dictionary<PrimitiveType, Mesh> Meshes = new Dictionary<PrimitiveType, Mesh>();
+
+        /// <summary>
+        /// A primitive's mesh and renderer, without the collider <c>GameObject.CreatePrimitive</c> adds.
+        /// The game never uses physics and player builds strip the physics module, so adding a collider
+        /// there fails and logs an error (which opens the Development Console on phones).
+        /// </summary>
+        public static GameObject Primitive(PrimitiveType type, string name)
+        {
+            if (!Meshes.TryGetValue(type, out var mesh))
+            {
+                mesh = Resources.GetBuiltinResource<Mesh>(type + ".fbx");
+                Meshes[type] = mesh;
+            }
+            var go = new GameObject(name);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = DefaultMaterial();
+            return go;
+        }
+
+        /// <summary>The render pipeline's default lit material (what a new primitive gets).</summary>
+        private static Material DefaultMaterial()
+        {
+            var pipeline = GraphicsSettings.currentRenderPipeline;
+            if (pipeline != null && pipeline.defaultMaterial != null) return pipeline.defaultMaterial;
+            return new Material(Shader.Find("Standard"));
+        }
+
+        /// <summary>Primitive with its own lit material.</summary>
         public static GameObject Prim(PrimitiveType type, Transform parent, string name, Vector3 localPos, Vector3 localScale, Color color)
         {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.Destroy(go.GetComponent<Collider>());
+            var go = Primitive(type, name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;
@@ -33,9 +61,7 @@ namespace Shuihu.Game.View
         /// <summary>Unlit, shadowless primitive (effects, smears). Alpha in the color is respected.</summary>
         public static GameObject Unlit(PrimitiveType type, Transform parent, string name, Color color)
         {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.Destroy(go.GetComponent<Collider>());
+            var go = Primitive(type, name);
             go.transform.SetParent(parent, false);
             var r = go.GetComponent<Renderer>();
             r.sharedMaterial = MaterialFactory.Unlit(color);

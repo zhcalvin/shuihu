@@ -47,6 +47,32 @@ namespace Shuihu.PlayModeTests
             Assert.That(views, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// The game never uses physics and player builds strip the physics module: a collider (which
+        /// CreatePrimitive adds) can't be created there and logs an error, which opens the Development
+        /// Console on phones. Scenery and effects are built from bare meshes.
+        /// </summary>
+        [Test]
+        public void SceneryPrimitives_HaveNoColliders()
+        {
+            _root = new GameObject("Primitives (test)");
+            var quad = Shuihu.Game.View.ViewUtil.Unlit(PrimitiveType.Quad, _root.transform, "Quad", Color.white);
+            var cube = Shuihu.Game.View.ViewUtil.Prim(PrimitiveType.Cube, _root.transform, "Cube", Vector3.zero, Vector3.one, Color.red);
+            Assert.That(quad.GetComponent<Collider>(), Is.Null);
+            Assert.That(cube.GetComponent<Collider>(), Is.Null);
+            Assert.That(quad.GetComponent<MeshFilter>().sharedMesh, Is.Not.Null);
+            Assert.That(cube.GetComponent<Renderer>().sharedMaterial, Is.Not.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator Fight_CreatesNoColliders()
+        {
+            var fight = Boot();
+            fight.Begin(fight.Setup with { Stage = Shuihu.Core.Data.StageIds.Jingyang });
+            yield return null;
+            Assert.That(Object.FindObjectsByType<Collider>().Length, Is.EqualTo(0));
+        }
+
         [UnityTest]
         public IEnumerator Stages_SwitchWithTheFightSetup()
         {

@@ -88,9 +88,7 @@ namespace Shuihu.Game.Feel
 
         private static Part MakePart(Transform parent, string name, Material mat)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = name;
-            Destroy(go.GetComponent<Collider>());
+            var go = View.ViewUtil.Primitive(PrimitiveType.Quad, name);
             go.transform.SetParent(parent, false);
             var r = go.GetComponent<Renderer>();
             r.sharedMaterial = mat;

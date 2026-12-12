@@ -22,10 +22,13 @@ namespace Shuihu.EditorTools
         public static void BuildMac() =>
             Run(BuildTarget.StandaloneOSX, Path.Combine(OutputRoot, "mac", "ShuihuFighter.app"));
 
-        /// <summary>Exports the Xcode project (IL2CPP). Signing and device install happen in Xcode.</summary>
+        /// <summary>
+        /// Exports the Xcode project (IL2CPP) as a release build: no Development Console overlay, no
+        /// profiler hooks. Signing and device install happen in Xcode.
+        /// </summary>
         [MenuItem("Shuihu/Build/iOS Xcode 工程")]
         public static void BuildIosXcode() =>
-            Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"));
+            Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"), development: false);
 
         /// <summary>
         /// Web build for momoyu.ltd: gzip-precompressed player, crunch-compressed capped textures

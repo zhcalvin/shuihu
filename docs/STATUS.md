@@ -7,7 +7,7 @@
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 313/313（含 PlayMode 冒烟、主菜单音乐、场地切换），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 315/315（含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 308/308 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 25/25，覆盖率 99% | `pytest tools/tripo/tests` |
@@ -20,7 +20,7 @@
 | macOS 开发版构建 | PASS：168 MB；启动后日志无错误 | 菜单 Shuihu → Build → macOS |
 | iOS Xcode 工程（IL2CPP） | PASS：0 错误 | 菜单 Shuihu → Build → iOS Xcode 工程 |
 | iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm` | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
-| iPhone 真机运行 | PASS：个人 Team 签名，已装到你的 iPhone（免费描述文件 7 天后过期，需重装） | `xcrun devicectl device install app` |
+| iPhone 真机运行 | PASS：个人 Team 签名，2026-12-12 已装新版（6 名角色、选人界面、景阳冈、背景音乐）到你的 iPhone 并启动（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
 | 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
 | Android | NOT_RUN：未安装 Android 模块，目前不在范围内 | — |
 | 人工手感 / 平衡 | NOT_RUN：需要真人试玩 | — |
@@ -151,6 +151,8 @@
 - **播放**：`MusicPlayer` 交叉淡入淡出，按需加载、播完卸载；什么时候放什么在核心层 `Core/Modes/Soundtrack.cs`（有测试）。主菜单新增「音乐：开 / 关」，会保存。导入设置：压缩存内存、后台加载（网页版自动转 AAC；Unity 6 的网页平台不接受单独的音频覆盖设置）。
 - **景阳冈**（第二个场地）：武松打虎的山冈，月夜。Tripo 生成全景背景（山神庙、松树、红枫、满月、云海）、山路地面贴图，以及两个 3D 道具：大青石（武松醉卧的那块）和官府的打虎榜文告示牌；地面后沿有一道雾气遮住接缝；冷色月光照明。花费 $0.60（背景 $0.05、地面 $0.05、两个道具各 $0.25）。
 - **选场地**：选人界面选完双方后多一行「场地 ◀ 水泊梁山 ▶」（↑↓ 切换行，←→ 修改，手机点箭头），背景里的场地实时切换预览。十八碗闯关和标题背景的电脑对打会轮流用两个场地。
+- **主菜单**：「对战电脑」改名为「快速对战」。
+- **Development Console**：iPhone 版左下角出现的开发控制台已去掉。两个原因一起修：① iOS 构建以前默认是开发版（Development Build），现在 `BuildIosXcode` 和网页版一样是正式版；② 控制台之所以弹出来，是因为游戏一直在报 `Can't add component because class 'MeshCollider' doesn't exist!`——`GameObject.CreatePrimitive` 会自动给面片加碰撞体，而正式构建把没用到的物理模块剔除了。现在背景画、雾、地面、打击火花都用不带碰撞体的网格（`ViewUtil.Primitive`），有测试保证整场对战不产生任何碰撞体。
 - 场地代码：`View/StageSet.cs`（首次显示时搭建，切换即时）、`View/StageKit.cs`（背景画、地面、道具、灯光的共用部分）、`View/JingyangStage.cs`；场地编号在核心层 `Core/Data/StageIds.cs`。
 
 ## 已知问题 / 风险
