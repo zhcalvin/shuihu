@@ -113,6 +113,25 @@ namespace Shuihu.Anim
                 ["husanniang.214H"] = new MoveAnim(StrikeStyle.Grab, Effector.LeadHand),
                 ["husanniang.super"] = new MoveAnim(StrikeStyle.Rush, Effector.LeadHand),
             }),
+            // 燕青: bare-handed 相扑; the crossbow is aimed with the lead arm, the throws use both hands.
+            [CharacterIds.YanQing] = new AnimProfile(CharacterIds.YanQing, 1.01f, new SkeletonDims().Scaled(1.01f), new Dictionary<string, MoveAnim>
+            {
+                ["yanqing.5L"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
+                ["yanqing.2L"] = new MoveAnim(StrikeStyle.LowKick, Effector.LeadFoot),
+                ["yanqing.5H"] = new MoveAnim(StrikeStyle.Straight, Effector.RearHand),
+                ["yanqing.6H"] = new MoveAnim(StrikeStyle.HighKick, Effector.LeadFoot, 0.8f, 0.4f),
+                ["yanqing.5HH"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.7f, 0.7f),
+                ["yanqing.2H"] = new MoveAnim(StrikeStyle.Sweep, Effector.LeadFoot),
+                ["yanqing.jL"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["yanqing.jH"] = new MoveAnim(StrikeStyle.AirKick, Effector.LeadFoot),
+                ["yanqing.236L"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
+                ["yanqing.236H"] = new MoveAnim(StrikeStyle.Jab, Effector.LeadHand),
+                ["yanqing.214L"] = new MoveAnim(StrikeStyle.Grab, Effector.BothHands, 0.75f, 0.65f),
+                ["yanqing.214H"] = new MoveAnim(StrikeStyle.Grab, Effector.BothHands, 0.75f, 0.65f),
+                ["yanqing.623L"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.5f),
+                ["yanqing.623H"] = new MoveAnim(StrikeStyle.Uppercut, Effector.LeadHand, 0.6f, 0.5f),
+                ["yanqing.super"] = new MoveAnim(StrikeStyle.Grab, Effector.BothHands, 0.75f, 0.65f),
+            }),
             [CharacterIds.LuZhishen] = new AnimProfile(CharacterIds.LuZhishen, 1.08f,
                 new SkeletonDims { WeaponLength = 1.9f, WeaponGrip = 0.58f }.Scaled(1.08f),
                 new Dictionary<string, MoveAnim>

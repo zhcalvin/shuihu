@@ -28,6 +28,26 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
+        public void ShotMove_HoldsTheHandJustBehindTheLaunchPoint()
+        {
+            // 川弩 strikes nothing itself: the shooting hand is steered to where the bolt leaves.
+            var m = CharacterRegistry.Get(CharacterIds.YanQing).Move("yanqing.236L");
+            FighterState Yan(int frame) => new FighterState
+            {
+                CharacterId = CharacterIds.YanQing, Action = FighterAction.Attack, MoveId = m.Id, ActionFrame = frame,
+            };
+            var spec = m.Projectile;
+            var aim = WeaponAim.For(Yan(spec.SpawnFrame));
+            Assert.That(aim.Weight, Is.EqualTo(1f));
+            Assert.That(aim.Window.Box.X + aim.Window.Box.W, Is.LessThanOrEqualTo(spec.OffsetX), "hand behind the bolt");
+            Assert.That(aim.Window.Box.Y, Is.LessThanOrEqualTo(spec.OffsetY));
+            Assert.That(aim.Window.Box.Y + aim.Window.Box.H, Is.GreaterThanOrEqualTo(spec.OffsetY));
+            Assert.That(WeaponAim.For(Yan(spec.SpawnFrame + 6)).Weight, Is.EqualTo(1f), "the arm stays out after the shot");
+            Assert.That(WeaponAim.For(Yan(1)).Weight, Is.LessThan(0.5f));
+            Assert.That(WeaponAim.For(Yan(m.TotalFrames)).Weight, Is.EqualTo(0f));
+        }
+
+        [Test]
         public void RampsInDuringStartupAndOutDuringRecovery()
         {
             var m = Move("linchong.5H");

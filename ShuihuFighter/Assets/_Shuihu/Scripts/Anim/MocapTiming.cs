@@ -116,8 +116,8 @@ namespace Shuihu.Anim
             if (clip == null) return null;
             var move = f.Def.Move(f.MoveId);
             var keys = new List<(float Frame, float Time)> { (1f, clip.Start) };
-            int pinned = Math.Min(clip.Impacts.Count, move.Hits.Count);
-            for (int i = 0; i < pinned; i++) keys.Add((move.Hits[i].StartFrame, clip.Impacts[i]));
+            int pinned = Math.Min(clip.Impacts.Count, move.ContactCount);
+            for (int i = 0; i < pinned; i++) keys.Add((move.ContactFrame(i), clip.Impacts[i]));
             keys.Add((Math.Max(move.TotalFrames, 2), clip.End));
             return new MocapSample(clip.Clip, Piecewise(keys, f.ActionFrame));
         }

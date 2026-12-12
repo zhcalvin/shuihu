@@ -56,6 +56,13 @@ namespace Shuihu.Core.Training
                 Make("husanniang.trial3", CharacterIds.HuSanniang, new[] { "5L", "5H", "5HH" }),
                 Make("husanniang.trial4", CharacterIds.HuSanniang, new[] { "2L", "5L", "236L", "super" }),
             },
+            [CharacterIds.YanQing] = new[]
+            {
+                Make("yanqing.trial1", CharacterIds.YanQing, new[] { "5L", "5L", "2H" }),
+                Make("yanqing.trial2", CharacterIds.YanQing, new[] { "5H", "236H" }),
+                Make("yanqing.trial3", CharacterIds.YanQing, new[] { "5L", "5H", "5HH" }),
+                Make("yanqing.trial4", CharacterIds.YanQing, new[] { "2L", "5H", "236H" }),
+            },
             [CharacterIds.LuZhishen] = new[]
             {
                 Lu("luzhishen.trial1", "5L", "236L"),

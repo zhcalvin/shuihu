@@ -45,15 +45,23 @@ namespace Shuihu.Core.Sim
             events.AddRange(r2.Events);
             var b1 = BounceRules.WallBounce(c1, c2, s.Config, events);
             var b2 = BounceRules.WallBounce(c2, c1, s.Config, events);
+            var bolts = ProjectileFlight.Advance(s.Projectiles, b1, b2, s.Config);
+            foreach (var b in bolts)
+            {
+                if (b.Age == 0) events.Add(new FightEvent(FightEventType.Shot, b.Owner, b.X, b.Y, HitStrength.Medium, MoveId: b.MoveId));
+            }
 
             int hitstop = 0;
             if (live)
             {
                 var hits = HitResolver.Resolve(b1, b2, s.Config);
-                b1 = hits.P1;
-                b2 = hits.P2;
-                hitstop = hits.Hitstop;
+                var shots = ProjectileResolver.Resolve(bolts, hits.P1, hits.P2, s.Config);
+                b1 = shots.P1;
+                b2 = shots.P2;
+                bolts = shots.Projectiles;
+                hitstop = Math.Max(hits.Hitstop, shots.Hitstop);
                 events.AddRange(hits.Events);
+                events.AddRange(shots.Events);
             }
 
             int freezeOwner = r1.SuperFreeze > 0 ? 0 : r2.SuperFreeze > 0 ? 1 : MatchState.NoWinner;
@@ -66,6 +74,7 @@ namespace Shuihu.Core.Sim
                 SuperFreeze = Math.Max(r1.SuperFreeze, r2.SuperFreeze),
                 SuperFreezeOwner = freezeOwner,
                 Events = events,
+                Projectiles = bolts,
             };
             return RoundLogic.Update(next);
         }
@@ -105,6 +114,7 @@ namespace Shuihu.Core.Sim
                 Hitstop = 0,
                 SuperFreeze = 0,
                 RoundWinner = MatchState.NoWinner,
+                Projectiles = Array.Empty<ProjectileState>(),
             };
         }
 

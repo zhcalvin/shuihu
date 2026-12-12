@@ -1,3 +1,4 @@
+using System;
 using Shuihu.Core.Data;
 using Shuihu.Core.Sim;
 using Shuihu.Game.Platform;
@@ -24,12 +25,17 @@ namespace Shuihu.Game.Feel
         private readonly IFighterView[] _fighters;
         private float _slowMoUntil;
 
-        public HitFeelDirector(CameraRig camera, HitSparkPool sparks, ProceduralSfx sfx, IFighterView[] fighters)
+        private readonly Func<int, Vector3?> _muzzle;
+
+        /// <param name="muzzle">Where player 0/1's drawn crossbow points from (shot flashes), or null.</param>
+        public HitFeelDirector(CameraRig camera, HitSparkPool sparks, ProceduralSfx sfx, IFighterView[] fighters,
+            Func<int, Vector3?> muzzle = null)
         {
             _camera = camera;
             _sparks = sparks;
             _sfx = sfx;
             _fighters = fighters;
+            _muzzle = muzzle;
         }
 
         /// <summary>Simulation speed multiplier (KO slow motion).</summary>
@@ -65,6 +71,17 @@ namespace Shuihu.Game.Feel
                     _fighters[1 - e.Player].Flash(HitGlow, 0.2f);
                     _sfx.Play(Sfx.HitHeavy);
                     Haptics.Impact(HapticStrength.Heavy);
+                    break;
+                case FightEventType.Shot:
+                    // The crossbow's twang: a puff at the tip, a quick whoosh and a wooden tick.
+                    _sparks.Spawn(_muzzle?.Invoke(e.Player) ?? pos, SparkKind.Dust, HitStrength.Light);
+                    _sfx.Play(Sfx.Whoosh, 0.9f, 0.1f);
+                    _sfx.Play(Sfx.Step, 0.5f, 0.15f);
+                    break;
+                case FightEventType.Clash:
+                    _sparks.Spawn(pos, SparkKind.Block, HitStrength.Medium);
+                    _camera.Shake(0.03f);
+                    _sfx.Play(Sfx.Block, 0.9f);
                     break;
                 case FightEventType.SuperFreeze:
                     _sfx.Play(Sfx.Gong, 0.9f, 0f);

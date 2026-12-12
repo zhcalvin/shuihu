@@ -132,6 +132,36 @@ namespace Shuihu.Game.View
                 ["husanniang.214H"] = "lasso_throw",
                 ["husanniang.super"] = "spear_combo",
             },
+            // 燕青: bare-handed brawling clips for the normals; the 川弩 is aimed with a jab's straight arm,
+            // 鹁鸽旋 spins round with the whirlwind, 倒栽葱 hauls a jumper over with the overhand throw,
+            // and 智扑擎天柱 turns the whole body with both hands locked together.
+            [CharacterIds.YanQing] = new Dictionary<string, string>
+            {
+                [MocapStates.Idle] = "fight_idle",
+                [MocapStates.Walk] = "fight_walk",
+                [MocapStates.Jump] = "jump",
+                [MocapStates.Block] = "block",
+                [MocapStates.BlockCrouch] = "block_low",
+                [MocapStates.Hit] = "hit_head",
+                [MocapStates.Launched] = "flying_back",
+                [MocapStates.Knockdown] = "flying_back",
+                [MocapStates.GetUp] = "getting_up",
+                ["yanqing.5L"] = "jab",
+                ["yanqing.2L"] = "kick_low",
+                ["yanqing.5H"] = "cross_punch",
+                ["yanqing.5HH"] = "uppercut",
+                ["yanqing.6H"] = "kick_high",
+                ["yanqing.2H"] = "sweep",
+                ["yanqing.jL"] = "kick_flying",
+                ["yanqing.jH"] = "kick_flying",
+                ["yanqing.236L"] = "jab",
+                ["yanqing.236H"] = "jab",
+                ["yanqing.214L"] = "axe_spin",
+                ["yanqing.214H"] = "axe_spin",
+                ["yanqing.623L"] = "lasso_throw",
+                ["yanqing.623H"] = "lasso_throw",
+                ["yanqing.super"] = "staff_spin",
+            },
             // 鲁智深: same two-handed set swinging the 禅杖; 倒拔垂杨柳 (a grab) stays procedural.
             [CharacterIds.LuZhishen] = new Dictionary<string, string>
             {
@@ -185,7 +215,7 @@ namespace Shuihu.Game.View
                     peaks = ReachPeaks(player, animator, clipName, length);
                     measured[clipName] = peaks;
                 }
-                clips[key] = new MocapClip(clipName, length, Impacts: PickImpacts(peaks, def.Move(key).Hits.Count));
+                clips[key] = new MocapClip(clipName, length, Impacts: PickImpacts(peaks, def.Move(key).ContactCount));
             }
             return clips.Count == 0 ? null : new MocapSet(clips);
         }

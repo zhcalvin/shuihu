@@ -95,6 +95,7 @@ namespace Shuihu.Game
         private IFighterView[] _fighters;
         private HitboxDebugView _hitboxes;
         private LassoRopeView _ropes;
+        private ProjectileView _bolts;
         private HitFeelDirector _feel;
         private FightHud _hud;
         private Transform _world;
@@ -138,6 +139,7 @@ namespace Shuihu.Game
             _sfx = ProceduralSfx.Create(transform);
             _hitboxes = HitboxDebugView.Create(transform);
             _ropes = LassoRopeView.Create(transform);
+            _bolts = ProjectileView.Create(transform);
         }
 
         private void StartMatch()
@@ -150,7 +152,7 @@ namespace Shuihu.Game
                 FighterViews.Create(_world, p1Character, 0),
                 FighterViews.Create(_world, p2Character, 1, alternate: p1Character == p2Character),
             };
-            _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters);
+            _feel = new HitFeelDirector(_camera, _sparks, _sfx, _fighters, Muzzle);
 
             _state = MatchFactory.Create(p1Character, p2Character, _setup.Config);
             _cpu = CpuBrain.Create(_training ? _dummyMode : CpuMode.Fighter, _setup.CpuLevel, _seed++);
@@ -214,12 +216,17 @@ namespace Shuihu.Game
         private Vector3? ThrowingHand(int player) =>
             _fighters != null && _fighters[player] is RiggedFighterView rigged ? rigged.HandPosition(right: true) : null;
 
+        /// <summary>Tip of a rigged fighter's drawn crossbow, or null.</summary>
+        private Vector3? Muzzle(int player) =>
+            _fighters != null && _fighters[player] is RiggedFighterView rigged ? rigged.Muzzle : null;
+
         private void Render()
         {
             bool shaking = _state.Hitstop > 0;
             _fighters[0].Render(_state.P1, shaking && _feel.LastVictim == 0);
             _fighters[1].Render(_state.P2, shaking && _feel.LastVictim == 1);
             _ropes.Render(_state, ThrowingHand);
+            _bolts.Render(_state, Muzzle);
             _hitboxes.Render(_state);
             _camera.Tick(_state, Time.unscaledDeltaTime);
             _hud.Tick(_state);

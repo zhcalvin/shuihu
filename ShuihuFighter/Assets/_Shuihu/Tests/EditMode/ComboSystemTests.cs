@@ -197,7 +197,7 @@ namespace Shuihu.Core.Tests
         [Test]
         public void Validator_AcceptsShippedCharacters()
         {
-            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.HuSanniang })
+            foreach (var id in new[] { CharacterIds.WuSong, CharacterIds.LinChong, CharacterIds.LuZhishen, CharacterIds.LiKui, CharacterIds.HuSanniang, CharacterIds.YanQing })
             {
                 Assert.That(MoveValidator.Validate(CharacterRegistry.Get(id)), Is.Empty, id);
             }

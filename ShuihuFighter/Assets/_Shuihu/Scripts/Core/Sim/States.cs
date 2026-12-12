@@ -122,6 +122,10 @@ namespace Shuihu.Core.Sim
         MatchEnd,
         GroundBounce,
         WallBounce,
+        /// <summary>Two missiles met in the air and destroyed each other.</summary>
+        Clash,
+        /// <summary>A missile was fired (X/Y = where it starts).</summary>
+        Shot,
     }
 
     /// <summary>
@@ -139,6 +143,16 @@ namespace Shuihu.Core.Sim
         int Combo = 0,
         string MoveId = null,
         int Value = 0);
+
+    /// <summary>
+    /// A missile in flight (燕青's crossbow bolt). Owner is the player who fired it; its spec is the
+    /// firing move's <see cref="ProjectileSpec"/>. Age counts frames since it was fired, and
+    /// DamagePercent is the shooter's at that moment (assisted inputs hit softer).
+    /// </summary>
+    public sealed record ProjectileState(int Owner, string MoveId, int X, int Y, int Vx, int Age, int DamagePercent = 100)
+    {
+        public int Facing => Vx >= 0 ? 1 : -1;
+    }
 
     public sealed record MatchState
     {
@@ -161,6 +175,8 @@ namespace Shuihu.Core.Sim
         public int RoundWinner { get; init; } = NoWinner;
         public int Winner { get; init; } = NoWinner;
         public IReadOnlyList<FightEvent> Events { get; init; } = Array.Empty<FightEvent>();
+        /// <summary>Missiles in flight, oldest first.</summary>
+        public IReadOnlyList<ProjectileState> Projectiles { get; init; } = Array.Empty<ProjectileState>();
 
         public FighterState Fighter(int index) => index == 0 ? P1 : P2;
 

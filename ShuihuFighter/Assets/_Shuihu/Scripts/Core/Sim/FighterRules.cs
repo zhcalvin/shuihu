@@ -90,6 +90,12 @@ namespace Shuihu.Core.Sim
             !IsInvulnerable(f) &&
             !(f.Action == FighterAction.Launched && f.JuggleCount >= CombatTuning.MaxJuggle);
 
+        /// <summary>Jumping or attacking in the air: what an anti-air throw catches (not juggled bodies).</summary>
+        public static bool CanBeAirThrown(FighterState f) =>
+            f.Airborne &&
+            !IsInvulnerable(f) &&
+            (f.Action == FighterAction.Jump || f.Action == FighterAction.Attack);
+
         public static bool CanBeThrown(FighterState f) =>
             !f.Airborne &&
             !IsInvulnerable(f) &&

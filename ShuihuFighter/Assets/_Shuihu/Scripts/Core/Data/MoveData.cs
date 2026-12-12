@@ -52,6 +52,14 @@ namespace Shuihu.Core.Data
     public sealed record MoveLaunch(int Frame, int Vx, int Vy);
 
     /// <summary>
+    /// A missile the move fires on <see cref="SpawnFrame"/> (燕青's 川弩 bolt). It starts at
+    /// (OffsetX, OffsetY) from the fighter's feet, flies Vx units per frame the way the fighter faces
+    /// for at most Lifetime frames, and hits once with Props. Box is authored around the missile's
+    /// position as if it flew right.
+    /// </summary>
+    public sealed record ProjectileSpec(int SpawnFrame, int OffsetX, int OffsetY, int Vx, int Lifetime, BoxSpec Box, HitProperties Props);
+
+    /// <summary>
     /// Frame data for one move. Frame 1 is the first frame the move is out; a move with
     /// startup 4 hits on its 4th frame. Data only; the simulation interprets it.
     /// </summary>
@@ -61,12 +69,16 @@ namespace Shuihu.Core.Data
         public MoveKind Kind { get; init; }
         public Posture Posture { get; init; }
         public bool IsThrow { get; init; }
+        /// <summary>A throw that catches jumping opponents instead of grounded ones (anti-air throw).</summary>
+        public bool CatchesAirborne { get; init; }
         /// <summary>Direction + button normal (e.g. 6H overhead): light normals can't chain into it.</summary>
         public bool IsCommandNormal { get; init; }
         public int TotalFrames { get; init; }
         public IReadOnlyList<HitWindow> Hits { get; init; } = Array.Empty<HitWindow>();
         public IReadOnlyList<MoveStep> Steps { get; init; } = Array.Empty<MoveStep>();
         public MoveLaunch Launch { get; init; }
+        /// <summary>Fired missile, if any; its spawn frame counts as the move's active moment.</summary>
+        public ProjectileSpec Projectile { get; init; }
         public FrameRange Invulnerable { get; init; }
         public CancelFlags CancelOnContact { get; init; }
         public int MeterCost { get; init; }
@@ -81,9 +93,9 @@ namespace Shuihu.Core.Data
         {
             get
             {
-                int min = int.MaxValue;
+                int min = Projectile?.SpawnFrame ?? int.MaxValue;
                 foreach (var h in Hits) min = Math.Min(min, h.StartFrame);
-                return Hits.Count == 0 ? 0 : min;
+                return min == int.MaxValue ? 0 : min;
             }
         }
 
@@ -91,13 +103,19 @@ namespace Shuihu.Core.Data
         {
             get
             {
-                int max = 0;
+                int max = Projectile?.SpawnFrame ?? 0;
                 foreach (var h in Hits) max = Math.Max(max, h.EndFrame);
                 return max;
             }
         }
 
-        public HitStrength PrimaryStrength => Hits.Count > 0 ? Hits[0].Props.Strength : HitStrength.Light;
+        /// <summary>Moments of contact: each hit window's first frame, then the frame the missile leaves.</summary>
+        public int ContactCount => Hits.Count + (Projectile != null ? 1 : 0);
+
+        public int ContactFrame(int index) => index < Hits.Count ? Hits[index].StartFrame : Projectile.SpawnFrame;
+
+        public HitStrength PrimaryStrength =>
+            Hits.Count > 0 ? Hits[0].Props.Strength : Projectile?.Props.Strength ?? HitStrength.Light;
 
         public bool IsLightNormal => Kind == MoveKind.Normal && PrimaryStrength == HitStrength.Light;
 

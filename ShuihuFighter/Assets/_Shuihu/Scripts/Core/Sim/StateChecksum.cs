@@ -24,7 +24,20 @@ namespace Shuihu.Core.Sim
             h = Mix(h, s.Winner);
             h = MixFighter(h, s.P1);
             h = MixFighter(h, s.P2);
+            h = Mix(h, s.Projectiles.Count);
+            foreach (var b in s.Projectiles) h = MixProjectile(h, b);
             return h;
+        }
+
+        private static uint MixProjectile(uint h, ProjectileState b)
+        {
+            h = Mix(h, b.Owner);
+            h = Mix(h, b.MoveId);
+            h = Mix(h, b.X);
+            h = Mix(h, b.Y);
+            h = Mix(h, b.Vx);
+            h = Mix(h, b.Age);
+            return Mix(h, b.DamagePercent);
         }
 
         private static uint MixFighter(uint h, FighterState f)

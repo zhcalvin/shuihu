@@ -54,6 +54,25 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
+        public void ShotMove_ArmIsOutWhenTheBoltFlies()
+        {
+            // 川弩 has no strike of its own: the clip's reach peak is pinned to the frame the bolt leaves.
+            var move = CharacterRegistry.Get(CharacterIds.YanQing).Move("yanqing.236L");
+            var set = new MocapSet(new Dictionary<string, MocapClip>
+            {
+                ["yanqing.236L"] = new MocapClip("shoot", 1.0f, Impacts: new[] { 0.4f }),
+            });
+            var f = new FighterState
+            {
+                CharacterId = CharacterIds.YanQing, Action = FighterAction.Attack, MoveId = move.Id,
+                ActionFrame = move.Projectile.SpawnFrame,
+            };
+            Assert.That(move.ContactCount, Is.EqualTo(1));
+            Assert.That(move.ContactFrame(0), Is.EqualTo(move.Projectile.SpawnFrame));
+            Assert.That(MocapTiming.Sample(f, set).Time, Is.EqualTo(0.4f).Within(1e-4f));
+        }
+
+        [Test]
         public void Attack_TimeNeverGoesBackwards()
         {
             var move = Move("wusong.214L");

@@ -15,9 +15,15 @@ namespace Shuihu.Core.Sim
     {
         private enum ContactKind { Hit, Block, Throw }
 
-        private sealed record Contact(ContactKind Kind, HitWindow Window, MoveData Move, bool Counter, int X, int Y);
+        /// <summary>
+        /// One connection. SourceX is where the blow comes from (the attacker, or the missile) for the
+        /// guard direction; Dir is the way it pushes (+1 = right). Ranged contacts come from a
+        /// missile: the shooter only gains meter, its move is untouched.
+        /// </summary>
+        private sealed record Contact(ContactKind Kind, HitWindow Window, MoveData Move, bool Counter, int X, int Y,
+            int SourceX, int Dir, int DamagePercent, bool Ranged = false);
 
-        private sealed record Applied(FighterState Attacker, FighterState Defender, int Hitstop, FightEvent Event);
+        internal sealed record Applied(FighterState Attacker, FighterState Defender, int Hitstop, FightEvent Event);
 
         public static HitResolution Resolve(FighterState p1, FighterState p2, MatchConfig config)
         {
@@ -62,38 +68,66 @@ namespace Shuihu.Core.Sim
 
                 if (move.IsThrow)
                 {
-                    if (!FighterRules.CanBeThrown(defender)) continue;
+                    bool catchable = move.CatchesAirborne ? FighterRules.CanBeAirThrown(defender) : FighterRules.CanBeThrown(defender);
+                    if (!catchable) continue;
                     var body = FighterRules.Pushbox(defender);
                     if (!hitbox.Overlaps(body)) continue;
                     var spot = hitbox.Intersect(body);
-                    return new Contact(ContactKind.Throw, w, move, false, spot.CenterX, spot.CenterY);
+                    return new Contact(ContactKind.Throw, w, move, false, spot.CenterX, spot.CenterY,
+                        attacker.X, attacker.Facing, attacker.DamagePercent);
                 }
 
-                if (!FighterRules.CanBeStruck(defender)) continue;
-                foreach (var hurt in FighterRules.Hurtboxes(defender))
-                {
-                    if (!hitbox.Overlaps(hurt)) continue;
-                    var spot = hitbox.Intersect(hurt);
-                    bool blocked = IsBlocking(defender, attacker, w.Props.Level);
-                    bool counter = !blocked && FighterRules.IsInCounterHitState(defender);
-                    return new Contact(blocked ? ContactKind.Block : ContactKind.Hit, w, move, counter, spot.CenterX, spot.CenterY);
-                }
+                var strike = Strike(defender, hitbox, w, move, attacker.X, attacker.Facing, attacker.DamagePercent, false);
+                if (strike != null) return strike;
             }
             return null;
         }
 
-        /// <summary>Guard direction is "away from the attacker", which is what makes cross-ups work.</summary>
-        private static int GuardDirection(FighterState defender, FighterState attacker)
+        /// <summary>A strike's hitbox against the defender's hurtboxes: hit, block, or nothing.</summary>
+        private static Contact Strike(FighterState defender, Box hitbox, HitWindow w, MoveData move, int sourceX, int dir,
+            int damagePercent, bool ranged)
         {
-            int towardAttacker = attacker.X > defender.X ? 1 : attacker.X < defender.X ? -1 : defender.Facing;
+            if (!FighterRules.CanBeStruck(defender)) return null;
+            foreach (var hurt in FighterRules.Hurtboxes(defender))
+            {
+                if (!hitbox.Overlaps(hurt)) continue;
+                var spot = hitbox.Intersect(hurt);
+                bool blocked = IsBlocking(defender, sourceX, w.Props.Level);
+                bool counter = !blocked && FighterRules.IsInCounterHitState(defender);
+                return new Contact(blocked ? ContactKind.Block : ContactKind.Hit, w, move, counter, spot.CenterX, spot.CenterY,
+                    sourceX, dir, damagePercent, ranged);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// A missile against the defender: the hit or block applied (owner gains meter), or null when
+        /// it touches nothing that can be struck.
+        /// </summary>
+        internal static Applied StrikeWithProjectile(FighterState owner, FighterState defender, ProjectileState bolt,
+            MoveData move, MatchConfig config)
+        {
+            var spec = move.Projectile;
+            var hitbox = Box.Place(spec.Box, bolt.X, bolt.Y, bolt.Facing);
+            var window = new HitWindow(spec.SpawnFrame, spec.SpawnFrame, spec.Box, spec.Props);
+            // Guard against where it comes from, even if it is already level with the defender.
+            int sourceX = defender.X - bolt.Facing;
+            var c = Strike(defender, hitbox, window, move, sourceX, bolt.Facing, bolt.DamagePercent, true);
+            return c == null ? null : Apply(owner, defender, c, config);
+        }
+
+        /// <summary>Guard direction is "away from the attacker", which is what makes cross-ups work.</summary>
+        private static int GuardDirection(FighterState defender, int sourceX)
+        {
+            int towardAttacker = sourceX > defender.X ? 1 : sourceX < defender.X ? -1 : defender.Facing;
             return Numpad.FromButtons(defender.Inputs.Latest, towardAttacker);
         }
 
-        private static bool IsBlocking(FighterState defender, FighterState attacker, HitLevel level)
+        private static bool IsBlocking(FighterState defender, int sourceX, HitLevel level)
         {
             if (defender.Airborne) return false;
             if (!FighterRules.IsGroundNeutral(defender) && defender.Action != FighterAction.Blockstun) return false;
-            int dir = GuardDirection(defender, attacker);
+            int dir = GuardDirection(defender, sourceX);
             switch (level)
             {
                 case HitLevel.Low: return dir == 1;
@@ -122,6 +156,7 @@ namespace Shuihu.Core.Sim
         /// <summary>Attacker bookkeeping, skipped if the attacker was itself just hit (trade).</summary>
         private static FighterState MarkContact(FighterState attacker, Contact c, bool hit, int meterGain)
         {
+            if (c.Ranged) return attacker with { Meter = AddMeter(attacker.Meter, c.Move.Kind == MoveKind.Super ? 0 : meterGain) };
             if (attacker.Action != FighterAction.Attack || attacker.MoveId != c.Move.Id) return attacker;
             return attacker with
             {
@@ -135,7 +170,7 @@ namespace Shuihu.Core.Sim
         private static int ScaledDamage(FighterState attacker, FighterState defender, Contact c, MatchConfig config)
         {
             int scale = CombatTuning.ComboScalePercent(defender.ComboHits, c.Move.Kind);
-            int dmg = c.Window.Props.Damage * attacker.DamagePercent / 100 * scale / 100;
+            int dmg = c.Window.Props.Damage * c.DamagePercent / 100 * scale / 100;
             dmg = dmg * config.DamagePercentOf(attacker.Player) / 100;
             return c.Counter ? dmg * CombatTuning.CounterDamagePercent / 100 : dmg;
         }
@@ -166,7 +201,7 @@ namespace Shuihu.Core.Sim
                 {
                     Action = FighterAction.Launched,
                     Airborne = true,
-                    Vx = (p.LaunchVx != 0 ? p.LaunchVx : CombatTuning.DefaultJuggleVx) * attacker.Facing,
+                    Vx = (p.LaunchVx != 0 ? p.LaunchVx : CombatTuning.DefaultJuggleVx) * c.Dir,
                     Vy = LaunchVy(p),
                     HardKnockdown = p.Knockdown,
                     PendingGroundBounce = p.GroundBounce,
@@ -180,7 +215,7 @@ namespace Shuihu.Core.Sim
                     Action = FighterAction.Hitstun,
                     StunFrames = p.Hitstun + (c.Counter ? CombatTuning.CounterHitstunBonus : 0),
                     Crouching = FighterRules.PostureOf(defender) == Posture.Crouching,
-                    PushVelocity = p.Pushback * attacker.Facing,
+                    PushVelocity = p.Pushback * c.Dir,
                     Vx = 0,
                     Vy = 0,
                 };
@@ -205,8 +240,8 @@ namespace Shuihu.Core.Sim
                 Action = FighterAction.Blockstun,
                 ActionFrame = 1,
                 StunFrames = p.Blockstun,
-                Crouching = GuardDirection(defender, attacker) == 1,
-                PushVelocity = p.Pushback * CombatTuning.BlockPushbackPercent / 100 * attacker.Facing,
+                Crouching = GuardDirection(defender, c.SourceX) == 1,
+                PushVelocity = p.Pushback * CombatTuning.BlockPushbackPercent / 100 * c.Dir,
                 Health = HealthAfter(defender.Health, p.ChipDamage * config.DamagePercentOf(attacker.Player) / 100, true),
                 Meter = AddMeter(defender.Meter, p.MeterGain / 4),
             };
@@ -223,7 +258,7 @@ namespace Shuihu.Core.Sim
             {
                 Action = FighterAction.Launched,
                 Airborne = true,
-                Vx = p.LaunchVx * attacker.Facing,
+                Vx = p.LaunchVx * c.Dir,
                 Vy = Math.Max(p.LaunchVy, CombatTuning.DefaultJuggleVy),
                 HardKnockdown = true,
                 JuggleCount = CombatTuning.MaxJuggle,

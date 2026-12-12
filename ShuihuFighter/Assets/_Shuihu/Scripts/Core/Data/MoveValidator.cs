@@ -40,7 +40,9 @@ namespace Shuihu.Core.Data
         {
             string p = m.Id + ": ";
             if (m.TotalFrames < 1) errors.Add(p + "TotalFrames must be >= 1");
-            if (m.Hits.Count == 0) errors.Add(p + "needs at least one hit window");
+            if (m.Hits.Count == 0 && m.Projectile == null) errors.Add(p + "needs a hit window or a projectile");
+            if (m.CatchesAirborne && !m.IsThrow) errors.Add(p + "only throws catch airborne opponents");
+            if (m.Projectile != null) ValidateProjectile(m, errors);
             if (m.LastActiveFrame > m.TotalFrames) errors.Add(p + "active frames exceed TotalFrames");
             if (m.Kind == MoveKind.Super && m.MeterCost <= 0) errors.Add(p + "supers must cost meter");
             if (m.Kind != MoveKind.Super && m.SuperFreezeFrames > 0) errors.Add(p + "only supers freeze the screen");
@@ -56,6 +58,18 @@ namespace Shuihu.Core.Data
                 if (!m.IsThrow && h.Props.Hitstun == 0 && !h.Props.Knockdown && h.Props.LaunchVy == 0)
                     errors.Add(p + "hit leaves no hitstun");
             }
+        }
+
+        private static void ValidateProjectile(MoveData m, List<string> errors)
+        {
+            string p = m.Id + ": ";
+            var b = m.Projectile;
+            if (m.IsThrow) errors.Add(p + "a throw can't fire a projectile");
+            if (b.SpawnFrame < 1 || b.SpawnFrame > m.TotalFrames) errors.Add(p + "projectile spawns outside the move");
+            if (b.Vx <= 0) errors.Add(p + "projectile must fly forward");
+            if (b.Lifetime < 1) errors.Add(p + "projectile needs a lifetime");
+            if (b.Props.Damage < 0 || b.Props.Blockstun < 0) errors.Add(p + "negative projectile damage or stun");
+            if (b.Props.Hitstun <= 0 && !b.Props.Knockdown) errors.Add(p + "projectile hit leaves no hitstun");
         }
     }
 }

@@ -29,6 +29,7 @@ namespace Shuihu.Game.View
         private MaterialPropertyBlock _block;
         private WeaponProp _weapon;
         private DualWeaponProp _dual;
+        private HandCrossbow _crossbow;
         private MocapPlayer _mocap;
         private MocapSet _mocapSet;
         private PoseBlender _blender;
@@ -92,6 +93,7 @@ namespace Shuihu.Game.View
             _block = new MaterialPropertyBlock();
             _weapon = WeaponProp.TryCreate(transform, characterId, _profile.Dims);
             _dual = DualWeaponProp.TryCreate(transform, characterId);
+            _crossbow = HandCrossbow.TryCreate(transform, characterId);
             _blender = new PoseBlender(_rig.Hips);
             _ground = new GroundContact(_pivot, model, animator);
             _strikes = new StrikeAligner(animator);
@@ -234,8 +236,12 @@ namespace Shuihu.Game.View
             }
             _dual?.Place(_rig.Hand(false), Knuckles(HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftIndexProximal),
                 _rig.Hand(true), Knuckles(HumanBodyBones.RightLittleProximal, HumanBodyBones.RightIndexProximal));
+            _crossbow?.Place(f, _rig.Hand(false), _rig.Hand(true));
             ApplyFlash();
         }
+
+        /// <summary>Tip of the drawn crossbow, where a fired bolt starts out, or null.</summary>
+        public Vector3? Muzzle => _crossbow?.Muzzle;
 
         public Vector3? HandPosition(bool right)
         {

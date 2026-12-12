@@ -189,9 +189,10 @@ namespace Shuihu.Core.Tests
         {
             Assert.That(ChallengeRules.StageFor(1).OpponentId, Is.EqualTo(CharacterIds.LinChong));
             Assert.That(ChallengeRules.StageFor(2).OpponentId, Is.EqualTo(CharacterIds.HuSanniang));
-            Assert.That(ChallengeRules.StageFor(3).OpponentId, Is.EqualTo(CharacterIds.LuZhishen));
-            Assert.That(ChallengeRules.StageFor(4).OpponentId, Is.EqualTo(CharacterIds.LiKui));
-            Assert.That(ChallengeRules.StageFor(5).OpponentId, Is.EqualTo(CharacterIds.WuSong));
+            Assert.That(ChallengeRules.StageFor(3).OpponentId, Is.EqualTo(CharacterIds.YanQing));
+            Assert.That(ChallengeRules.StageFor(4).OpponentId, Is.EqualTo(CharacterIds.LuZhishen));
+            Assert.That(ChallengeRules.StageFor(5).OpponentId, Is.EqualTo(CharacterIds.LiKui));
+            Assert.That(ChallengeRules.StageFor(6).OpponentId, Is.EqualTo(CharacterIds.WuSong));
             Assert.That(ChallengeRules.StageFor(ChallengeRules.StageCount).OpponentId, Is.EqualTo(CharacterIds.WuSong), "the final bowl is Wu Song's own shadow");
         }
     }

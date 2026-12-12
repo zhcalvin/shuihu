@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Shuihu.Game.View
 {
     /// <summary>
-    /// Draws hurtboxes (green), pushboxes (yellow) and active hitboxes (red) for tuning frame data.
+    /// Draws hurtboxes (green), pushboxes (yellow) and active hitboxes (red, missiles included) for tuning frame data.
     /// Toggle with F1 or the pause menu.
     /// </summary>
     public sealed class HitboxDebugView : MonoBehaviour
@@ -38,6 +38,10 @@ namespace Shuihu.Game.View
             {
                 DrawFighter(s.P1);
                 DrawFighter(s.P2);
+                foreach (var b in s.Projectiles)
+                {
+                    DrawBox(ProjectileFlight.Hitbox(b, ProjectileFlight.SpecOf(b, s.P1, s.P2)), HitColor);
+                }
             }
             for (int i = _used; i < _pool.Count; i++) _pool[i].enabled = false;
         }

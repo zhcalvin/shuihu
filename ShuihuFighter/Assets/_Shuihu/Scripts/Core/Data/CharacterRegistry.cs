@@ -7,7 +7,7 @@ namespace Shuihu.Core.Data
     /// <summary>All playable characters. Add new 好汉 here.</summary>
     public static class CharacterRegistry
     {
-        private static readonly IReadOnlyList<CharacterDef> Defs = new[] { WuSong.Create(), LinChong.Create(), LuZhishen.Create(), LiKui.Create(), HuSanniang.Create() };
+        private static readonly IReadOnlyList<CharacterDef> Defs = new[] { WuSong.Create(), LinChong.Create(), LuZhishen.Create(), LiKui.Create(), HuSanniang.Create(), YanQing.Create() };
         private static readonly IReadOnlyDictionary<string, CharacterDef> ById = Index(Defs);
 
         public static IReadOnlyList<CharacterDef> All => Defs;

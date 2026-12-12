@@ -46,6 +46,14 @@ namespace Shuihu.Game.View
                 Sash = new Color(0.16f, 0.36f, 0.26f), Weapon = Color.clear,
                 HeadbandColor = Color.clear, TorsoWidth = 0.30f, SkirtLength = 0.45f,
             },
+            // 燕青: white silk vest and trousers, red cord sash, tan boots, white head scarf, tattooed arms.
+            [CharacterIds.YanQing] = new FighterLook
+            {
+                Robe = new Color(0.92f, 0.91f, 0.88f), Trousers = new Color(0.88f, 0.87f, 0.84f),
+                Skin = new Color(0.93f, 0.80f, 0.70f), Shoes = new Color(0.72f, 0.56f, 0.34f),
+                Sash = new Color(0.80f, 0.12f, 0.10f), Weapon = Color.clear,
+                HeadbandColor = new Color(0.95f, 0.95f, 0.93f), TorsoWidth = 0.32f, SkirtLength = 0.35f,
+            },
             // 鲁智深: saffron monk robe, grey trousers, iron 水磨禅杖, bald.
             [CharacterIds.LuZhishen] = new FighterLook
             {

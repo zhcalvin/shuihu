@@ -69,7 +69,7 @@ namespace Shuihu.Core.AI
                 case CpuMode.Crouch: return new CpuDecision(Buttons.Down, brain);
                 case CpuMode.Jump: return new CpuDecision(Buttons.Up, brain);
                 case CpuMode.BlockAll: return new CpuDecision(GuardInput(me, opp), brain);
-                default: return ThinkAsFighter(brain, me, opp);
+                default: return ThinkAsFighter(brain, me, opp, match.Projectiles);
             }
         }
 
@@ -92,7 +92,8 @@ namespace Shuihu.Core.AI
             return Numpad.ToButtons(stand ? 4 : 1, toward);
         }
 
-        private static CpuDecision ThinkAsFighter(CpuBrain brain, FighterState me, FighterState opp)
+        private static CpuDecision ThinkAsFighter(CpuBrain brain, FighterState me, FighterState opp,
+            IReadOnlyList<ProjectileState> projectiles)
         {
             if (brain.HasPlan)
             {
@@ -113,11 +114,25 @@ namespace Shuihu.Core.AI
                 if (block) return StartPlan(brain with { Rng = rng }, me, Repeat(GuardInput(me, opp), 14), 0);
             }
 
+            int incoming = FramesUntilBoltArrives(me, projectiles);
+            if (incoming >= 0 && FighterRules.IsGroundNeutral(me))
+            {
+                bool guard;
+                (guard, rng) = DeterministicRandom.Chance(rng, profile.BlockPercent);
+                var plan = Repeat(Numpad.ToButtons(1, toward), Math.Min(incoming + BoltGuardSlack, MaxBoltGuardFrames));
+                if (guard) return StartPlan(brain with { Rng = rng }, me, plan, 0);
+            }
+
             if (opp.Airborne && opp.Action == FighterAction.Jump && opp.ActionFrame == 10 && distance < Units.Cm(240) && book.AntiAir != null)
             {
                 bool antiAir;
                 (antiAir, rng) = DeterministicRandom.Chance(rng, profile.AntiAirPercent);
-                if (antiAir) return StartPlan(brain with { Rng = rng }, me, InputPlan.Parse(book.AntiAir, toward), 0);
+                int wait = AntiAirDelay(me, opp, book);
+                if (antiAir && wait >= 0)
+                {
+                    string plan = wait > 0 ? $"5*{wait} {book.AntiAir}" : book.AntiAir;
+                    return StartPlan(brain with { Rng = rng }, me, InputPlan.Parse(plan, toward), 0);
+                }
             }
 
             if (FighterRules.IsGroundNeutral(me) && JustStartedRecovering(opp) && distance < Units.Cm(book.PokeRangeCm + 40))
@@ -137,6 +152,54 @@ namespace Shuihu.Core.AI
             if (!FighterRules.IsGroundNeutral(me)) return new CpuDecision(Buttons.None, brain with { Rng = rng });
 
             return ChooseAction(brain with { Rng = rng }, me, distance, toward, book);
+        }
+
+        /// <summary>Frames from starting an anti-air's input to the middle of its active window.</summary>
+        private const int AntiAirLead = 8;
+        private const int MaxAntiAirLookahead = 60;
+
+        /// <summary>
+        /// Frames to wait before the anti-air so it meets the jumper: none for strikes that cover the
+        /// air at once; for a catch (燕青's 倒栽葱) until the jumper comes within reach, or -1 when they
+        /// land before they ever do.
+        /// </summary>
+        private static int AntiAirDelay(FighterState me, FighterState opp, CpuPlaybook book)
+        {
+            if (book.AntiAirReachCm <= 0) return 0;
+            int reach = Units.Cm(book.AntiAirReachCm);
+            int gap = Math.Abs(opp.X - me.X);
+            int closing = opp.X > me.X ? -opp.Vx : opp.Vx;
+            int y = opp.Y;
+            int vy = opp.Vy;
+            for (int t = 0; t <= MaxAntiAirLookahead; t++)
+            {
+                if (gap <= reach) return Math.Max(0, t - AntiAirLead);
+                gap -= closing;
+                y += vy;
+                vy -= opp.Def.Gravity;
+                if (y <= 0) return -1;
+            }
+            return -1;
+        }
+
+        private const int BoltNoticeAge = 2;
+        private const int BoltGuardSlack = 8;
+        private const int MaxBoltGuardFrames = 60;
+
+        /// <summary>
+        /// Frames until an enemy missile reaches me, or -1. Reported once per missile, on the frame it
+        /// is first noticed, so each one gets a single reaction roll.
+        /// </summary>
+        private static int FramesUntilBoltArrives(FighterState me, IReadOnlyList<ProjectileState> projectiles)
+        {
+            foreach (var b in projectiles)
+            {
+                if (b.Owner == me.Player || b.Age != BoltNoticeAge) continue;
+                int gap = (me.X - b.X) * b.Facing;
+                if (gap <= 0) continue;
+                return gap / Math.Max(1, Math.Abs(b.Vx));
+            }
+            return -1;
         }
 
         /// <summary>First frame the opponent is stuck in recovery: a whiffed or blocked move, or a landing.</summary>
@@ -161,6 +224,7 @@ namespace Shuihu.Core.AI
 
             if (distance > Units.Cm(book.PokeRangeCm + 120))
             {
+                if (book.FarShot != null && roll < 35) return StartPlan(b, me, InputPlan.Parse(book.FarShot, toward), cooldown + 10);
                 if (roll < 70) return Hold(b, 6, cooldown + 10);
                 if (roll < 85) return StartPlan(b, me, InputPlan.Parse(book.JumpIn, toward), cooldown);
                 return Hold(b, 5, cooldown);
@@ -221,107 +285,6 @@ namespace Shuihu.Core.AI
             var list = new Buttons[frames];
             for (int i = 0; i < frames; i++) list[i] = b;
             return list;
-        }
-    }
-
-    /// <summary>Per-character scripted options, written in InputPlan notation.</summary>
-    public sealed record CpuPlaybook(
-        int PokeRangeCm,
-        IReadOnlyList<string> CloseRange,
-        string LongPoke,
-        string AntiAir,
-        string Super,
-        string JumpIn,
-        string CloseGrab = null,
-        int GrabRangeCm = 0)
-    {
-        private static readonly CpuPlaybook WuSong = new CpuPlaybook(
-            PokeRangeCm: 95,
-            CloseRange: new[]
-            {
-                "5L 5*3 2 3 6L",            // 冲拳 → 醉步冲拳
-                "2L 5*4 2L 5*4 2 3 6L",     // 低踢 ×2 → 醉步冲拳
-                "5H 5*7 2 3 6H",            // 崩拳 → 醉步冲拳(重)
-                "2H",                       // 扫堂腿
-                "5L 5*4 5L",
-            },
-            LongPoke: "2 3 6L",             // 醉步冲拳 closes the gap; Wu's 5H is too short to poke
-            AntiAir: "6 2 3L",
-            Super: "2 3 6LH",
-            JumpIn: "9 5*24 5H");
-
-        private static readonly CpuPlaybook LuZhishen = new CpuPlaybook(
-            PokeRangeCm: 130,
-            CloseRange: new[]
-            {
-                "5L 5*5 2 3 6L",            // 杖尖点 → 旋风禅杖
-                "2L 5*6 2 3 6L",
-                "5H 5*12 2 3 6H",
-                "2H",
-            },
-            LongPoke: "5H",
-            AntiAir: "5H",
-            Super: "2 3 6LH",
-            JumpIn: "9 5*24 5H",
-            CloseGrab: "2 1 4L",            // 倒拔垂杨柳
-            GrabRangeCm: 75);
-
-        private static readonly CpuPlaybook LinChong = new CpuPlaybook(
-            PokeRangeCm: 150,
-            CloseRange: new[]
-            {
-                "5L 5*4 2 3 6L",            // 点枪 → 蛇矛突
-                "2L 5*5 2 3 6L",            // 扫臁枪 → 蛇矛突
-                "5H 5*10 2 3 6H",           // 中平枪 → 蛇矛突(重)
-                "2H",                       // 拨草寻蛇
-                "2 1 4L",                   // 回马枪
-            },
-            LongPoke: "5H",                 // 中平枪: the longest normal in the game
-            AntiAir: "6 2 3L",              // 蛇矛挑天
-            Super: "2 3 6LH",
-            JumpIn: "9 5*24 5H");
-
-        private static readonly CpuPlaybook LiKui = new CpuPlaybook(
-            PokeRangeCm: 95,
-            CloseRange: new[]
-            {
-                "5L 5*4 2 3 6L",            // 斧柄捣 → 黑旋风
-                "2L 5*5 2 3 6L",            // 砍脚 → 黑旋风
-                "5H 5*10 2 3 6H",           // 双斧劈 → 黑旋风(重)
-                "2H",                       // 扫斧
-                "2 1 4L",                   // 莽撞冲
-            },
-            LongPoke: "2 1 4L",             // the charging tackle closes the gap
-            AntiAir: "6 2 3L",              // 劈天斧
-            Super: "2 3 6LH",
-            JumpIn: "9 5*24 5H");
-
-        private static readonly CpuPlaybook HuSanniang = new CpuPlaybook(
-            PokeRangeCm: 90,
-            CloseRange: new[]
-            {
-                "5L 5*3 2 3 6L",            // 快刀 → 日月连环
-                "2L 5*4 2 3 6L",            // 削足刀 → 日月连环
-                "5H 5*15 2 3 6H",           // 日月交剪 → 日月连环(重)
-                "2H",                       // 扫堂刀
-                "5H 5*12 5H",               // 日月交剪 → 回身斩
-            },
-            LongPoke: "2 1 4L",             // 红锦套索 from mid-screen
-            AntiAir: "6 2 3L",              // 鹞子翻身
-            Super: "2 3 6LH",
-            JumpIn: "9 5*20 5H");
-
-        public static CpuPlaybook For(string characterId)
-        {
-            switch (characterId)
-            {
-                case CharacterIds.WuSong: return WuSong;
-                case CharacterIds.LuZhishen: return LuZhishen;
-                case CharacterIds.LinChong: return LinChong;
-                case CharacterIds.LiKui: return LiKui;
-                case CharacterIds.HuSanniang: return HuSanniang;
-                default: throw new ArgumentException($"No CPU playbook for '{characterId}'", nameof(characterId));
-            }
         }
     }
 }
