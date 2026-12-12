@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using Shuihu.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Shuihu.Game.View
 {
@@ -22,7 +21,8 @@ namespace Shuihu.Game.View
         /// <summary>
         /// A primitive's mesh and renderer, without the collider <c>GameObject.CreatePrimitive</c> adds.
         /// The game never uses physics and player builds strip the physics module, so adding a collider
-        /// there fails and logs an error (which opens the Development Console on phones).
+        /// there fails and logs an error (which opens the Development Console on phones). The renderer
+        /// has no material yet: callers assign one.
         /// </summary>
         public static GameObject Primitive(PrimitiveType type, string name)
         {
@@ -33,16 +33,8 @@ namespace Shuihu.Game.View
             }
             var go = new GameObject(name);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = DefaultMaterial();
+            go.AddComponent<MeshRenderer>();
             return go;
-        }
-
-        /// <summary>The render pipeline's default lit material (what a new primitive gets).</summary>
-        private static Material DefaultMaterial()
-        {
-            var pipeline = GraphicsSettings.currentRenderPipeline;
-            if (pipeline != null && pipeline.defaultMaterial != null) return pipeline.defaultMaterial;
-            return new Material(Shader.Find("Standard"));
         }
 
         /// <summary>Primitive with its own lit material.</summary>
@@ -53,7 +45,7 @@ namespace Shuihu.Game.View
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;
             var r = go.GetComponent<Renderer>();
-            r.sharedMaterial = MaterialFactory.Lit(r.sharedMaterial, color);
+            r.sharedMaterial = MaterialFactory.Lit(color);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             return go;
         }
@@ -72,17 +64,23 @@ namespace Shuihu.Game.View
     }
 
     /// <summary>
-    /// Materials that work in both the Built-in pipeline and URP. Lit materials clone the
-    /// pipeline's default material; unlit ones use Sprites/Default, which is always included in builds.
+    /// Materials for code-built scenery. Lit ones use URP Lit (in the build because the models'
+    /// materials use it; the pipeline's default material is an editor-only property); unlit ones use
+    /// Sprites/Default, which is always included in builds.
     /// </summary>
     public static class MaterialFactory
     {
         private static Shader _unlit;
+        private static Shader _lit;
 
-        public static Material Lit(Material pipelineDefault, Color color)
+        public static Material Lit(Color color)
         {
-            var m = new Material(pipelineDefault) { color = color };
-            return m;
+            if (_lit == null)
+            {
+                _lit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+                if (_lit == null) Debug.LogError("[Shuihu] No lit shader found (URP Lit or Standard).");
+            }
+            return new Material(_lit) { color = color };
         }
 
         public static Material Unlit(Color color)
