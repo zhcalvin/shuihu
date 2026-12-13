@@ -1,17 +1,19 @@
 # 项目状态
 
-更新：2026-12-12 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-13 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已做好** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 315/315（含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 318/318（含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 308/308 | `cd tests/Shuihu.Core.Tests && dotnet test` |
-| Tripo 工具测试（pytest） | PASS 25/25，覆盖率 99% | `pytest tools/tripo/tests` |
-| 配乐合成器测试（dotnet） | PASS 77/77：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
+| Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
+| 配乐合成器测试（dotnet） | PASS 82/82（含宣传片配乐）：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
+| 宣传片剪辑工具测试（dotnet） | PASS 41/41：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
+| 宣传片成片 | PASS：67 秒 1080p60 H.264 + AAC 320k，响度 -13.3 LUFS；逐段抽帧检查（AI 插画、标题、实机、角色名、超必杀、片尾） | `tools/Trailer/render.sh` → `Artifacts/trailer/out/` |
 | 景阳冈场地 + 选场地 | PASS：Play 模式截图检查（月夜、山神庙、青石、榜文告示牌；选人界面「场地」行，背景实时切换） | `Artifacts/screens/jingyang_*.png`、`select_stage.png` |
 | 连段挑战可完成性 | PASS 25/25（6 名角色）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
@@ -154,6 +156,17 @@
 - **主菜单**：「对战电脑」改名为「快速对战」。
 - **Development Console**：iPhone 版左下角出现的开发控制台已去掉。两个原因一起修：① iOS 构建以前默认是开发版（Development Build），现在 `BuildIosXcode` 和网页版一样是正式版；② 控制台之所以弹出来，是因为游戏一直在报 `Can't add component because class 'MeshCollider' doesn't exist!`——`GameObject.CreatePrimitive` 会自动给面片加碰撞体，而正式构建把没用到的物理模块剔除了。现在背景画、雾、地面、打击火花都用不带碰撞体的网格（`ViewUtil.Primitive`），有测试保证整场对战不产生任何碰撞体。
 - 场地代码：`View/StageSet.cs`（首次显示时搭建，切换即时）、`View/StageKit.cs`（背景画、地面、道具、灯光的共用部分）、`View/JingyangStage.cs`；场地编号在核心层 `Core/Data/StageIds.cs`。
+
+## 2026-12-13 B 站宣传片
+
+- **成片**：`Artifacts/trailer/out/shuihu-trailer.mp4`（67 秒，1080p60），封面 `cover.png`，投稿标题 / 简介 / 标签在 `bilibili.txt`（不进 git）。
+- **结构**（全部卡在配乐的拍子上）：AI 插画开场（八百里水泊、武松打虎、林冲风雪山神庙、鲁智深倒拔垂杨柳）→ 锣鼓「急急风」出标题 → 实机：选人、开打、连招 → 六位好汉逐个亮相（名字 + 绰号 + 原著招式）→ 两大场景 → 五个超必杀，最后武松「景阳冈打虎」K.O. → 片尾：网页版已上线 momoyu.ltd、即将登陆 iOS · 微信小游戏、项目即将开源。实机画面左上角标「实机画面」，AI 画面标「AI 生成画面」（B 站要求声明 AI 内容，投稿时也要勾选）。
+- **AI 部分**：Tripo 的文生图（Seedream，4K，每张 $0.05，共 5 张）。Tripo 不能生成视频，所以插画是用工具加上缓慢运镜（亚像素采样，不抖）和雪花、雾气、落叶、火星等粒子做成动态镜头。提示词在 `tools/tripo/prompts/trailer_*.txt`。
+- **实机录像**：`tools/Trailer/capture/TrailerCapture.cs` 在 Unity 编辑器里跑（标题、选人、6 场 CPU 对打，难度 7），每帧锁定 1/60 秒输出 1080p60，同时记录每帧的战斗事件。为此游戏加了 `FrameClock`：平时就是真实时间；录像时（`Time.captureDeltaTime`）每帧正好走 1/60 秒，模拟、动画混合、火花、HUD 都跟着走，所以录出来速度准确（有测试）。
+- **音效**：Unity 6 这版的 `AudioRenderer` 录不到声音（返回 0 个采样），所以按记录的战斗事件离线重建：和游戏 `HitFeelDirector` / `ProceduralSfx` 同一套映射（有测试对照），用游戏里的录音素材和合成音效混出来。
+- **配乐**：MusicSynth 新写了一段宣传片专用的曲子 `Songs/Trailer.cs`（不进游戏）：笛子、二胡引子 → 急急风 → 替天行道主题 → 唢呐收尾 + 大锣。`--trailer` 参数输出 WAV 和各段落的时间点。
+- **剪辑工具**：`tools/Trailer`（C#），剪辑表 `trailer.json` 用拍子写；字幕卡用无头 Chrome 渲染（思源黑体）；最后一条 ffmpeg 命令合成。重新出片：`tools/Trailer/render.sh`（约 4 分钟；插画和字幕卡有缓存）。
+- **Tripo 工具**：下载改用 curl，可断点续传、自动重试、卡住 60 秒自动重连（国内下载 12 MB 的 PNG 经常中断）；文生图可传 `--format`（但 Seedream 实际仍返回 PNG）。
 
 ## 已知问题 / 风险
 

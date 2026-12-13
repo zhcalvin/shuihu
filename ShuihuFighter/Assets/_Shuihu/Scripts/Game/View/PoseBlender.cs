@@ -43,7 +43,7 @@ namespace Shuihu.Game.View
         {
             for (int i = 0; i < _bones.Length; i++) _snapshot[i] = _bones[i].localRotation;
             _hipsSnapshot = _hips.localPosition;
-            _start = Time.unscaledTime;
+            _start = FrameClock.Now;
             if (!toProcedural) return;
             for (int i = 0; i < _bones.Length; i++) _bones[i].localRotation = _rest[i];
             _hips.localPosition = _hipsRest;
@@ -53,7 +53,7 @@ namespace Shuihu.Game.View
         public void Apply()
         {
             if (_start < 0f) return;
-            float w = Mathf.Clamp01((Time.unscaledTime - _start) / BlendSeconds);
+            float w = Mathf.Clamp01((FrameClock.Now - _start) / BlendSeconds);
             if (w >= 1f)
             {
                 _start = -1f;

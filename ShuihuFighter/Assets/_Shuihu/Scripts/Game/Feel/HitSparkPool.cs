@@ -105,7 +105,7 @@ namespace Shuihu.Game.Feel
             s.Kind = kind;
             s.Size = SizeFor(kind, strength);
             s.Duration = kind == SparkKind.Super ? 0.45f : kind == SparkKind.Dust ? 0.5f : strength >= HitStrength.Heavy ? 0.32f : 0.24f;
-            s.Start = Time.unscaledTime;
+            s.Start = FrameClock.Now;
             s.Active = true;
             (s.Main, s.Hot) = Colors(kind);
             s.Root.position = position + new Vector3(0f, 0f, -0.6f);
@@ -143,8 +143,8 @@ namespace Shuihu.Game.Feel
 
         private void Update()
         {
-            float now = Time.unscaledTime;
-            float dt = Time.unscaledDeltaTime;
+            float now = FrameClock.Now;
+            float dt = FrameClock.Delta;
             foreach (var s in _pool)
             {
                 if (!s.Active) continue;

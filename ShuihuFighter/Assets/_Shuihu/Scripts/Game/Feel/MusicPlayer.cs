@@ -83,7 +83,7 @@ namespace Shuihu.Game.Feel
 
         private void Update()
         {
-            _fade = Mathf.MoveTowards(_fade, 1f, Time.unscaledDeltaTime / FadeSeconds);
+            _fade = Mathf.MoveTowards(_fade, 1f, FrameClock.Delta / FadeSeconds);
             float level = On ? Volume : 0f;
             _current.volume = level * _fade;
             _previous.volume = Mathf.Min(level, _previousStart) * (1f - _fade);

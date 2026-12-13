@@ -2,6 +2,7 @@
 import io
 import json
 import pathlib
+import subprocess
 import sys
 import urllib.error
 from typing import Any
@@ -46,9 +47,14 @@ def fake_env(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> pathlib
     monkeypatch.setenv("TRIPO_API_KEY", "tsk_test")
     monkeypatch.setattr(tripo, "OUT_ROOT", tmp_path)
     monkeypatch.setattr(tripo.time, "sleep", lambda s: None)
-    monkeypatch.setattr(tripo.urllib.request, "urlretrieve",
-                        lambda url, target: pathlib.Path(target).write_bytes(b"glb"))
+    monkeypatch.setattr(tripo.subprocess, "run", fake_curl)
     return tmp_path
+
+
+def fake_curl(cmd: list[str], check: bool = False) -> subprocess.CompletedProcess:
+    """Stands in for curl: writes the file named after -o."""
+    pathlib.Path(cmd[cmd.index("-o") + 1]).write_bytes(b"glb")
+    return subprocess.CompletedProcess(cmd, 0)
 
 
 def install(monkeypatch: pytest.MonkeyPatch, fake: FakeTripo) -> None:
@@ -150,7 +156,7 @@ def test_text_to_image_flow(monkeypatch: pytest.MonkeyPatch, fake_env: pathlib.P
     install(monkeypatch, fake)
     assert tripo.main(["t2i", "--prompt", "a lake", "--size", "3584x1536", "--name", "bg"]) == 0
     assert fake.calls[0][1] == "/generation/text-to-image"
-    assert fake.calls[0][2] == {"prompt": "a lake", "model": "seedream_v4", "size": "3584x1536"}
+    assert fake.calls[0][2] == {"prompt": "a lake", "model": "seedream_v4", "size": "3584x1536", "output_format": "png"}
 
 
 def test_balance_prints_usd(monkeypatch: pytest.MonkeyPatch, fake_env: pathlib.Path,
@@ -159,3 +165,9 @@ def test_balance_prints_usd(monkeypatch: pytest.MonkeyPatch, fake_env: pathlib.P
     install(monkeypatch, fake)
     assert tripo.main(["balance"]) == 0
     assert fake.calls[0][:2] == ("GET", "/account/balance")
+
+
+def test_failed_download_says_how_to_retry(monkeypatch: pytest.MonkeyPatch, fake_env: pathlib.Path) -> None:
+    monkeypatch.setattr(tripo.subprocess, "run", lambda cmd, check=False: subprocess.CompletedProcess(cmd, 18))
+    with pytest.raises(tripo.TripoError, match="--download"):
+        tripo.download({"output": {"image": "https://cdn.example/a.jpg"}}, "img")

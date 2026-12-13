@@ -28,7 +28,7 @@ internal static class Titian
     private const string HookA = "| /6' - 5'_ 6'_ 1''_ 6'_ | 5'_ 3'_ 5'_ 6'_ 3' - | 2'_ 3'_ 5'_ 3'_ 2'_ 1'_ 6_ 1'_ | 2' - 3' - " +
                                  @"| 6'! - 5'_ 6'_ 1''_ 2''_ | 3'' - 2''_ 1''_ 6'_ 5'_ | 6'_ 5'_ 3'_ 5'_ 6'. 1''_ | 6'\ - - 0 |";
 
-    private static readonly Section Intro = new("急急风", 2,
+    internal static readonly Section Intro = new("急急风", 2,
         Parts(
             (Voice.Bass, Bars("6,, - - -", "6,, - - -")),
             (Voice.Pipa, Bars("0 0 0 0", "6,% - - -"))),
@@ -38,7 +38,7 @@ internal static class Titian
             (Drum.Tanggu, "xxxxxxxxxxxxxxxx|xxxxxxxxXXXXX..."),
             (Drum.Bangu, "x.x.x.x.x.x.x.x.|x.x.x.x.xxxxx...")));
 
-    private static Section A(string name, bool withDizi)
+    internal static Section A(string name, bool withDizi)
     {
         var parts = Parts(
             (Voice.Suona, HookA),
@@ -53,7 +53,7 @@ internal static class Titian
             (Drum.Daluo, "X..............." + Rest(3) + "X..............." + Rest(3))));
     }
 
-    private static readonly Section B = new("B", 8,
+    internal static readonly Section B = new("B", 8,
         Parts(
             (Voice.Suona, Bars("3' - 3'_ 5'_ 6'", "0 0 0 0", "2' - 2'_ 3'_ 5'", "0 0 0 0",
                 "6' - 6'_ 1''_ 2''", "3''_ 2''_ 1''_ 6'_ 5' 6'", "3'_ 5'_ 6'_ 1''_ 6'_ 5'_ 3'_ 2'_", @"3'\ - - 0")),
@@ -69,7 +69,7 @@ internal static class Titian
             (Drum.Bangu, Rest(1) + "x.x.x.x.xxxxxxxx" + Rest(1) + "x.x.x.x.xxxxxxxx" + Rest(4)),
             (Drum.Daluo, "X..............." + Rest(3) + "X..............." + Rest(3))));
 
-    private static readonly Section Build = new("C", 8,
+    internal static readonly Section Build = new("C", 8,
         Parts(
             (Voice.Suona, Bars("6 - - -", "1' - - -", "2' - - -", "3' - 5' -", "6' - - -", "5' - - -", "3' - 2' -", "3' - - 0")),
             (Voice.Pipa, Bars("6,% - - -", "1% - - -", "2% - - -", "3% - 5% -", "6% - - -", "5% - - -", "3% - 2% -", "3* 3* 3* 0")),

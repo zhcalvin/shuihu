@@ -1,0 +1,74 @@
+// The promo video, timed in beats of the trailer cue (152 BPM: a bar is 4 beats, 1.58 s).
+// Music sections: prelude 0, title 32, gameplay 40, features 72, climax 104, finale 136, end 160 (+ gong tail).
+// Takes are the frame-locked recordings in Artifacts/trailer/raw (in = first frame); stills are the AI paintings.
+{
+  "bpm": 152,
+  "fps": 60,
+  "cover": { "take": "f5_likui_wusong_jy", "frame": 2056, "headline": "国风格斗 · 实机演示", "url": "momoyu.ltd", "note": "网页版免费玩 · 即将开源" },
+  "music": "../../Artifacts/trailer/music/trailer.wav",
+  "raw": "../../Artifacts/trailer/raw",
+  "out": "../../Artifacts/trailer/out",
+  "images": {
+    "liangshan": "../../Artifacts/models/trailer_liangshan/generated_image_url.png",
+    "wusong_tiger": "../../Artifacts/models/trailer_wusong_tiger/generated_image_url.png",
+    "linchong_snow": "../../Artifacts/models/trailer_linchong_snow/generated_image_url.png",
+    "luzhishen_willow": "../../Artifacts/models/trailer_luzhishen_willow/generated_image_url.png",
+    "heroes": "../../Artifacts/models/trailer_heroes/generated_image_url.png"
+  },
+  "shots": [
+    { "at": 0, "beats": 8, "still": "liangshan", "move": { "from": [0.5, 0.5, 1.0], "to": [0.6, 0.34, 0.62] }, "fx": "mist", "label": "ai" },
+    { "at": 8, "beats": 8, "still": "wusong_tiger", "move": { "from": [0.5, 0.5, 0.95], "to": [0.52, 0.4, 0.72] }, "fx": "leaves", "label": "ai", "dissolve": 1 },
+    { "at": 16, "beats": 8, "still": "linchong_snow", "move": { "from": [0.4, 0.45, 0.6], "to": [0.5, 0.5, 0.95] }, "fx": "snow", "label": "ai", "dissolve": 1 },
+    { "at": 24, "beats": 8, "still": "luzhishen_willow", "move": { "from": [0.5, 0.5, 1.0], "to": [0.42, 0.56, 0.72] }, "fx": "leaves", "label": "ai", "dissolve": 1 },
+
+    { "at": 32, "beats": 8, "card": "title" },
+
+    { "at": 40, "beats": 8, "take": "select", "in": 430, "label": "live" },
+    { "at": 48, "beats": 4, "take": "f1_wusong_linchong_jy", "in": 115, "label": "live" },
+    { "at": 52, "beats": 4, "take": "f4_linchong_husanniang_ls", "in": 275, "label": "live" },
+    { "at": 56, "beats": 4, "take": "f2_luzhishen_likui_ls", "in": 575, "label": "live" },
+    { "at": 60, "beats": 4, "take": "f4_linchong_husanniang_ls", "in": 3800, "label": "live" },
+    { "at": 64, "beats": 4, "take": "f6_yanqing_luzhishen_ls", "in": 3410, "label": "live" },
+    { "at": 68, "beats": 4, "take": "f1_wusong_linchong_jy", "in": 860, "label": "live" },
+
+    { "at": 72, "beats": 4, "take": "f5_likui_wusong_jy", "in": 3990, "label": "live" },
+    { "at": 76, "beats": 4, "take": "f4_linchong_husanniang_ls", "in": 1180, "label": "live" },
+    { "at": 80, "beats": 4, "take": "f2_luzhishen_likui_ls", "in": 220, "label": "live" },
+    { "at": 84, "beats": 4, "take": "f2_luzhishen_likui_ls", "in": 1660, "label": "live" },
+    { "at": 88, "beats": 4, "take": "f3_husanniang_yanqing_jy", "in": 3100, "label": "live" },
+    { "at": 92, "beats": 4, "take": "f6_yanqing_luzhishen_ls", "in": 2370, "label": "live" },
+    { "at": 96, "beats": 4, "take": "f2_luzhishen_likui_ls", "in": 105, "label": "live" },
+    { "at": 100, "beats": 4, "take": "f3_husanniang_yanqing_jy", "in": 110, "label": "live" },
+
+    { "at": 104, "beats": 8, "take": "f4_linchong_husanniang_ls", "in": 1600, "label": "live" },
+    { "at": 112, "beats": 4, "take": "f5_likui_wusong_jy", "in": 3002, "label": "live" },
+    { "at": 116, "beats": 4, "take": "f4_linchong_husanniang_ls", "in": 2850, "label": "live" },
+    { "at": 120, "beats": 4, "take": "f6_yanqing_luzhishen_ls", "in": 2100, "label": "live" },
+    { "at": 124, "beats": 4, "take": "f6_yanqing_luzhishen_ls", "in": 2500, "label": "live" },
+    { "at": 128, "beats": 8, "take": "f5_likui_wusong_jy", "in": 1996, "label": "live" },
+
+    { "at": 136, "beats": 34, "still": "heroes", "move": { "from": [0.5, 0.5, 1.0], "to": [0.52, 0.56, 0.84] }, "fx": "embers", "label": "ai", "dissolve": 2 }
+  ],
+  "captions": [
+    { "at": 0.5, "beats": 7, "style": "story", "sub": "北宋末年", "text": "八百里水泊 · 梁山聚义" },
+    { "at": 8.5, "beats": 7, "style": "story", "sub": "景阳冈", "text": "武松赤手打虎" },
+    { "at": 16.5, "beats": 7, "style": "story", "sub": "风雪山神庙", "text": "林冲雪夜上梁山" },
+    { "at": 24.5, "beats": 7, "style": "story", "sub": "大相国寺", "text": "鲁智深倒拔垂杨柳" },
+
+    { "at": 52, "beats": 7.5, "style": "feature", "sub": "国风 2.5D 格斗", "text": "一招一式 皆出原著" },
+    { "at": 60, "beats": 7.5, "style": "feature", "sub": "轻重攻击 · 搓招必杀 · 怒气超必杀", "text": "爽快连招" },
+
+    { "at": 72.25, "beats": 3.5, "style": "name", "text": "武松", "sub": "行者 · 玉环步鸳鸯脚" },
+    { "at": 76.25, "beats": 3.5, "style": "name", "text": "林冲", "sub": "豹子头 · 丈八蛇矛" },
+    { "at": 80.25, "beats": 3.5, "style": "name", "text": "鲁智深", "sub": "花和尚 · 旋风禅杖" },
+    { "at": 84.25, "beats": 3.5, "style": "name", "text": "李逵", "sub": "黑旋风 · 双板斧" },
+    { "at": 88.25, "beats": 3.5, "style": "name", "text": "扈三娘", "sub": "一丈青 · 日月双刀" },
+    { "at": 92.25, "beats": 3.5, "style": "name", "text": "燕青", "sub": "浪子 · 川弩" },
+    { "at": 96.25, "beats": 7.5, "style": "feature", "sub": "水泊梁山 · 景阳冈", "text": "两大场景" },
+
+    { "at": 137, "beats": 33, "style": "logo", "text": "替天行道 · 以武会友" },
+    { "at": 138, "beats": 14, "style": "info", "text": "网页版 现已上线", "sub": "免费畅玩 · 手机、电脑浏览器打开即玩" },
+    { "at": 152.5, "beats": 17.5, "style": "info", "text": "即将登陆 iOS · 微信小游戏", "sub": "项目即将开源 · 欢迎关注、一键三连" },
+    { "at": 139, "beats": 31, "style": "url", "text": "momoyu.ltd" }
+  ]
+}

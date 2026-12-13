@@ -39,7 +39,7 @@ namespace Shuihu.Game.Feel
         }
 
         /// <summary>Simulation speed multiplier (KO slow motion).</summary>
-        public float TimeScale => Time.unscaledTime < _slowMoUntil ? KoSlowMoScale : 1f;
+        public float TimeScale => FrameClock.Now < _slowMoUntil ? KoSlowMoScale : 1f;
 
         /// <summary>Index of the fighter that was just hit (shakes during hitstop), or -1.</summary>
         public int LastVictim { get; private set; } = -1;
@@ -117,7 +117,7 @@ namespace Shuihu.Game.Feel
                     _sfx.Play(Sfx.Step, 0.8f, 0.1f);
                     break;
                 case FightEventType.KO:
-                    _slowMoUntil = Time.unscaledTime + KoSlowMoSeconds;
+                    _slowMoUntil = FrameClock.Now + KoSlowMoSeconds;
                     _camera.Shake(0.25f);
                     _camera.Punch(0.15f);
                     _sfx.Play(Sfx.Ko, 1f, 0f);

@@ -180,7 +180,7 @@ namespace Shuihu.Game
 
             if (!_paused && _error == null)
             {
-                _accumulator += Time.unscaledDeltaTime * _feel.TimeScale;
+                _accumulator += FrameClock.Delta * _feel.TimeScale;
                 int ticks = 0;
                 while (_accumulator >= TickSeconds && ticks < MaxTicksPerFrame)
                 {
@@ -236,7 +236,7 @@ namespace Shuihu.Game
             _ropes.Render(_state, ThrowingHand);
             _bolts.Render(_state, Muzzle);
             _hitboxes.Render(_state);
-            _camera.Tick(_state, Time.unscaledDeltaTime);
+            _camera.Tick(_state, FrameClock.Delta);
             _hud.Tick(_state);
         }
 

@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import pathlib
+import subprocess
 import sys
 import time
 import urllib.error
@@ -115,10 +116,18 @@ def download(data: dict[str, Any], name: str) -> list[str]:
             continue
         suffix = pathlib.Path(url.split("?")[0]).suffix or ".bin"
         target = out_dir / f"{key}{suffix}"
-        urllib.request.urlretrieve(url, target)
+        result = subprocess.run(download_command(url, target), check=False)
+        if result.returncode != 0:
+            raise TripoError(f"Download of {key} failed (curl exit {result.returncode}); retry with: status <task_id> --download {name}")
         saved.append(str(target))
     (out_dir / "task.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return saved
+
+
+def download_command(url: str, target: pathlib.Path) -> list[str]:
+    """curl that resumes a partial file and retries: big images over a slow link often drop midway."""
+    return ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "8", "--retry-all-errors",
+            "--retry-delay", "3", "--speed-limit", "1000", "--speed-time", "60", "-C", "-", "-o", str(target), url]
 
 
 def run_task(kind: str, path: str, body: dict[str, Any], name: str, dry_run: bool) -> None:
@@ -146,10 +155,15 @@ def build_text_body(prompt: str, model: str, face_limit: int, negative: str = ""
     return body
 
 
-def build_image_body(prompt: str, model: str, size: str) -> dict[str, Any]:
+IMAGE_FORMATS = ("png", "jpeg")
+
+
+def build_image_body(prompt: str, model: str, size: str, output_format: str = "png") -> dict[str, Any]:
     if not prompt.strip():
         raise TripoError("Give --prompt or --prompt-file")
-    return {"prompt": prompt.strip()[:2000], "model": model, "size": size}
+    if output_format not in IMAGE_FORMATS:
+        raise TripoError(f"Image format must be one of {IMAGE_FORMATS}, not '{output_format}'")
+    return {"prompt": prompt.strip()[:2000], "model": model, "size": size, "output_format": output_format}
 
 
 def read_prompt(a: argparse.Namespace) -> str:
@@ -199,7 +213,7 @@ def cmd_convert(a: argparse.Namespace) -> None:
 
 
 def cmd_t2i(a: argparse.Namespace) -> None:
-    body = build_image_body(read_prompt(a), a.model, a.size)
+    body = build_image_body(read_prompt(a), a.model, a.size, a.format)
     run_task("text_to_image", "/generation/text-to-image", body, a.name, a.dry_run)
 
 
@@ -255,6 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--prompt-file")
     g.add_argument("--model", default=IMAGE_MODEL)
     g.add_argument("--size", default="2048x2048")
+    g.add_argument("--format", choices=IMAGE_FORMATS, default="png", help="requested format; seedream may still return PNG")
     g.add_argument("--name", required=True)
     g.set_defaults(func=cmd_t2i)
 

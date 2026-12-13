@@ -184,7 +184,7 @@ namespace Shuihu.Game.View
         public void Flash(Color color, float seconds)
         {
             _flashColor = color;
-            _flashStart = Time.unscaledTime;
+            _flashStart = FrameClock.Now;
             _flashUntil = _flashStart + Mathf.Max(seconds, 0.01f);
         }
 
@@ -204,7 +204,7 @@ namespace Shuihu.Game.View
             bool mocap = clip != null;
             // Chest toward the opponent, turned to the camera; cancel the clip's own stance angle.
             float targetOffset = mocap && _chestYaw.TryGetValue(clip.Clip, out var yaw) ? yaw : 0f;
-            float settle = 1f - Mathf.Exp(-Time.unscaledDeltaTime / YawSettleSeconds);
+            float settle = 1f - Mathf.Exp(-FrameClock.Delta / YawSettleSeconds);
             _yawOffset = Mathf.LerpAngle(_yawOffset, targetOffset, settle);
             _pivot.localRotation = Quaternion.Euler(0f, facing * (90f + TurnToCamera) - _yawOffset, 0f);
             if (mocap != _wasMocap) _blender.BeginSwitch(toProcedural: !mocap);
@@ -251,7 +251,7 @@ namespace Shuihu.Game.View
 
         private void ApplyFlash()
         {
-            float now = Time.unscaledTime;
+            float now = FrameClock.Now;
             bool flashing = now < _flashUntil;
             if (!flashing && !_tinted) return;
             float fade = flashing ? 1f - (now - _flashStart) / (_flashUntil - _flashStart) : 0f;

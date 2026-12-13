@@ -44,7 +44,7 @@ namespace Shuihu.Game.Hud
         /// <summary>Call after every simulation tick.</summary>
         public void Observe(MatchState s)
         {
-            float now = Time.unscaledTime;
+            float now = FrameClock.Now;
             foreach (var e in s.Events)
             {
                 switch (e.Type)
@@ -87,7 +87,7 @@ namespace Shuihu.Game.Hud
                 float pct = Mathf.Clamp01(f.Health / (float)f.Def.MaxHealth);
                 // Red damage trail catches up after the combo, the classic way to show combo damage.
                 bool inCombo = f.Action == FighterAction.Hitstun || f.Action == FighterAction.Launched;
-                if (!inCombo) _trail[side] = Mathf.MoveTowards(_trail[side], pct, Time.unscaledDeltaTime * 0.6f);
+                if (!inCombo) _trail[side] = Mathf.MoveTowards(_trail[side], pct, FrameClock.Delta * 0.6f);
                 _trail[side] = Mathf.Max(_trail[side], pct);
             }
         }
@@ -105,7 +105,7 @@ namespace Shuihu.Game.Hud
         private void ShowBanner(string text, float seconds, bool sticky = false)
         {
             _banner = text;
-            _bannerUntil = Time.unscaledTime + seconds;
+            _bannerUntil = FrameClock.Now + seconds;
             _bannerSticky = sticky;
         }
 
@@ -196,7 +196,7 @@ namespace Shuihu.Game.Hud
 
         private void DrawCombos(float w)
         {
-            float now = Time.unscaledTime;
+            float now = FrameClock.Now;
             for (int side = 0; side < 2; side++)
             {
                 var anchor = side == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
@@ -215,7 +215,7 @@ namespace Shuihu.Game.Hud
 
         private void DrawBanners(float w)
         {
-            float now = Time.unscaledTime;
+            float now = FrameClock.Now;
             if (_banner != null && (_bannerSticky || now < _bannerUntil))
             {
                 GuiKit.Fill(GuiKit.S(new Rect(0f, 440f, w, 160f)), new Color(0f, 0f, 0f, 0.45f));

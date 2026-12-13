@@ -94,7 +94,7 @@ namespace Shuihu.Game.View
         public void Flash(Color color, float seconds)
         {
             _flashColor = color;
-            _flashUntil = Time.unscaledTime + seconds;
+            _flashUntil = FrameClock.Now + seconds;
         }
 
         public void Render(FighterState f, bool jitter)
@@ -145,7 +145,7 @@ namespace Shuihu.Game.View
 
         private void ApplyFlash()
         {
-            bool flashing = Time.unscaledTime < _flashUntil;
+            bool flashing = FrameClock.Now < _flashUntil;
             for (int i = 0; i < _materials.Count; i++)
             {
                 _materials[i].color = flashing ? _flashColor : _baseColors[i];

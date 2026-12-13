@@ -62,7 +62,7 @@ namespace Shuihu.Game.View
             float w = 1f;
             if (_previous.IsValid() && _blendStart >= 0f)
             {
-                w = Mathf.Clamp01((Time.unscaledTime - _blendStart) / CrossfadeSeconds);
+                w = Mathf.Clamp01((FrameClock.Now - _blendStart) / CrossfadeSeconds);
                 _previous.SetTime(_previousTime);
                 if (w >= 1f) DropPrevious();
             }
@@ -89,7 +89,7 @@ namespace Shuihu.Game.View
                 _graph.Disconnect(_mixer, 0);
                 _previous = _current;
                 _graph.Connect(_previous, 0, _mixer, 1);
-                _blendStart = Time.unscaledTime;
+                _blendStart = FrameClock.Now;
             }
             _current = AnimationClipPlayable.Create(_graph, clip);
             _current.SetApplyFootIK(true);

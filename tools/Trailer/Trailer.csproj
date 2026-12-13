@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Cuts the promo video: game footage recorded frame-locked from Unity (AgentScripts/TrailerCapture.cs),
+    AI-painted stills given slow camera moves and particles, text cards rendered by headless Chrome,
+    the game's hit sounds rebuilt from the recorded fight events, and the MusicSynth trailer cue.
+    The edit is trailer.json, timed in beats of the music.
+    Usage: tools/Trailer/render.sh
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Trailer</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Runs inside the Unity Editor, not in this tool. -->
+    <Compile Remove="capture/**" />
+  </ItemGroup>
+
+</Project>

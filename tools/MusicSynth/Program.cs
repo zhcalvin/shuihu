@@ -7,11 +7,17 @@ public static class Program
 {
     public const int SampleRate = 44100;
 
+    /// <summary>
+    /// Renders the game's soundtrack to WAVs in the given folder, or with <c>--trailer &lt;folder&gt;</c>
+    /// the promo video's cue (trailer.wav) and its section timings (trailer.cues.json).
+    /// </summary>
     public static int Main(string[] args)
     {
-        string outDir = args.Length > 0 ? args[0] : "music-out";
+        bool trailer = args.Length > 0 && args[0] == "--trailer";
+        string outDir = trailer ? (args.Length > 1 ? args[1] : "trailer-out") : args.Length > 0 ? args[0] : "music-out";
         Directory.CreateDirectory(outDir);
-        foreach (var song in Soundtrack.All)
+        if (trailer) File.WriteAllText(Path.Combine(outDir, "trailer.cues.json"), Trailer.CuesJson(Trailer.Song));
+        foreach (var song in trailer ? new[] { Trailer.Song } : Soundtrack.All)
         {
             var problems = Score.SongValidator.Problems(song);
             if (problems.Count > 0)

@@ -60,3 +60,26 @@ def test_name_must_be_safe() -> None:
 def test_image_body_rejects_empty_prompt() -> None:
     with pytest.raises(tripo.TripoError):
         tripo.build_image_body("  ", "seedream_v4", "2K")
+
+
+def test_image_body_defaults_to_png_and_accepts_jpeg() -> None:
+    assert tripo.build_image_body("ink", "seedream_v4", "2K")["output_format"] == "png"
+    assert tripo.build_image_body("ink", "seedream_v4", "2K", "jpeg")["output_format"] == "jpeg"
+
+
+def test_image_body_rejects_unknown_format() -> None:
+    with pytest.raises(tripo.TripoError):
+        tripo.build_image_body("ink", "seedream_v4", "2K", "gif")
+
+
+def test_t2i_cli_passes_the_format(capsys: pytest.CaptureFixture[str]) -> None:
+    tripo.main(["--dry-run", "t2i", "--prompt", "ink", "--format", "jpeg", "--name", "x"])
+    assert '"output_format": "jpeg"' in capsys.readouterr().out
+
+
+def test_download_command_resumes_and_retries(tmp_path: pathlib.Path) -> None:
+    cmd = tripo.download_command("https://cdn.example/a.jpg?sig=1", tmp_path / "a.jpg")
+    assert cmd[0] == "curl"
+    assert "-C" in cmd and "--retry" in cmd and "--fail" in cmd
+    assert cmd[cmd.index("--speed-limit") + 1] == "1000"  # a stalled connection is dropped and resumed
+    assert cmd[-1] == "https://cdn.example/a.jpg?sig=1"

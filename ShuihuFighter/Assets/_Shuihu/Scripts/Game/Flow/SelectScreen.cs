@@ -73,7 +73,7 @@ namespace Shuihu.Game.Flow
         {
             MenuUi.Dim(s.Step == SelectStep.Ready ? ReadyDim : PickDim);
             var result = new SelectClick(SelectClickKind.None);
-            float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 4f));
+            float pulse = 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(FrameClock.Now * 4f));
 
             DrawFigure(s.PlayerId, left: true, PlayerColor, "1P");
             DrawFigure(s.OpponentId, left: false, CpuColor, training ? Loc.T("select.dummy") : "CPU");
