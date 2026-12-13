@@ -39,7 +39,7 @@ namespace Shuihu.Core.Data.Characters
                 Moves = Index(moves.ToArray()),
                 Commands = new[]
                 {
-                    new CommandSpec("likui.super", Motion.QuarterCircleForward, ButtonCombo.LightHeavy),
+                    new CommandSpec("likui.super", Motion.DoubleQuarterCircleForward, ButtonCombo.Heavy),
                     new CommandSpec("likui.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
                     new CommandSpec("likui.623H", Motion.DragonPunch, ButtonCombo.Heavy),
                     new CommandSpec("likui.623L", Motion.DragonPunch, ButtonCombo.Light),

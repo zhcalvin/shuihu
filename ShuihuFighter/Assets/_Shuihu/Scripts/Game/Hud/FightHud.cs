@@ -1,6 +1,9 @@
 using Shuihu.Core;
 using Shuihu.Core.AI;
+using Shuihu.Core.Data;
+using Shuihu.Core.Input;
 using Shuihu.Core.Sim;
+using Shuihu.Core.Training;
 using UnityEngine;
 
 namespace Shuihu.Game.Hud
@@ -184,6 +187,18 @@ namespace Shuihu.Game.Hud
             int full = f.Meter / CombatTuning.MeterPerBar;
             var labelRect = side == 0 ? new Rect(mx + meterW + 10f, my - 8f, 120f, 34f) : new Rect(mx - 130f, my - 8f, 120f, 34f);
             GuiKit.Text(labelRect, Loc.T("hud.meter") + " " + full, 28, side == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, Rage);
+            if (side == 0 && full > 0) DrawSuperHint(f, mx, my + 26f);
+        }
+
+        /// <summary>1P has a bar of rage: show how to spend it (KOF-style command, and the one-button way).</summary>
+        private static void DrawSuperHint(FighterState f, float x, float y)
+        {
+            var super = CommandGuide.Super(f.Def);
+            if (super == null) return;
+            string command = MotionInputs.Arrows(super.Motion) + "+" + MoveNotation.Button(super.Combo);
+            string easy = MoveNotation.Button(ButtonCombo.SpecialHeavy);
+            var color = Color.Lerp(Rage, Color.white, 0.5f + 0.5f * Mathf.Sin(FrameClock.Now * 5f));
+            GuiKit.Text(new Rect(x, y, 760f, 34f), Loc.T("hud.superready", command, easy), 24, TextAnchor.MiddleLeft, color);
         }
 
         private static void DrawTimer(MatchState s, HudContext ctx, float w)

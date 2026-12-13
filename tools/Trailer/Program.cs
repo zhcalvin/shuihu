@@ -31,6 +31,7 @@ public static class Program
         string logo = Path.Combine(resources, "Branding", "logo.png");
         string cards = Dir(cut.Out, "cards"), stills = Dir(cut.Out, "stills");
         var timeline = Timeline.Of(cut);
+        timeline = timeline with { Captions = timeline.Captions.Concat(CalloutCaptions(cut, timeline)).ToList() };
 
         var shots = timeline.Shots.Select((s, i) => ShotMedia(cut, s, i, cards, stills, font, logo)).ToList();
         var labels = timeline.Labels.Select(span => CachedCard(cards, "label_" + span.Label, Cards.LabelHtml(span.Label, font))).ToList();
@@ -46,6 +47,22 @@ public static class Program
         Ffmpeg.Run(FilterGraph.Arguments(timeline, new CutMedia(shots, captions, labels, cut.Music, sfx), output));
         Console.WriteLine("done");
         return 0;
+    }
+
+    /// <summary>Input callouts for shots that ask for them (needs moves.json beside the takes).</summary>
+    private static IReadOnlyList<TimedCaption> CalloutCaptions(Cut cut, Timeline t)
+    {
+        var shots = t.Shots.Where(s => s.Shot.Callouts != null).ToList();
+        if (shots.Count == 0) return Array.Empty<TimedCaption>();
+        var book = MoveBook.Load(Path.Combine(cut.Raw, "moves.json"));
+        var list = new List<TimedCaption>();
+        foreach (var s in shots)
+        {
+            var log = TakeLog.Read(Path.Combine(cut.Raw, s.Shot.Take + ".jsonl"));
+            list.AddRange(Callouts.For(log, book, s.Shot.In, s.Seconds, s.Start, cut.Fps, s.Shot.Callouts!));
+        }
+        Console.WriteLine($"input callouts: {list.Count}");
+        return list;
     }
 
     private static string ShotMedia(Cut cut, TimedShot s, int index, string cards, string stills, string font, string logo)

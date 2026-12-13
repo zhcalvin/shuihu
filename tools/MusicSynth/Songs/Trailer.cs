@@ -11,27 +11,13 @@ public sealed record Cue(string Name, int Bar, double Seconds);
 
 /// <summary>
 /// Music for the promo video (not shipped in the game): 152 BPM, 1 = C, 羽 mode, built from 替天行道.
-/// prelude: 笛子 and 二胡 over drones and slow 堂鼓 for the AI-painted story shots (a shot every 2 bars);
-/// title: the 急急风 roll under the logo; gameplay / features / climax: the battle theme's hook, call
-/// and answer, and build for the footage; finale: a broad 唢呐 tune and 大锣 for the end cards.
+/// It starts at full speed so the video can open on gameplay: open: the 急急风 roll; story: the battle
+/// hook under the opening lines; title: 急急风 again under the logo; details: the 唢呐 / 笛子 call and
+/// answer while the fighting system is explained; heroes: the hook with 笛子 for the six heroes;
+/// climax: the build for the supers; finale: a broad 唢呐 tune and 大锣 for the end cards.
 /// </summary>
 public static class Trailer
 {
-    private static readonly Section Prelude = new("prelude", 8,
-        Parts(
-            (Voice.Dizi, Bars("6' - - -", "5'_ 6'_ 1''_ 6'_ 5' -", "3' - - -", "2'_ 3'_ 5'_ 3'_ 2' -",
-                "0 0 0 0", "0 0 0 0", "0 0 0 0", "3' - - 0")),
-            (Voice.Erhu, Bars("0 0 0 0", "0 0 0 0", "0 0 0 0", "0 0 0 0",
-                "/6 - 5_ 6_ 1'_ 2'_", "3' - - -", "2'_ 1'_ 6_ 5_ 6 -", "6 - - 0")),
-            (Voice.Pipa, Bars("6,* 0 0 0", "0 0 0 0", "1* 0 0 0", "0 0 0 0",
-                "6,* 0 0 0", "1* 0 0 0", "2* 0 0 0", "3* 0 0 0")),
-            (Voice.Bass, Bars("6,, - - -", "6,, - - -", "1, - - -", "5,, - - -",
-                "6,, - - -", "1, - - -", "2, - - -", "3, - - 0"))),
-        Drums(
-            (Drum.TangguLow, Bars(7, "X.......x.......") + "X...x...x.x.xxxx"),
-            (Drum.Daluo, "X..............." + Rest(3) + "X..............." + Rest(3)),
-            (Drum.Xiaoluo, Rest(2) + "X..............." + Rest(3) + "X..............." + Rest(1))));
-
     private static readonly Section Finale = new("finale", 6,
         Parts(
             (Voice.Suona, Bars("6' - - -", "5'_ 6'_ 1''_ 2''_ 3'' -", "2''_ 1''_ 6'_ 5'_ 6' -",
@@ -49,10 +35,11 @@ public static class Trailer
     public static readonly Song Song = new("trailer", "梁山斗 宣传片", 152, Pitch.Key("C4"),
         new[]
         {
-            Prelude,
+            Titian.Intro with { Name = "open" },
+            Titian.A("story", withDizi: false),
             Titian.Intro with { Name = "title" },
-            Titian.A("gameplay", withDizi: false),
-            Titian.B with { Name = "features" },
+            Titian.B with { Name = "details" },
+            Titian.A("heroes", withDizi: true),
             Titian.Build with { Name = "climax" },
             Finale,
         },

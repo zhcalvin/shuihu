@@ -3,8 +3,8 @@ namespace Trailer.Audio;
 /// <summary>The game's sound effects (Shuihu.Game.Feel.Sfx).</summary>
 public enum Sfx { HitLight, HitMedium, HitHeavy, HitSuper, Block, Whoosh, Gong, Drum, Thud, Ko, Step }
 
-/// <summary>A fight event as logged by the capture (type, actor, hit strength, counter hit).</summary>
-public sealed record FightEvent(string Type, int Player, string Strength, bool Counter);
+/// <summary>A fight event as logged by the capture (type, actor, hit strength, counter hit, move).</summary>
+public sealed record FightEvent(string Type, int Player, string Strength, bool Counter, string MoveId = "");
 
 /// <summary>One sound played at a volume with a random pitch spread.</summary>
 public sealed record Play(Sfx Sound, double Volume, double PitchJitter);

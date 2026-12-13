@@ -29,7 +29,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "2 3 6L",             // 醉步冲拳 closes the gap; Wu's 5H is too short to poke
             AntiAir: "6 2 3L",
-            Super: "2 3 6LH",
+            Super: "2 3 6 2 3 6H",
             JumpIn: "9 5*24 5H");
 
         private static readonly CpuPlaybook LuZhishen = new CpuPlaybook(
@@ -43,7 +43,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "5H",
             AntiAir: "5H",
-            Super: "2 3 6LH",
+            Super: "4 1 2 3 6H",
             JumpIn: "9 5*24 5H",
             CloseGrab: "2 1 4L",            // 倒拔垂杨柳
             GrabRangeCm: 75);
@@ -60,7 +60,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "5H",                 // 中平枪: the longest normal in the game
             AntiAir: "6 2 3L",              // 蛇矛挑天
-            Super: "2 3 6LH",
+            Super: "2 1 4 2 1 4H",
             JumpIn: "9 5*24 5H");
 
         private static readonly CpuPlaybook LiKui = new CpuPlaybook(
@@ -75,7 +75,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "2 1 4L",             // the charging tackle closes the gap
             AntiAir: "6 2 3L",              // 劈天斧
-            Super: "2 3 6LH",
+            Super: "2 3 6 2 3 6H",
             JumpIn: "9 5*24 5H");
 
         private static readonly CpuPlaybook HuSanniang = new CpuPlaybook(
@@ -90,7 +90,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "2 1 4L",             // 红锦套索 from mid-screen
             AntiAir: "6 2 3L",              // 鹞子翻身
-            Super: "2 3 6LH",
+            Super: "2 1 4 2 1 4H",
             JumpIn: "9 5*20 5H");
 
         private static readonly CpuPlaybook YanQing = new CpuPlaybook(
@@ -105,7 +105,7 @@ namespace Shuihu.Core.AI
             },
             LongPoke: "2 1 4H",             // 鹁鸽旋 darts in from mid-screen
             AntiAir: "6 2 3L",              // 倒栽葱
-            Super: "2 3 6LH",               // 智扑擎天柱
+            Super: "6 3 2 1 4H",               // 智扑擎天柱
             JumpIn: "9 5*22 5H",
             CloseGrab: "2 1 4L",
             GrabRangeCm: 80,

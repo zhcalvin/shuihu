@@ -7,13 +7,13 @@
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 318/318（含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 361/361（含拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
-| 核心测试（Unity 外，dotnet） | PASS 308/308 | `cd tests/Shuihu.Core.Tests && dotnet test` |
+| 核心测试（Unity 外，dotnet） | PASS 351/351 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
 | 配乐合成器测试（dotnet） | PASS 82/82（含宣传片配乐）：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
-| 宣传片剪辑工具测试（dotnet） | PASS 41/41：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
-| 宣传片成片 | PASS：67 秒 1080p60 H.264 + AAC 320k，响度 -13.3 LUFS；逐段抽帧检查（AI 插画、标题、实机、角色名、超必杀、片尾） | `tools/Trailer/render.sh` → `Artifacts/trailer/out/` |
+| 宣传片剪辑工具测试（dotnet） | PASS 47/47（含招式指令提示）：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
+| 宣传片成片（第二版） | PASS：70 秒 1080p60 H.264 + AAC 320k，响度 -13.1 LUFS；34 个镜头逐个抽帧检查 | `tools/Trailer/render.sh` → `Artifacts/trailer/out/` |
 | 景阳冈场地 + 选场地 | PASS：Play 模式截图检查（月夜、山神庙、青石、榜文告示牌；选人界面「场地」行，背景实时切换） | `Artifacts/screens/jingyang_*.png`、`select_stage.png` |
 | 连段挑战可完成性 | PASS 25/25（6 名角色）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
@@ -167,6 +167,16 @@
 - **配乐**：MusicSynth 新写了一段宣传片专用的曲子 `Songs/Trailer.cs`（不进游戏）：笛子、二胡引子 → 急急风 → 替天行道主题 → 唢呐收尾 + 大锣。`--trailer` 参数输出 WAV 和各段落的时间点。
 - **剪辑工具**：`tools/Trailer`（C#），剪辑表 `trailer.json` 用拍子写；字幕卡用无头 Chrome 渲染（思源黑体）；最后一条 ffmpeg 命令合成。重新出片：`tools/Trailer/render.sh`（约 4 分钟；插画和字幕卡有缓存）。
 - **Tripo 工具**：下载改用 curl，可断点续传、自动重试、卡住 60 秒自动重连（国内下载 12 MB 的 PNG 经常中断）；文生图可传 `--format`（但 Seedream 实际仍返回 PNG）。
+
+## 2026-12-13 拳皇式超必杀指令、出招指南、宣传片第二版
+
+- **超必杀改成拳皇式指令**（以前统一是 ↓↘→ + 轻+重）：武松、李逵 ↓↘→↓↘→ + 重；林冲、扈三娘 ↓↙←↓↙← + 重；鲁智深 ←↙↓↘→ + 重（半圈）；燕青 →↘↓↙← + 重（投技，参考拳皇里投技型超必杀的半圈指令）。长指令要在半秒（30 帧）内输完，斜向可省略。手机的简易输入「绝+重」保留。没有怒气时输入超必杀指令会出指令里包含的必杀技（和拳皇、街霸一样）。CPU 的出招套路同步改了，新录的对战里 CPU 正常放出了超必杀。核心：`Core/Input/MotionDetector.cs`、`MotionInputs.cs`（各指令的标准方向序列，CPU、测试、出招表共用）。
+- **出招指南**：
+  - 选人界面：光标停在哪个好汉，格子下方就显示他的必杀技、超必杀指令，和一条能接上超必杀的连段（名字 + 按键）。
+  - 对战中：1P 怒气满一格时，怒气条下方闪烁提示「超必杀 ↓↘→↓↘→+重（简易：绝+重）」。
+  - 出招表（暂停菜单 / F5）：旁边多了「推荐连段」，列出该角色全部连段挑战（每条都有测试用真实按键打通过），以及超必杀取消的规则。
+  - 数据：`Core/Training/CommandGuide.cs`；界面：`Game/Hud/CommandPanel.cs`。燕青的超必杀是投技，接不进连段，所以显示「贴身使出，无法防御」。
+- **宣传片第二版**：一开场就是实机打斗；开头字幕讲缘起（从小爱玩拳皇、街霸，收集过水浒卡，一直想玩水浒格斗，最近用 Claude 做出来）；然后讲格斗细节（连段、搓招、拳皇式超必杀、选人界面和出招表里的连招技巧）；AI 插画插在实机中间，并接到游戏里对应的招式（武松打虎 → 景阳冈打虎，林冲雪夜 → 风雪山神庙，鲁智深倒拔垂杨柳 → 游戏里的倒拔垂杨柳）；实机镜头里每个必杀技、超必杀出招时，按拳皇的样式在出招方弹出指令和招式名（按录像里的事件自动生成）；片尾强调还在持续更新。配乐重新编排成一开始就是快节奏。新增录像：带出招指南的选人界面、出招表、两场新对战（`capture/TrailerCapture.cs` 的 `guide` 计划）；招式表由 `capture/ExportMoves.cs` 从游戏导出。
 
 ## 已知问题 / 风险
 

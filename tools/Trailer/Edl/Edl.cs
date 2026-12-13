@@ -10,7 +10,8 @@ public sealed record Move(double[] From, double[] To);
 /// One shot, timed in beats of the music. Exactly one source: a recorded take (from frame <see cref="In"/>),
 /// a still (key into <see cref="Cut.Images"/>, with a <see cref="Move"/> and optional particle <see cref="Fx"/>),
 /// or a text card. <see cref="Dissolve"/> beats fade it in over the previous shot; <see cref="Label"/> marks
-/// footage ("live") or AI pictures ("ai") on screen.
+/// footage ("live") or AI pictures ("ai") on screen. <see cref="Callouts"/> ("p1", "p2" or "both") pops up the
+/// command of each special / super started in a take.
 /// </summary>
 public sealed record Shot(
     double At,
@@ -22,7 +23,8 @@ public sealed record Shot(
     string? Fx = null,
     string? Card = null,
     string? Label = null,
-    double Dissolve = 0);
+    double Dissolve = 0,
+    string? Callouts = null);
 
 /// <summary>Text over the picture, timed in beats.</summary>
 public sealed record Caption(double At, double Beats, string Style, string Text, string? Sub = null);

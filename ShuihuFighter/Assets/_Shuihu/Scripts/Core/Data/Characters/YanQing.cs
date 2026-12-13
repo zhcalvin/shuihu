@@ -46,7 +46,7 @@ namespace Shuihu.Core.Data.Characters
                 Moves = Index(moves.ToArray()),
                 Commands = new[]
                 {
-                    new CommandSpec("yanqing.super", Motion.QuarterCircleForward, ButtonCombo.LightHeavy),
+                    new CommandSpec("yanqing.super", Motion.HalfCircleBack, ButtonCombo.Heavy),
                     new CommandSpec("yanqing.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
                     new CommandSpec("yanqing.623H", Motion.DragonPunch, ButtonCombo.Heavy),
                     new CommandSpec("yanqing.623L", Motion.DragonPunch, ButtonCombo.Light),

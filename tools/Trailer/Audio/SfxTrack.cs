@@ -82,7 +82,8 @@ public static class TakeLog
                     e.GetProperty("t").GetString()!,
                     e.GetProperty("p").GetInt32(),
                     e.GetProperty("s").GetString()!,
-                    e.GetProperty("c").GetBoolean())));
+                    e.GetProperty("c").GetBoolean(),
+                    e.TryGetProperty("m", out var m) ? m.GetString() ?? "" : "")));
             }
         }
         return events;

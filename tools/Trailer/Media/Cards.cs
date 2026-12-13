@@ -9,7 +9,7 @@ namespace Trailer.Media;
 /// </summary>
 public static class Cards
 {
-    private static readonly IReadOnlySet<string> Styles = new HashSet<string> { "story", "feature", "name", "info", "url", "big", "logo" };
+    private static readonly IReadOnlySet<string> Styles = new HashSet<string> { "story", "feature", "name", "info", "url", "big", "logo", "say", "cmd1", "cmd2" };
 
     public static string LabelText(string label) => label switch
     {
@@ -115,6 +115,15 @@ public static class Cards
         .logo { position: absolute; left: 0; right: 0; top: 60px; text-align: center; }
         .logo img { width: 640px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.8)); }
         .logo .main { font-size: 40px; letter-spacing: 14px; margin-top: 4px; }
+        .say { position: absolute; left: 0; right: 0; bottom: 88px; text-align: center; }
+        .say .main { display: inline-block; font-size: 58px; letter-spacing: 6px; padding: 12px 42px; background: rgba(0,0,0,.58); }
+        .say .sub { font-size: 30px; color: #e9c46a; letter-spacing: 8px; margin-top: 10px; }
+        .cmd1, .cmd2 { position: absolute; top: 330px; }
+        .cmd1 { left: 64px; text-align: left; }
+        .cmd2 { right: 64px; text-align: right; }
+        .cmd1 .main, .cmd2 .main { display: inline-block; font-size: 54px; letter-spacing: 2px; padding: 2px 18px;
+          background: rgba(179,38,30,.88); text-shadow: none; }
+        .cmd1 .sub, .cmd2 .sub { font-size: 34px; color: #ffd36b; letter-spacing: 4px; margin-top: 6px; }
         .label { position: absolute; left: 54px; top: 46px; font-size: 26px; letter-spacing: 4px; padding: 6px 16px; }
         .label.live { background: #b3261e; color: #fff; }
         .label.ai { border: 2px solid #e9c46a; color: #e9c46a; background: rgba(0,0,0,.45); }

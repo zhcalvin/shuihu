@@ -137,8 +137,10 @@ namespace Shuihu.Core.Tests
         [Test]
         public void Super_RequiresMeter()
         {
-            var s = TestDriver.Feed(TestDriver.Create(), In.N, In.Down, In.DownFwd, In.Fwd | In.L | In.H);
-            Assert.That(s.P1.MoveId, Is.EqualTo("wusong.236H"));
+            var s = TestDriver.Feed(TestDriver.Create(), In.N, TestDriver.SuperInputs(CharacterIds.WuSong));
+            // No meter: a special from inside the motion comes out instead (as in KOF / SF).
+            Assert.That(s.P1.MoveId, Is.Not.EqualTo("wusong.super"));
+            Assert.That(s.P1.MoveId, Does.StartWith("wusong.").And.EndWith("H"));
         }
 
         [Test]
@@ -146,7 +148,7 @@ namespace Shuihu.Core.Tests
         {
             var s = TestDriver.Create();
             s = s with { P1 = s.P1 with { Meter = CombatTuning.MeterPerBar } };
-            s = TestDriver.Feed(s, In.N, In.Down, In.DownFwd, In.Fwd | In.L | In.H);
+            s = TestDriver.Feed(s, In.N, TestDriver.SuperInputs(CharacterIds.WuSong));
 
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.super"));
             Assert.That(s.P1.Meter, Is.EqualTo(0));

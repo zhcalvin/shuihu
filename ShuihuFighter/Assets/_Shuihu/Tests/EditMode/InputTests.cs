@@ -123,11 +123,12 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void Commands_SuperNeedsBothButtonsAndFallsBackWhenNotAllowed()
+        public void Commands_SuperIsADoubleQuarterCircleAndFallsBackWhenNotAllowed()
         {
-            var h = History(In.Down, In.DownFwd, In.Fwd | In.L | In.H);
+            var h = History(In.Down, In.DownFwd, In.Fwd, In.Down, In.DownFwd, In.Fwd | In.H);
             Assert.That(Match(h, allowSuper: true), Is.EqualTo("wusong.super"));
-            Assert.That(Match(h, allowSuper: false), Is.EqualTo("wusong.236H"));
+            Assert.That(Match(h, allowSuper: false), Is.EqualTo("wusong.236H").Or.EqualTo("wusong.623H"));
+            Assert.That(Match(History(In.Down, In.DownFwd, In.Fwd | In.H), allowSuper: true), Is.EqualTo("wusong.236H"), "one quarter circle is not a super");
         }
 
         [Test]

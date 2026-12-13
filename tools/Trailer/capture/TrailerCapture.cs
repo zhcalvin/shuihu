@@ -38,6 +38,13 @@ public static class TrailerCapture
         new("f6_yanqing_luzhishen_ls", CharacterIds.YanQing, CharacterIds.LuZhishen, StageIds.Liangshan, 7, "orbitL", 80),
     };
 
+    /// <summary>Fights recorded after the move guide was added (the HUD shows the super command when 1P has rage).</summary>
+    private static readonly Fight[] GuideFights =
+    {
+        new("g1_wusong_luzhishen_jy", CharacterIds.WuSong, CharacterIds.LuZhishen, StageIds.Jingyang, 7, null, 70),
+        new("g2_husanniang_likui_ls", CharacterIds.HuSanniang, CharacterIds.LiKui, StageIds.Liangshan, 7, null, 70),
+    };
+
     public static string SetResolution()
     {
         UnityEditor.PlayModeWindow.SetCustomRenderingResolution(W, H, "Trailer 1080p");
@@ -68,6 +75,7 @@ public static class TrailerCapture
             "probe" => Take(outDir, "probe", fight, 180, null, null),
             "menus" => Menus(director, fight, outDir),
             "fights" => FightTakes(director, fight, outDir, Fights),
+            "guide" => Guide(director, fight, outDir),
             _ => All(director, fight, outDir),
         };
         string result = "done";
@@ -124,6 +132,19 @@ public static class TrailerCapture
             [580] = () => Confirm(d),
         };
         yield return Take(outDir, "select", f, 640, script, null);
+    }
+
+    /// <summary>The move guide: select screen (re-recorded), the move list with combos, and two fights.</summary>
+    private static IEnumerator Guide(GameDirector d, FightController f, string outDir)
+    {
+        yield return Menus(d, f, outDir);
+        Call(d, "StartFight", FightSetup.Training(CharacterIds.WuSong, CharacterIds.LiKui, StageIds.Jingyang));
+        yield return null;
+        f.P1IsCpu = true;
+        Call(f, "Apply", Enum.Parse(typeof(Shuihu.Game.Hud.HudAction), "MoveList"));
+        yield return Take(outDir, "guide_movelist", f, 6 * Fps, null, null);
+        Call(f, "Apply", Enum.Parse(typeof(Shuihu.Game.Hud.HudAction), "MoveList"));
+        yield return FightTakes(d, f, outDir, GuideFights);
     }
 
     private static void Move(GameDirector d, int dx, int dy)

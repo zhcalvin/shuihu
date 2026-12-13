@@ -90,6 +90,6 @@ public class SfxTrackTests
         };
         var log = TakeLog.Parse(lines);
         Assert.That(log, Has.Count.EqualTo(1));
-        Assert.That(log[0], Is.EqualTo((1, new FightEvent("Hit", 1, "Heavy", true))));
+        Assert.That(log[0], Is.EqualTo((1, new FightEvent("Hit", 1, "Heavy", true, "wusong.5H"))));
     }
 }

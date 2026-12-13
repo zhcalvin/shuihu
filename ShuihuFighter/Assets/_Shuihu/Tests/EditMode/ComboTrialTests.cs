@@ -140,7 +140,7 @@ namespace Shuihu.Core.Tests
 
             foreach (var step in trial.Steps)
             {
-                foreach (var input in ClassicInputs(def, step))
+                foreach (var input in TestDriver.ClassicInputs(def, step))
                 {
                     s = TestDriver.Step(s, input);
                     progress = ComboTrialTracker.Update(progress, s, 0);
@@ -162,29 +162,6 @@ namespace Shuihu.Core.Tests
                 if (e.Type == FightEventType.Hit && e.Player == 0 && e.MoveId == moveId) return true;
             }
             return false;
-        }
-
-        /// <summary>Frame-by-frame inputs for the classic (non-assisted) command of a move, P1 facing right.</summary>
-        private static Buttons[] ClassicInputs(CharacterDef def, string moveId)
-        {
-            foreach (var c in MoveList.For(def))
-            {
-                if (c.MoveId != moveId) continue;
-                var button = c.Combo == ButtonCombo.Light ? In.L
-                    : c.Combo == ButtonCombo.Heavy ? In.H
-                    : c.Combo == ButtonCombo.LightHeavy ? In.L | In.H
-                    : In.S;
-                switch (c.Motion)
-                {
-                    case Motion.Forward: return new[] { In.Fwd | button };
-                    case Motion.Down: return new[] { In.Down | button };
-                    case Motion.QuarterCircleForward: return new[] { In.Down, In.DownFwd, In.Fwd | button };
-                    case Motion.QuarterCircleBack: return new[] { In.Down, In.DownBack, In.Back | button };
-                    case Motion.DragonPunch: return new[] { In.Fwd, In.Down, In.DownFwd | button };
-                    default: return new[] { button };
-                }
-            }
-            throw new ArgumentException("No command for " + moveId);
         }
 
         private static FightEvent Hit(string moveId, int combo) =>

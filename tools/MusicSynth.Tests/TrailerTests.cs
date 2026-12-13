@@ -37,7 +37,8 @@ public class TrailerTests
     {
         string json = Trailer.CuesJson(Trailer.Song);
         StringAssert.Contains("\"bpm\": 152", json);
-        StringAssert.Contains("\"name\": \"prelude\"", json);
+        StringAssert.Contains("\"name\": \"open\"", json);
+        StringAssert.Contains("\"name\": \"details\"", json);
         StringAssert.Contains($"\"end\": {Trailer.Song.LengthSeconds.ToString("F4", System.Globalization.CultureInfo.InvariantCulture)}", json);
     }
 }

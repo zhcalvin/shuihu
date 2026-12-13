@@ -43,6 +43,24 @@ namespace Shuihu.Game.Hud
                 GuiKit.Text(new Rect(x + 420f, y, panelW - 420f, rowH), MoveNotation.Format(c, def), 23, TextAnchor.MiddleLeft, Color.white, false);
                 y += rowH;
             }
+            DrawCombos(def, x - 20f - 40f - 640f, 140f, 640f);
+        }
+
+        /// <summary>Beside the move list: every combo trial (all proven playable) and how super cancels work.</summary>
+        private static void DrawCombos(CharacterDef def, float x, float y, float panelW)
+        {
+            var trials = ComboTrials.For(def.Id);
+            float height = 110f + trials.Count * 66f + 40f;
+            GuiKit.Fill(GuiKit.S(new Rect(x - 20f, y - 20f, panelW + 40f, height)), new Color(0f, 0f, 0f, 0.72f));
+            GuiKit.Text(new Rect(x, y, panelW, 50f), Loc.T("hud.combos"), 38, TextAnchor.MiddleLeft, Gold);
+            y += 56f;
+            foreach (var t in trials)
+            {
+                GuiKit.Text(new Rect(x, y, panelW, 32f), CommandPanel.Names(t.Steps), 23, TextAnchor.MiddleLeft, Gold, false);
+                GuiKit.Text(new Rect(x + 24f, y + 30f, panelW - 24f, 32f), CommandPanel.Inputs(t.Steps, def), 23, TextAnchor.MiddleLeft, Color.white, false);
+                y += 66f;
+            }
+            GuiKit.Text(new Rect(x, y + 6f, panelW, 60f), Loc.T("guide.rules"), 20, TextAnchor.UpperLeft, Color.gray, false);
         }
 
         public static void DrawTrial(TrialProgress progress, int index, int count, CharacterDef def)

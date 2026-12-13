@@ -1,4 +1,5 @@
 using Shuihu.Core.AI;
+using Shuihu.Core.Data;
 using Shuihu.Core.Modes;
 using Shuihu.Game.Hud;
 using Shuihu.Game.View;
@@ -44,6 +45,7 @@ namespace Shuihu.Game.Flow
         private const float StageRowY = 748f;
         private const float DifficultyRowY = 818f;
         private const float DescriptionY = 884f;
+        private const float GuideHeight = 256f;
         /// <summary>Lighter dim once both fighters are picked, so the chosen stage shows behind.</summary>
         private const float ReadyDim = 0.62f;
         private const float PickDim = 0.88f;
@@ -94,6 +96,7 @@ namespace Shuihu.Game.Flow
                 : Loc.T("select.ready");
             var promptColor = s.Step == SelectStep.Opponent ? CpuColor : s.Step == SelectStep.Player ? PlayerColor : MenuUi.Gold;
             MenuUi.Title(prompt, below, 34, promptColor);
+            if (s.Step != SelectStep.Ready) DrawGuide(s.Roster[s.Active], below + 48f);
 
             if (s.Step == SelectStep.Ready)
             {
@@ -103,6 +106,15 @@ namespace Shuihu.Game.Flow
             if (MenuUi.Item(new Rect(28f, 28f, 190f, 64f), "◀ " + Loc.T("setup.back"), false, 30)) result = new SelectClick(SelectClickKind.Back);
             MenuUi.Title(Loc.T("select.hint"), 1010f, 24, MenuUi.Muted);
             return result;
+        }
+
+        /// <summary>The hovered hero's specials, super command and a combo into it, under the grid.</summary>
+        private static void DrawGuide(string characterId, float y)
+        {
+            float x = (MenuUi.Width - GridWidth) / 2f - 30f;
+            float w = GridWidth + 60f;
+            GuiKit.Fill(GuiKit.S(new Rect(x, y, w, GuideHeight)), Plate);
+            CommandPanel.Draw(CharacterRegistry.Get(characterId), new Rect(x + 22f, y + 8f, w - 44f, GuideHeight - 16f));
         }
 
         private static SelectClick DrawReady(AiDifficulty difficulty, bool training, string stage, int readyRow)

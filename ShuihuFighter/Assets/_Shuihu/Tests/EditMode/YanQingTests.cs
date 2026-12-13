@@ -112,7 +112,7 @@ namespace Shuihu.Core.Tests
             }
             Assert.That(super.Hits[0].Props.Damage, Is.GreaterThan(best * 3 / 2));
 
-            var s = TestDriver.Feed(Yan1(-60, 60), CrouchGuard, In.Down, In.DownFwd, In.Fwd | In.L | In.H);
+            var s = TestDriver.Feed(Yan1(-60, 60), CrouchGuard, TestDriver.SuperInputs(CharacterIds.YanQing));
             Assert.That(s.P1.MoveId, Is.EqualTo("yanqing.super"));
             var thrown = TestDriver.RunUntilEvent(s, FightEventType.Throw, 120, p2Hold: CrouchGuard);
             Assert.That(TestDriver.FindEvent(thrown, FightEventType.Throw).MoveId, Is.EqualTo("yanqing.super"));

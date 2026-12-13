@@ -11,6 +11,34 @@ namespace Shuihu.Core.Tests
     {
         public static readonly MatchConfig FightConfig = MatchConfig.Default with { IntroFrames = 0 };
 
+        /// <summary>Frame-by-frame inputs of a move's classic (non-assisted) command, P1 facing right.</summary>
+        public static Buttons[] ClassicInputs(CharacterDef def, string moveId)
+        {
+            foreach (var c in MoveList.For(def))
+            {
+                if (c.MoveId != moveId) continue;
+                var button = c.Combo == ButtonCombo.Light ? Buttons.Light
+                    : c.Combo == ButtonCombo.Heavy ? Buttons.Heavy
+                    : c.Combo == ButtonCombo.LightHeavy ? Buttons.Light | Buttons.Heavy
+                    : Buttons.Special;
+                var dirs = MotionInputs.Directions(c.Motion);
+                if (dirs.Length == 0) return new[] { button };
+                var frames = new Buttons[dirs.Length];
+                for (int i = 0; i < dirs.Length; i++) frames[i] = Numpad.ToButtons(dirs[i], 1);
+                frames[frames.Length - 1] |= button;
+                return frames;
+            }
+            throw new ArgumentException("No command for " + moveId);
+        }
+
+        /// <summary>Inputs of the character's super (its classic command), after a neutral frame.</summary>
+        public static Buttons[] SuperInputs(string characterId)
+        {
+            var frames = new List<Buttons> { Buttons.None };
+            frames.AddRange(ClassicInputs(CharacterRegistry.Get(characterId), characterId + ".super"));
+            return frames.ToArray();
+        }
+
         public static int MaxHealth(string characterId) => CharacterRegistry.Get(characterId).MaxHealth;
 
         public static MatchState Create(

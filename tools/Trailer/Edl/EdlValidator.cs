@@ -2,7 +2,7 @@ namespace Trailer.Edl;
 
 public static class EdlValidator
 {
-    public static readonly IReadOnlySet<string> Styles = new HashSet<string> { "story", "feature", "name", "info", "url", "big", "logo" };
+    public static readonly IReadOnlySet<string> Styles = new HashSet<string> { "story", "feature", "name", "info", "url", "big", "logo", "say", "cmd1", "cmd2" };
     public static readonly IReadOnlySet<string> Labels = new HashSet<string> { "live", "ai" };
 
     /// <summary>Everything wrong with the edit (empty when it can be rendered).</summary>
@@ -26,6 +26,8 @@ public static class EdlValidator
                 problems.Add($"{name}: dissolve must fit the shot and follow another shot");
             if (s.Label != null && !Labels.Contains(s.Label)) problems.Add($"{name}: unknown label '{s.Label}'");
             if (s.In < 0) problems.Add($"{name}: negative in point");
+            if (s.Callouts != null && (s.Take == null || s.Callouts is not ("p1" or "p2" or "both")))
+                problems.Add($"{name}: callouts must be p1, p2 or both, on a take");
         }
         foreach (var (c, i) in cut.Captions.Select((c, i) => (c, i)))
         {

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Shuihu.Core.Data;
 using Shuihu.Core.Input;
 
@@ -25,16 +26,27 @@ namespace Shuihu.Game.Hud
 
         public static string Arrows(Motion motion)
         {
-            switch (motion)
+            string arrows = MotionInputs.Arrows(motion);
+            return arrows.Length == 0 ? string.Empty : arrows + " ";
+        }
+
+        /// <summary>A combo step's input, compact: "↓↘→轻", or just the button for a follow-up.</summary>
+        public static string Step(string moveId, CharacterDef def)
+        {
+            foreach (var c in MoveList.For(def))
             {
-                case Motion.Forward: return "→ ";
-                case Motion.Back: return "← ";
-                case Motion.Down: return "↓ ";
-                case Motion.QuarterCircleForward: return "↓↘→ ";
-                case Motion.QuarterCircleBack: return "↓↙← ";
-                case Motion.DragonPunch: return "→↓↘ ";
-                default: return string.Empty;
+                if (c.MoveId != moveId) continue;
+                return c.IsFollowUp ? Button(c.Combo) : MotionInputs.Arrows(c.Motion) + Button(c.Combo);
             }
+            return string.Empty;
+        }
+
+        /// <summary>"轻/重" for a special that works with either button.</summary>
+        public static string Buttons(IReadOnlyList<ButtonCombo> combos)
+        {
+            var parts = new List<string>();
+            foreach (var c in combos) parts.Add(Button(c));
+            return string.Join("/", parts);
         }
 
         public static string Button(ButtonCombo combo)
