@@ -5,12 +5,17 @@
 //   unity command script run --file ../tools/Trailer/capture/TrailerCapture.cs --entry TrailerCapture.SetResolution
 //   unity command editor.playmode start
 //   unity command script run --file ../tools/Trailer/capture/TrailerCapture.cs --entry TrailerCapture.Start --args '["<outDir>", "all"]'
-// Plans: "probe" (3 s), "menus" (title + character select), "fights" (six CPU-vs-CPU matches), "all".
+// Plans: "probe" (3 s), "menus" (title + character select), "fights" (six CPU-vs-CPU matches), "all",
+// "guide" (select + move list + two fights), "store" (App Store media: menus, move list, three fights).
+// StartAt also sets the resolution and language, can skip the video, and saves chosen frames as PNGs:
+//   ... --entry TrailerCapture.StartAt --args '["<outDir>", "store", 2752, 2064, "zh", false, "select:150;s1_wusong_likui_jy:2400"]'
+
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using Shuihu.Core.Data;
@@ -18,12 +23,17 @@ using Shuihu.Core.Modes;
 using Shuihu.Core.Sim;
 using Shuihu.Game;
 using Shuihu.Game.Flow;
+using Shuihu.Game.Hud;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 public static class TrailerCapture
 {
-    private const int W = 1920, H = 1080, Fps = 60;
+    private const int Fps = 60;
+    private static int W = 1920, H = 1080;
+    /// <summary>Frames saved as PNG per take (StartAt); a take with stills and no video ends after its last still.</summary>
+    private static Dictionary<string, SortedSet<int>> _stills = new();
+    private static bool _video = true;
     private static readonly BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
     private sealed record Fight(string Name, string P1, string P2, string Stage, int Level, string Cam, int MaxSeconds);
@@ -45,9 +55,17 @@ public static class TrailerCapture
         new("g2_husanniang_likui_ls", CharacterIds.HuSanniang, CharacterIds.LiKui, StageIds.Liangshan, 7, null, 70),
     };
 
+    /// <summary>App Store fights (one seed each, so a take replays identically at any resolution).</summary>
+    private static readonly Fight[] StoreFights =
+    {
+        new("s1_wusong_likui_jy", CharacterIds.WuSong, CharacterIds.LiKui, StageIds.Jingyang, 7, null, 60),
+        new("s2_linchong_husanniang_ls", CharacterIds.LinChong, CharacterIds.HuSanniang, StageIds.Liangshan, 7, null, 60),
+        new("s3_luzhishen_yanqing_ls", CharacterIds.LuZhishen, CharacterIds.YanQing, StageIds.Liangshan, 7, null, 60),
+    };
+
     public static string SetResolution()
     {
-        UnityEditor.PlayModeWindow.SetCustomRenderingResolution(W, H, "Trailer 1080p");
+        UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)W, (uint)H, $"Capture {W}x{H}");
         UnityEditor.PlayModeWindow.GetRenderingResolution(out uint w, out uint h);
         return $"{w}x{h}";
     }
@@ -63,6 +81,35 @@ public static class TrailerCapture
         return "started " + plan;
     }
 
+    /// <summary>
+    /// Start at a given resolution and language ("zh" / "zht" / "en"). <paramref name="stills"/> lists the
+    /// frames to save as PNG ("take:frame,frame;take:frame"); without <paramref name="video"/> only those are kept.
+    /// </summary>
+    public static string StartAt(string outDir, string plan, int w, int h, string lang, bool video, string stills)
+    {
+        W = w;
+        H = h;
+        _video = video;
+        _stills = ParseStills(stills);
+        UnityEditor.PlayModeWindow.SetCustomRenderingResolution((uint)w, (uint)h, $"Capture {w}x{h}");
+        var langProp = typeof(Loc).GetProperty(nameof(Loc.Current));
+        langProp.SetValue(null, lang switch { "en" => Lang.En, "zht" => Lang.Hant, _ => Lang.Hans });
+        return Start(outDir, plan);
+    }
+
+    private static Dictionary<string, SortedSet<int>> ParseStills(string spec)
+    {
+        var map = new Dictionary<string, SortedSet<int>>();
+        foreach (var part in (spec ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var kv = part.Split(':');
+            if (kv.Length != 2) throw new ArgumentException($"bad still spec '{part}' (want take:frame,frame)");
+            var set = map.TryGetValue(kv[0].Trim(), out var s) ? s : map[kv[0].Trim()] = new SortedSet<int>();
+            foreach (var f in kv[1].Split(',', StringSplitOptions.RemoveEmptyEntries)) set.Add(int.Parse(f.Trim()));
+        }
+        return map;
+    }
+
     private static IEnumerator Run(GameDirector director, string outDir, string plan)
     {
         var fight = director.GetComponent<FightController>();
@@ -76,6 +123,7 @@ public static class TrailerCapture
             "menus" => Menus(director, fight, outDir),
             "fights" => FightTakes(director, fight, outDir, Fights),
             "guide" => Guide(director, fight, outDir),
+            "store" => Store(director, fight, outDir),
             _ => All(director, fight, outDir),
         };
         string result = "done";
@@ -96,6 +144,7 @@ public static class TrailerCapture
         }
         Time.captureDeltaTime = 0f;
         UnityEditor.EditorUtility.audioMasterMute = wasMuted;
+        Shuihu.Game.Input.TouchUi.Enabled = Shuihu.Game.Input.TouchUi.Default;
         Status(outDir, result, plan);
     }
 
@@ -147,6 +196,33 @@ public static class TrailerCapture
         yield return FightTakes(d, f, outDir, GuideFights);
     }
 
+    /// <summary>App Store media: title, select (with the move guide), the move list, three fights.</summary>
+    private static IEnumerator Store(GameDirector d, FightController f, string outDir)
+    {
+        yield return null; // let a new rendering resolution take effect
+        yield return null;
+        // Look like the iOS game: on-screen controls, no keyboard hints.
+        Shuihu.Game.Input.TouchUi.Enabled = true;
+        ((Shuihu.Game.Input.PlayerInputReader)Get(f, "_input")).Touch.Visible = true;
+        Set(d, "_attractRound", 0);
+        Set(f, "_seed", 1u);
+        yield return Menus(d, f, outDir);
+        Set(f, "_seed", 50u);
+        Call(d, "StartFight", FightSetup.Training(CharacterIds.WuSong, CharacterIds.LiKui, StageIds.Jingyang));
+        yield return null;
+        f.P1IsCpu = true;
+        Call(f, "Apply", Enum.Parse(typeof(HudAction), "MoveList"));
+        yield return Take(outDir, "movelist", f, 4 * Fps, null, null);
+        Call(f, "Apply", Enum.Parse(typeof(HudAction), "MoveList"));
+        uint seed = 100;
+        foreach (var fi in StoreFights)
+        {
+            Set(f, "_seed", seed);
+            seed += 10;
+            yield return FightTakes(d, f, outDir, new[] { fi });
+        }
+    }
+
     private static void Move(GameDirector d, int dx, int dy)
     {
         var select = (CharacterSelect)Get(d, "_select");
@@ -180,6 +256,9 @@ public static class TrailerCapture
         Stream stdin = null;
         var log = new StreamWriter(Path.Combine(outDir, name + ".jsonl"));
         int overFrames = 0, lastSimFrame = -1;
+        _stills.TryGetValue(name, out var stills);
+        if (!_video && stills == null) maxFrames = 0; // nothing wanted from this take
+        else if (!_video) maxFrames = Math.Min(maxFrames, stills.Max + 1);
         try
         {
             for (int frame = 0; frame < maxFrames; frame++)
@@ -188,17 +267,25 @@ public static class TrailerCapture
                 yield return null; // after Update: the rig has placed the camera
                 if (cam != null) Cinematic(fight, cam, frame);
                 yield return new WaitForEndOfFrame();
-                var tex = ScreenCapture.CaptureScreenshotAsTexture();
-                if (tex.width != W || tex.height != H)
-                    throw new InvalidOperationException($"game view is {tex.width}x{tex.height}, want {W}x{H}");
-                if (ff == null)
+                bool still = stills != null && stills.Contains(frame);
+                if (_video || still)
                 {
-                    ff = StartFfmpeg(Path.Combine(outDir, name + ".mp4"), tex.format == TextureFormat.RGB24 ? "rgb24" : "rgba");
-                    stdin = ff.StandardInput.BaseStream;
+                    var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                    if (tex.width != W || tex.height != H)
+                        throw new InvalidOperationException($"game view is {tex.width}x{tex.height}, want {W}x{H}");
+                    if (still) SaveStill(outDir, name, frame, tex);
+                    if (_video)
+                    {
+                        if (ff == null)
+                        {
+                            ff = StartFfmpeg(Path.Combine(outDir, name + ".mp4"), tex.format == TextureFormat.RGB24 ? "rgb24" : "rgba");
+                            stdin = ff.StandardInput.BaseStream;
+                        }
+                        var px = tex.GetRawTextureData<byte>();
+                        stdin.Write(px.ToArray(), 0, px.Length);
+                    }
+                    Object.Destroy(tex);
                 }
-                var px = tex.GetRawTextureData<byte>();
-                stdin.Write(px.ToArray(), 0, px.Length);
-                Object.Destroy(tex);
                 var s = fight.State;
                 log.WriteLine(Line(frame, s, s.Frame != lastSimFrame));
                 lastSimFrame = s.Frame;
@@ -213,6 +300,18 @@ public static class TrailerCapture
             ff?.WaitForExit();
             log.Dispose();
         }
+    }
+
+    /// <summary>Saves an opaque PNG (App Store screenshots must not have an alpha channel).</summary>
+    private static void SaveStill(string outDir, string take, int frame, Texture2D tex)
+    {
+        var dir = Path.Combine(outDir, "stills");
+        Directory.CreateDirectory(dir);
+        var rgb = new Texture2D(tex.width, tex.height, TextureFormat.RGB24, false);
+        rgb.SetPixels32(tex.GetPixels32());
+        rgb.Apply();
+        File.WriteAllBytes(Path.Combine(dir, $"{take}_{frame:D5}.png"), rgb.EncodeToPNG());
+        Object.Destroy(rgb);
     }
 
     /// <summary>Writes the game's synthesized sound effects (built at startup) as 44.1 kHz mono WAVs.</summary>
@@ -313,6 +412,9 @@ public static class TrailerCapture
         File.WriteAllText(Path.Combine(outDir, "status.txt"), $"{DateTime.Now:HH:mm:ss} {plan}: {state}\n");
 
     private static object Get(object o, string field) => o.GetType().GetField(field, Any).GetValue(o);
+
+    private static void Set(object o, string field, object value) =>
+        (o.GetType().GetField(field, Any) ?? throw new MissingFieldException(o.GetType().Name, field)).SetValue(o, value);
 
     private static object Call(object o, string method, params object[] args)
     {

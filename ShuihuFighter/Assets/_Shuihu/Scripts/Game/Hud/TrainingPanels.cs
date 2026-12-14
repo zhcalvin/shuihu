@@ -1,5 +1,6 @@
 using Shuihu.Core.Data;
 using Shuihu.Core.Training;
+using Shuihu.Game.Input;
 using UnityEngine;
 
 namespace Shuihu.Game.Hud
@@ -16,14 +17,16 @@ namespace Shuihu.Game.Hud
         {
             const float rowH = 33f;
             var list = MoveList.For(def);
-            float panelW = 820f;
-            float x = w - panelW - 40f;
+            var layout = MoveListLayout.For(w);
+            float panelW = layout.ListW;
+            float x = layout.ListX;
             float y = 140f;
             float height = 70f + (list.Count + 7) * rowH;
-            GuiKit.Fill(GuiKit.S(new Rect(x - 20f, y - 20f, panelW + 40f, height)), new Color(0f, 0f, 0f, 0.72f));
+            float pad = MoveListLayout.Pad;
+            GuiKit.Fill(GuiKit.S(new Rect(x - pad, y - pad, panelW + 2f * pad, height)), new Color(0f, 0f, 0f, 0.72f));
 
             GuiKit.Text(new Rect(x, y, panelW, 50f), Loc.CharacterName(def.Id) + " · " + Loc.T("hud.movelist"), 38, TextAnchor.MiddleLeft, Gold);
-            GuiKit.Text(new Rect(x, y, panelW, 50f), Loc.T("hud.movelist.close"), 24, TextAnchor.MiddleRight, Color.gray, false);
+            if (TouchUi.KeyboardHints) GuiKit.Text(new Rect(x, y, panelW, 50f), Loc.T("hud.movelist.close"), 24, TextAnchor.MiddleRight, Color.gray, false);
             y += 52f;
             GuiKit.Text(new Rect(x, y, panelW, rowH), Loc.T("hud.system"), 23, TextAnchor.MiddleLeft, Color.white, false);
             y += rowH;
@@ -39,11 +42,12 @@ namespace Shuihu.Game.Hud
                     GuiKit.Text(new Rect(x, y, panelW, rowH), Loc.T("hud.movegroup." + g), 23, TextAnchor.MiddleLeft, Gold);
                     y += rowH;
                 }
-                GuiKit.Text(new Rect(x + 20f, y, 400f, rowH), Loc.T(c.MoveId), 23, TextAnchor.MiddleLeft, Color.white, false);
-                GuiKit.Text(new Rect(x + 420f, y, panelW - 420f, rowH), MoveNotation.Format(c, def), 23, TextAnchor.MiddleLeft, Color.white, false);
+                float nameW = layout.NameW;
+                GuiKit.Text(new Rect(x + 20f, y, nameW, rowH), Loc.T(c.MoveId), 23, TextAnchor.MiddleLeft, Color.white, false);
+                GuiKit.Text(new Rect(x + 20f + nameW, y, panelW - 20f - nameW, rowH), MoveNotation.Format(c, def), 23, TextAnchor.MiddleLeft, Color.white, false);
                 y += rowH;
             }
-            DrawCombos(def, x - 20f - 40f - 640f, 140f, 640f);
+            DrawCombos(def, layout.CombosX, 140f, layout.CombosW);
         }
 
         /// <summary>Beside the move list: every combo trial (all proven playable) and how super cancels work.</summary>
@@ -84,7 +88,7 @@ namespace Shuihu.Game.Hud
                 GuiKit.Text(new Rect(x, y, panelW, RowH), line, 26, TextAnchor.MiddleLeft, color, current);
                 y += RowH;
             }
-            string footer = progress.Completed ? Loc.T("hud.trial.done") : Loc.T("hud.trial.hint");
+            string footer = progress.Completed ? Loc.T("hud.trial.done") : TouchUi.KeyboardHints ? Loc.T("hud.trial.hint") : "";
             GuiKit.Text(new Rect(x, y + 4f, panelW, RowH), footer, 24, TextAnchor.MiddleLeft, progress.Completed ? Done : Ink, progress.Completed);
         }
     }

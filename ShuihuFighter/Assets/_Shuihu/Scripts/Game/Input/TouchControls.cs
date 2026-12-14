@@ -44,7 +44,7 @@ namespace Shuihu.Game.Input
         private Vector2 _stickOrigin;
         private Vector2 _stickPos;
 
-        public bool Visible { get; set; } = Application.isMobilePlatform;
+        public bool Visible { get; set; } = TouchUi.Enabled;
         public bool SuperReady { get; set; }
         public Buttons Current { get; private set; }
 

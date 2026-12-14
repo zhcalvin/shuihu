@@ -9,15 +9,20 @@ public static class Program
 
     /// <summary>
     /// Renders the game's soundtrack to WAVs in the given folder, or with <c>--trailer &lt;folder&gt;</c>
-    /// the promo video's cue (trailer.wav) and its section timings (trailer.cues.json).
+    /// the promo video's cue (trailer.wav), the App Store previews' cue (appstore-preview.wav) and their
+    /// section timings (*.cues.json).
     /// </summary>
     public static int Main(string[] args)
     {
         bool trailer = args.Length > 0 && args[0] == "--trailer";
         string outDir = trailer ? (args.Length > 1 ? args[1] : "trailer-out") : args.Length > 0 ? args[0] : "music-out";
         Directory.CreateDirectory(outDir);
-        if (trailer) File.WriteAllText(Path.Combine(outDir, "trailer.cues.json"), Trailer.CuesJson(Trailer.Song));
-        foreach (var song in trailer ? new[] { Trailer.Song } : Soundtrack.All)
+        var songs = trailer ? new[] { Trailer.Song, Trailer.Preview } : Soundtrack.All;
+        if (trailer)
+        {
+            foreach (var cue in songs) File.WriteAllText(Path.Combine(outDir, cue.Id + ".cues.json"), Trailer.CuesJson(cue));
+        }
+        foreach (var song in songs)
         {
             var problems = Score.SongValidator.Problems(song);
             if (problems.Count > 0)

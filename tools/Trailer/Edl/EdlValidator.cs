@@ -4,6 +4,8 @@ public static class EdlValidator
 {
     public static readonly IReadOnlySet<string> Styles = new HashSet<string> { "story", "feature", "name", "info", "url", "big", "logo", "say", "cmd1", "cmd2" };
     public static readonly IReadOnlySet<string> Labels = new HashSet<string> { "live", "ai" };
+    public static readonly IReadOnlySet<string> Encodings = new HashSet<string> { "upload", "appstore" };
+    private const double PreviewMinSeconds = 15, PreviewMaxSeconds = 30, PreviewMaxFps = 30;
 
     /// <summary>Everything wrong with the edit (empty when it can be rendered).</summary>
     public static IReadOnlyList<string> Problems(Cut cut)
@@ -36,6 +38,25 @@ public static class EdlValidator
             if (c.At < 0 || c.Beats <= 0 || c.At + c.Beats > expected + 1e-9) problems.Add($"{name} runs past the end or has no length");
             if (string.IsNullOrWhiteSpace(c.Text)) problems.Add($"{name} has no text");
         }
+        problems.AddRange(FormatProblems(cut, expected * cut.BeatSeconds));
         return problems;
+    }
+
+    /// <summary>Frame sizes, encoding, and the App Store's rules for app previews.</summary>
+    private static IEnumerable<string> FormatProblems(Cut cut, double seconds)
+    {
+        foreach (var (w, h) in new[] { (cut.Width, cut.Height) }.Concat(cut.Renditions?.Select(r => (r.Width, r.Height)) ?? []))
+        {
+            if (w <= 0 || h <= 0 || w % 2 != 0 || h % 2 != 0) yield return $"frame size {w}x{h} must be positive and even";
+        }
+        if (!Encodings.Contains(cut.Encoding)) yield return $"unknown encoding '{cut.Encoding}'";
+        if (cut.Encoding != "appstore") yield break;
+        if (seconds < PreviewMinSeconds - 1e-9 || seconds > PreviewMaxSeconds + 1e-9)
+            yield return $"an app preview runs 15 to 30 seconds, this one {seconds:F2}";
+        if (cut.OutputFps > PreviewMaxFps) yield return "an app preview plays at most 30 fps";
+        for (int i = 0; i < cut.Shots.Count; i++)
+        {
+            if (cut.Shots[i].Take == null) yield return $"shot {i + 1}: an app preview shows only game footage";
+        }
     }
 }

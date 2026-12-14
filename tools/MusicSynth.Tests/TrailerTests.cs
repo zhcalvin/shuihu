@@ -22,6 +22,17 @@ public class TrailerTests
     }
 
     [Test]
+    public void AppPreviewCue_FitsTheAppStoresFifteenToThirtySeconds()
+    {
+        var song = Trailer.Preview;
+        Assert.That(SongValidator.Problems(song), Is.Empty);
+        Assert.That(song.Loop, Is.False);
+        Assert.That(Soundtrack.All.Select(s => s.Id), Does.Not.Contain(song.Id));
+        Assert.That(song.LengthSeconds, Is.InRange(15.0, 28.0));
+        Assert.That(song.Sections.Select(s => s.Name), Is.EqualTo(new[] { "open", "climax", "finale" }));
+    }
+
+    [Test]
     public void CuesStartEachSection_InOrder()
     {
         var cues = Trailer.Cues(Trailer.Song);

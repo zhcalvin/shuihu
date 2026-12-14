@@ -246,8 +246,9 @@ namespace Shuihu.Game
             if (!HudVisible) return;
             var ctx = new HudContext(_training, _paused, _hitboxes.Visible, _dummyMode, _advantage, _error, withMenus);
             var action = _hud.Draw(_state, ctx);
-            if (!_paused) DrawTrainingPanels();
+            // Touch buttons first, so the move list and combo trials stay readable on top of them.
             if (!_paused) _input.Touch.Draw();
+            if (!_paused) DrawTrainingPanels();
             if (action != HudAction.None) Apply(action);
         }
 

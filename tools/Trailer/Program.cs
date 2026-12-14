@@ -29,6 +29,13 @@ public static class Program
         string resources = Path.Combine(repo, "ShuihuFighter", "Assets", "_Shuihu", "Resources");
         string font = Path.Combine(resources, "Fonts", "SourceHanSansCN-Bold.otf");
         string logo = Path.Combine(resources, "Branding", "logo.png");
+        foreach (var version in cut.Versions()) Render(version, resources, font, logo);
+        return 0;
+    }
+
+    /// <summary>Renders one version of the edit into <see cref="Cut.Out"/>/<see cref="Cut.File"/>.</summary>
+    private static void Render(Cut cut, string resources, string font, string logo)
+    {
         string cards = Dir(cut.Out, "cards"), stills = Dir(cut.Out, "stills");
         var timeline = Timeline.Of(cut);
         timeline = timeline with { Captions = timeline.Captions.Concat(CalloutCaptions(cut, timeline)).ToList() };
@@ -37,16 +44,17 @@ public static class Program
         var labels = timeline.Labels.Select(span => CachedCard(cards, "label_" + span.Label, Cards.LabelHtml(span.Label, font))).ToList();
         var captions = timeline.Captions.Select(c =>
             CachedCard(cards, "cap", Cards.CaptionHtml(c.Caption.Style, c.Caption.Text, c.Caption.Sub, font, logo))).ToList();
-        string sfx = Path.Combine(cut.Out, "sfx.wav");
+        string sfx = Path.Combine(cut.Out, Path.GetFileNameWithoutExtension(cut.File) + ".sfx.wav");
         WriteSfx(cut, timeline, Path.Combine(resources, "Audio"), sfx);
 
         if (cut.Cover != null) RenderCover(cut, cut.Cover, font, logo);
 
-        string output = Path.Combine(cut.Out, "shuihu-trailer.mp4");
-        Console.WriteLine($"cutting {timeline.Shots.Count} shots, {captions.Count} captions, {timeline.Length:F2}s -> {output}");
-        Ffmpeg.Run(FilterGraph.Arguments(timeline, new CutMedia(shots, captions, labels, cut.Music, sfx), output));
+        string output = Path.Combine(cut.Out, cut.File);
+        var format = OutputFormat.Of(cut);
+        Console.WriteLine($"cutting {timeline.Shots.Count} shots, {captions.Count} captions, {timeline.Length:F2}s, " +
+                          $"{format.Width}x{format.Height}@{format.Fps} -> {output}");
+        Ffmpeg.Run(FilterGraph.Arguments(timeline, new CutMedia(shots, captions, labels, cut.Music, sfx), output, format));
         Console.WriteLine("done");
-        return 0;
     }
 
     /// <summary>Input callouts for shots that ask for them (needs moves.json beside the takes).</summary>

@@ -4,6 +4,7 @@ using Shuihu.Core.Data;
 using Shuihu.Core.Input;
 using Shuihu.Core.Sim;
 using Shuihu.Core.Training;
+using Shuihu.Game.Input;
 using UnityEngine;
 
 namespace Shuihu.Game.Hud
@@ -124,7 +125,7 @@ namespace Shuihu.Game.Hud
             DrawCombos(w);
             DrawBanners(w);
             if (ctx.Training) DrawTraining(ctx);
-            if (!Application.isMobilePlatform) GuiKit.Text(new Rect(0, 1030, w, 40), Loc.T(ctx.Training ? "hud.help" : "hud.help.fight"), 22, TextAnchor.MiddleCenter, new Color(0.15f, 0.15f, 0.15f, 0.85f), false);
+            if (TouchUi.KeyboardHints) GuiKit.Text(new Rect(0, 1030, w, 40), Loc.T(ctx.Training ? "hud.help" : "hud.help.fight"), 22, TextAnchor.MiddleCenter, new Color(0.15f, 0.15f, 0.15f, 0.85f), false);
             if (ctx.Error != null) GuiKit.Text(new Rect(0, 560, w, 60), ctx.Error, 28, TextAnchor.MiddleCenter, Color.red);
 
             if (ctx.Paused) return DrawPauseMenu(ctx, w);

@@ -1,0 +1,34 @@
+// App Store app previews: 26 s of game footage only (no AI pictures, no added text), timed in beats of
+// the appstore-preview cue (152 BPM): open 0 (急急风), climax 8, finale 40 (大锣 at 56, 58, 60), end 66.
+// Takes come from TrailerCapture.StartAt plan "store" (touch UI on, as on iOS), one recording per size:
+// 1920×886 serves every iPhone (Duo included), 1600×1200 every iPad. 30 fps, H.264 High 4.0, AAC 256k.
+{
+  "bpm": 152,
+  "fps": 60,
+  "outFps": 30,
+  "encoding": "appstore",
+  "music": "../../Artifacts/trailer/music/appstore-preview.wav",
+  "raw": "../../Artifacts/appstore/video_iphone",
+  "out": "../../Artifacts/appstore/out",
+  "images": {},
+  "renditions": [
+    { "raw": "../../Artifacts/appstore/video_iphone", "file": "preview-iphone-1920x886.mp4", "width": 1920, "height": 886 },
+    { "raw": "../../Artifacts/appstore/video_ipad", "file": "preview-ipad-1600x1200.mp4", "width": 1600, "height": 1200 }
+  ],
+  "shots": [
+    { "at": 0, "beats": 4, "take": "title", "in": 200 },
+    { "at": 4, "beats": 4, "take": "select", "in": 120 },
+
+    { "at": 8, "beats": 6, "take": "s1_wusong_likui_jy", "in": 360 },
+    { "at": 14, "beats": 6, "take": "s3_luzhishen_yanqing_ls", "in": 1000 },
+    { "at": 20, "beats": 6, "take": "s2_linchong_husanniang_ls", "in": 620 },
+    { "at": 26, "beats": 7, "take": "s1_wusong_likui_jy", "in": 1700 },
+    { "at": 33, "beats": 7, "take": "s3_luzhishen_yanqing_ls", "in": 140 },
+
+    { "at": 40, "beats": 7, "take": "s2_linchong_husanniang_ls", "in": 1960 },
+    { "at": 47, "beats": 9, "take": "s3_luzhishen_yanqing_ls", "in": 3150 },
+    { "at": 56, "beats": 6, "take": "s2_linchong_husanniang_ls", "in": 2990 },
+    { "at": 62, "beats": 4, "take": "title", "in": 300 }
+  ],
+  "captions": []
+}

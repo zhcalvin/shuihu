@@ -5,7 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Shuihu.Core",
-        "Shuihu.Anim"
+        "Shuihu.Anim",
+        "Shuihu.Editor"
     ],
     "includePlatforms": [
         "Editor"

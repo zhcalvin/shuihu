@@ -36,7 +36,7 @@ shuihu/
 ├── tests/Shuihu.Core.Tests/             在 Unity 外跑核心测试的 .NET 工程
 ├── tools/MusicSynth/                    原创配乐合成器：简谱 + 锣鼓谱 → 唢呐/笛子/二胡/琵琶/锣鼓（render.sh 生成 OGG）
 ├── tools/tripo/                         Tripo 生成模型 / 背景图的命令行工具和提示词
-├── tools/Trailer/                       宣传片剪辑工具：实机录像 + AI 插画运镜 + 字幕卡 + 音效重建（render.sh）
+├── tools/Trailer/                       宣传片和 App Store 预览视频剪辑工具：实机录像 + AI 插画运镜 + 字幕卡 + 音效重建（render.sh）
 └── docs/                              STATUS / DECISIONS / ENVIRONMENT / 打击感与参考资料
 ```
 

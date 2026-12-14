@@ -1,26 +1,27 @@
 # 项目状态
 
-更新：2026-12-13 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已做好** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-14 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，App Store 送审素材已备好（等许可证水印处理）** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 361/361（含拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 376/376（含 App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 351/351 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
-| 配乐合成器测试（dotnet） | PASS 82/82（含宣传片配乐）：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
-| 宣传片剪辑工具测试（dotnet） | PASS 47/47（含招式指令提示）：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
+| 配乐合成器测试（dotnet） | PASS 83/83（含宣传片和 App 预览配乐）：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
+| 宣传片剪辑工具测试（dotnet） | PASS 55/55（含招式指令提示、App 预览规格）：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
 | 宣传片成片（第二版） | PASS：70 秒 1080p60 H.264 + AAC 320k，响度 -13.1 LUFS；34 个镜头逐个抽帧检查 | `tools/Trailer/render.sh` → `Artifacts/trailer/out/` |
+| App Store 素材 | PASS：截图 5 种尺寸 × 5 张（尺寸精确、无透明通道）；预览视频 2 个，ffprobe 确认 H.264 High 4.0、30 fps、约 10.8 Mbps、AAC 256k 立体声、26.07 秒；同一场战斗在两种分辨率下逐帧状态一致 | `Artifacts/appstore/upload/` |
 | 景阳冈场地 + 选场地 | PASS：Play 模式截图检查（月夜、山神庙、青石、榜文告示牌；选人界面「场地」行，背景实时切换） | `Artifacts/screens/jingyang_*.png`、`select_stage.png` |
 | 连段挑战可完成性 | PASS 25/25（6 名角色）：每个挑战都用真实按键在模拟里打通 | `ComboTrialTests.Trial_IsPossible_*` |
 | 真模型 + 梁山场景 | PASS：Play 模式截图检查（武松、林冲持丈八蛇矛、替天行道旗、CPU 对打） | `Artifacts/screens/fight_*.png` |
 | 出招表 / 连段挑战界面 | PASS：Play 模式截图检查 | 截图在 `Artifacts/screens/` |
 | Play 模式手动检查 | PASS：画面、简体中文 HUD、关节人偶各招式姿势已截图检查 | 截图在 `Artifacts/screens/`（不进 git） |
 | macOS 开发版构建 | PASS：168 MB；启动后日志无错误 | 菜单 Shuihu → Build → macOS |
-| iOS Xcode 工程（IL2CPP） | PASS：0 错误 | 菜单 Shuihu → Build → iOS Xcode 工程 |
+| iOS Xcode 工程（IL2CPP） | PASS：0 错误；Info.plist 构建号 1、ITSAppUsesNonExemptEncryption = NO | 菜单 Shuihu → Build → iOS Xcode 工程 |
 | iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm` | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
 | iPhone 真机运行 | PARTIAL：2026-12-12 装过一次带音乐和景阳冈的开发版；修好开发控制台后的正式版已签名构建（`Artifacts/build/ios-dd/.../ProductName.app`），手机当时未连接，还没装上。同一份代码的 iOS 模拟器版启动正常、日志无错误（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
 | 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
@@ -177,6 +178,7 @@
   - 出招表（暂停菜单 / F5）：旁边多了「推荐连段」，列出该角色全部连段挑战（每条都有测试用真实按键打通过），以及超必杀取消的规则。
   - 数据：`Core/Training/CommandGuide.cs`；界面：`Game/Hud/CommandPanel.cs`。燕青的超必杀是投技，接不进连段，所以显示「贴身使出，无法防御」。
 - **宣传片第二版**：一开场就是实机打斗；开头字幕讲缘起（从小爱玩拳皇、街霸，收集过水浒卡，一直想玩水浒格斗，最近用 Claude 做出来）；然后讲格斗细节（连段、搓招、拳皇式超必杀、选人界面和出招表里的连招技巧）；AI 插画插在实机中间，并接到游戏里对应的招式（武松打虎 → 景阳冈打虎，林冲雪夜 → 风雪山神庙，鲁智深倒拔垂杨柳 → 游戏里的倒拔垂杨柳）；实机镜头里每个必杀技、超必杀出招时，按拳皇的样式在出招方弹出指令和招式名（按录像里的事件自动生成）；片尾强调还在持续更新。配乐重新编排成一开始就是快节奏。新增录像：带出招指南的选人界面、出招表、两场新对战（`capture/TrailerCapture.cs` 的 `guide` 计划）；招式表由 `capture/ExportMoves.cs` 从游戏导出。
+- **去掉片中字幕**（按要求）：缘起、格斗细节、好汉名字和片尾文案都不再叠在画面上，这些内容放在投稿简介里；保留标题卡、角标「实机画面 / AI 生成画面」、出招指令提示，片尾只留 logo 和 momoyu.ltd。
 
 ## 已知问题 / 风险
 
@@ -187,11 +189,23 @@
 - **平衡**：40 场 CPU 对战中鲁智深赢了 33 场。这主要反映的是 CPU 的出招套路，需要真人测试后再调数值。
 - **中文字体**：现在用的是系统字体回退，iOS 和 macOS 上能正常显示。正式版要打包思源字体（OFL 许可）。
 - **HUD** 现在用 OnGUI 绘制，后面再换成 uGUI 或 UI Toolkit，加上主菜单和选人界面。
-- **Bundle ID** 还是占位的 `com.example.shuihu`。
+- ~~Bundle ID 是占位的 `com.example.shuihu`~~：已改为 `com.zhcalvin.shuihu`。
 - ~~Unity AI 包~~：已按负责人要求移除 `com.unity.ai.assistant` / `com.unity.ai.inference`，iOS 的 `SENTIS_ANALYTICS_ENABLED` 编译开关也已清掉（2026-12-09）。
 - **模型资源进 git**：`Resources/Characters`、`Resources/Props` 里的 FBX 共约 16 MB，提交前考虑 Git LFS。
 - **模型不做左右镜像**：朝左时露出的是另一侧身体（和铁拳类似），以后可考虑镜像。
 - **在 Play 模式中改代码**会触发运行中重编译，产生大量空引用报错（不是游戏 bug）。改代码前先停止 Play。
+
+## 2026-12-14 App Store 送审素材
+
+- **素材**（`Artifacts/appstore/upload/`，不进 git）：按 App Store Connect 的五个位置各一个文件夹——iPhone 6.9″（2868×1320）、iPhone 6.3″（2622×1206，必填）、iPhone Duo 外屏（2034×1398）、iPhone Duo 内屏（2853×2007）、iPad 13″（2752×2064，必填）。每个 5 张横屏截图 + 1 个预览视频（iPhone 各尺寸用 1920×886，iPad 用 1600×1200，Apple 规定的尺寸）。上架文字、隐私、分级、审核备注的建议写在 `listing.md`。
+- **怎么做的**：截图和视频都在编辑器里按目标分辨率直接渲染（不是从 16:9 裁切），打开触屏按键、隐藏键盘提示，和 iOS 版一样。录像脚本 `capture/TrailerCapture.cs` 新增 `StartAt`（分辨率、语言、只存指定帧）和 `store` 计划（标题、选人、出招表、三场固定种子的对战，任何分辨率下都打出同一场）。预览视频只用游戏实录，配乐是新写的 26 秒短版（`Trailer.Preview`：急急风 → 高潮 → 大锣收尾）。剪辑工具支持一份剪辑表输出多个尺寸（`renditions`）和 App Store 编码（`encoding: appstore`，校验 15–30 秒、≤30 fps、只能用实录）。重新出片：`tools/Trailer/render.sh`。
+- **游戏改动**：
+  - **触屏界面开关** `TouchUi`：手机、平板默认打开，显示触屏按键并隐藏所有键盘提示（以前 iPhone 上会显示「J / 回车 确定」）。
+  - **出招表窄屏布局** `MoveListLayout`：iPad（4:3）上「推荐连段」原来会超出屏幕左边，现在两栏按屏幕宽度收窄。
+  - 触屏按键改为画在出招表下面，打开出招表时文字不再被按键挡住。
+  - **iOS 送审设置** `IosStoreSettings`：构建号从 0 改为 1（以后每次上传加 1）；Info.plist 写入 `ITSAppUsesNonExemptEncryption = NO`（游戏没有联网和加密），上传后不再问出口合规。
+- **网页版**：已构建并通过本地真浏览器测试（选人界面出招指南、对战、音乐、无报错），首页标语改为「自制游戏，打开网页就能玩」。发布时 SSH 失败：本机 `known_hosts` 里服务器的记录在 12-13 被清掉了（服务器指纹和旧记录一致），等负责人确认后恢复记录再发布。
+- **送审前必须处理**：iOS 和网页版构建右下角的「trial version」水印（见已知问题）。
 
 ## 下一步（建议顺序）
 

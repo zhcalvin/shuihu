@@ -1,3 +1,4 @@
+using Shuihu.Game.Input;
 using System.Collections.Generic;
 using Shuihu.Core.Sim;
 using Shuihu.Game.Hud;
@@ -75,6 +76,9 @@ namespace Shuihu.Game.Flow
             return clicked;
         }
 
-        public static void Hint() => MenuUi.Title(Loc.T("menu.hint"), 1010f, 24, MenuUi.Muted);
+        public static void Hint()
+        {
+            if (TouchUi.KeyboardHints) MenuUi.Title(Loc.T("menu.hint"), 1010f, 24, MenuUi.Muted);
+        }
     }
 }

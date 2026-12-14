@@ -24,11 +24,14 @@ namespace Shuihu.EditorTools
 
         /// <summary>
         /// Exports the Xcode project (IL2CPP) as a release build: no Development Console overlay, no
-        /// profiler hooks. Signing and device install happen in Xcode.
+        /// profiler hooks, App Store settings from <see cref="IosStoreSettings"/>. Signing and upload happen in Xcode.
         /// </summary>
         [MenuItem("Shuihu/Build/iOS Xcode 工程")]
-        public static void BuildIosXcode() =>
+        public static void BuildIosXcode()
+        {
+            PlayerSettings.iOS.buildNumber = IosStoreSettings.BuildNumber(PlayerSettings.iOS.buildNumber);
             Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"), development: false);
+        }
 
         /// <summary>
         /// Web build for momoyu.ltd: gzip-precompressed player, crunch-compressed capped textures

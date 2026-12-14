@@ -1,7 +1,7 @@
 // The promo video, timed in beats of the trailer cue (152 BPM: a bar is 4 beats, 1.58 s).
 // Music sections: open 0, story 8, title 40, details 48, heroes 80, climax 112, finale 144 (gong tail to 178).
 // Takes are the frame-locked recordings in Artifacts/trailer/raw (in = first frame); stills are the AI paintings.
-// "callouts" pops up the command of each special / super started in the shot (moves.json, see capture/ExportMoves.cs).
+// No subtitles: the end card has only the logo and momoyu.ltd. "callouts" pops up the command of each special / super started in the shot (moves.json, see capture/ExportMoves.cs).
 {
   "bpm": 152,
   "fps": 60,
@@ -59,27 +59,7 @@
     { "at": 144, "beats": 34, "still": "heroes", "move": { "from": [0.5, 0.5, 1.0], "to": [0.52, 0.56, 0.84] }, "fx": "embers", "label": "ai", "dissolve": 2 }
   ],
   "captions": [
-    { "at": 8.5, "beats": 7, "style": "say", "text": "从小爱玩《拳皇》《街霸》" },
-    { "at": 16.5, "beats": 7, "style": "say", "text": "小时候还收集过水浒卡" },
-    { "at": 24.5, "beats": 7, "style": "say", "text": "一直想玩一款水浒题材的格斗游戏" },
-    { "at": 32.5, "beats": 7, "style": "say", "text": "最近，我用 Claude 把它做了出来" },
-
-    { "at": 48.5, "beats": 7, "style": "feature", "sub": "格斗细节 · 连段", "text": "轻 → 重 → 必杀技 一气呵成" },
-    { "at": 56.5, "beats": 5, "style": "feature", "sub": "格斗细节 · 必杀技", "text": "经典搓招 ↓↘→ ↓↙← →↓↘" },
-    { "at": 66.25, "beats": 5.5, "style": "feature", "sub": "怒气满一格 · 必杀技命中可取消", "text": "超必杀 参考拳皇大招指令" },
-    { "at": 72.5, "beats": 7, "style": "say", "text": "选人界面和出招表里都有连招技巧", "sub": "新手也能搓出超必杀" },
-
-    { "at": 82.25, "beats": 3.5, "style": "name", "text": "武松", "sub": "行者 · 景阳冈打虎" },
-    { "at": 88.25, "beats": 3.5, "style": "name", "text": "林冲", "sub": "豹子头 · 风雪山神庙" },
-    { "at": 94.25, "beats": 3.5, "style": "name", "text": "鲁智深", "sub": "花和尚 · 倒拔垂杨柳" },
-    { "at": 98.25, "beats": 3.5, "style": "name", "text": "李逵", "sub": "黑旋风 · 双板斧" },
-    { "at": 102.25, "beats": 3.5, "style": "name", "text": "扈三娘", "sub": "一丈青 · 日月双刀" },
-    { "at": 106.25, "beats": 5.5, "style": "name", "text": "燕青", "sub": "浪子 · 川弩" },
-
     { "at": 145, "beats": 33, "style": "logo", "text": "替天行道 · 以武会友" },
-    { "at": 146, "beats": 14, "style": "info", "text": "网页版 现已上线", "sub": "免费畅玩 · 手机、电脑浏览器打开即玩" },
-    { "at": 160.5, "beats": 8.5, "style": "info", "text": "还在不停更新：更多好汉、更多场景", "sub": "即将登陆 iOS · 微信小游戏" },
-    { "at": 169.5, "beats": 8.5, "style": "info", "text": "项目准备开源", "sub": "欢迎关注、一键三连" },
     { "at": 147, "beats": 31, "style": "url", "text": "momoyu.ltd" }
   ]
 }

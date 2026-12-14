@@ -2,6 +2,7 @@ using Shuihu.Core.AI;
 using Shuihu.Core.Data;
 using Shuihu.Core.Modes;
 using Shuihu.Game.Hud;
+using Shuihu.Game.Input;
 using Shuihu.Game.View;
 using UnityEngine;
 
@@ -104,7 +105,7 @@ namespace Shuihu.Game.Flow
                 if (click.Kind != SelectClickKind.None) result = click;
             }
             if (MenuUi.Item(new Rect(28f, 28f, 190f, 64f), "◀ " + Loc.T("setup.back"), false, 30)) result = new SelectClick(SelectClickKind.Back);
-            MenuUi.Title(Loc.T("select.hint"), 1010f, 24, MenuUi.Muted);
+            if (TouchUi.KeyboardHints) MenuUi.Title(Loc.T("select.hint"), 1010f, 24, MenuUi.Muted);
             return result;
         }
 

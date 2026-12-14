@@ -45,6 +45,14 @@ public static class Trailer
         },
         Loop: false, TailSeconds: 4.0);
 
+    /// <summary>
+    /// The App Store app previews (15–30 s): the 急急风 roll, the build under the fights, and the finale's
+    /// 大锣 — 16 bars, 25.3 s.
+    /// </summary>
+    public static readonly Song Preview = new("appstore-preview", "梁山斗 App 预览", 152, Pitch.Key("C4"),
+        new[] { Titian.Intro with { Name = "open" }, Titian.Build with { Name = "climax" }, Finale },
+        Loop: false, TailSeconds: 2.0);
+
     /// <summary>Where each section starts.</summary>
     public static IReadOnlyList<Cue> Cues(Song song)
     {
