@@ -192,7 +192,7 @@ namespace Shuihu.Game.Hud
                 "WASD move  J light  K heavy  L special  I super  |  F5 moves  F1 boxes  Esc pause",
             },
             ["hud.shadow"] = new[] { "·影", "·影", " (Shadow)" },
-            ["game.title"] = new[] { "水浒 · 梁山斗", "水滸 · 梁山鬥", "WATER MARGIN · LIANGSHAN DUEL" },
+            ["game.title"] = new[] { GameName.App, "街頭水滸", "STREET WATER MARGIN" },
             ["game.subtitle"] = new[] { "替天行道　以武会友", "替天行道　以武會友", "Heroes of the Marsh" },
             ["menu.versus"] = new[] { "快速对战", "快速對戰", "Quick Battle" },
             ["menu.challenge"] = new[] { "十八碗闯关", "十八碗闖關", "The Eighteen Bowls" },
@@ -313,6 +313,10 @@ namespace Shuihu.Game.Hud
             Debug.LogWarning($"[Loc] Missing key '{key}'");
             return key ?? string.Empty;
         }
+
+        /// <summary>The text for <paramref name="key"/> in a given language, whatever the current one.</summary>
+        public static string T(string key, Lang lang) =>
+            key != null && Table.TryGetValue(key, out var entry) ? entry[(int)lang] : key ?? string.Empty;
 
         public static string T(string key, object arg) => string.Format(T(key), arg);
 

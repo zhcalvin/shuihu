@@ -39,7 +39,7 @@ namespace Shuihu.EditorTools
         public static void ConfigureIos()
         {
             PlayerSettings.companyName = string.IsNullOrEmpty(PlayerSettings.companyName) ? "Shuihu" : PlayerSettings.companyName;
-            PlayerSettings.productName = "水浒群英";
+            PlayerSettings.productName = GameName.App;
             var ios = NamedBuildTarget.iOS;
             if (PlayerSettings.GetApplicationIdentifier(ios).StartsWith("com.DefaultCompany"))
             {

@@ -1,13 +1,13 @@
 # 项目状态
 
-更新：2026-12-14 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，App Store 送审素材已备好（等许可证水印处理）** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-14 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，已改名「街头水浒」，App Store 构建 1 已上传，送审素材已备好** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 376/376（含 App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 386/386（含游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 351/351 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
@@ -21,8 +21,8 @@
 | 出招表 / 连段挑战界面 | PASS：Play 模式截图检查 | 截图在 `Artifacts/screens/` |
 | Play 模式手动检查 | PASS：画面、简体中文 HUD、关节人偶各招式姿势已截图检查 | 截图在 `Artifacts/screens/`（不进 git） |
 | macOS 开发版构建 | PASS：168 MB；启动后日志无错误 | 菜单 Shuihu → Build → macOS |
-| iOS Xcode 工程（IL2CPP） | PASS：0 错误；Info.plist 构建号 1、ITSAppUsesNonExemptEncryption = NO | 菜单 Shuihu → Build → iOS Xcode 工程 |
-| iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm` | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
+| iOS Xcode 工程（IL2CPP） | PASS：0 错误；Info.plist 名称「街头水浒」、构建号 2、ITSAppUsesNonExemptEncryption = NO；Bundle ID `ltd.momoyu.shuihu`；含「Generate UnityRuntime dSYM」构建阶段 | 菜单 Shuihu → Build → iOS Xcode 工程 |
+| iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm`；2026-12-14 无签名 Archive 成功，dSYMs 里有 UnityRuntime.framework.dSYM，UUID 和嵌入的框架一致 | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
 | iPhone 真机运行 | PARTIAL：2026-12-12 装过一次带音乐和景阳冈的开发版；修好开发控制台后的正式版已签名构建（`Artifacts/build/ios-dd/.../ProductName.app`），手机当时未连接，还没装上。同一份代码的 iOS 模拟器版启动正常、日志无错误（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
 | 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
 | Android | NOT_RUN：未安装 Android 模块，目前不在范围内 | — |
@@ -85,7 +85,7 @@
 
 ## 2026-12-11 做成完整游戏
 
-- **主菜单**（水浒 · 梁山斗）：背景里武松和林冲电脑对打。选项：对战电脑 / 十八碗闯关 / 训练模式 / 语言（桌面版还有退出）。键盘 ↑↓←→ + J/回车 确定、K/Esc 返回，也支持鼠标和触屏点击。
+- **主菜单**（标题 logo）：背景里武松和林冲电脑对打。选项：对战电脑 / 十八碗闯关 / 训练模式 / 语言（桌面版还有退出）。键盘 ↑↓←→ + J/回车 确定、K/Esc 返回，也支持鼠标和触屏点击。
 - **对战电脑**：选我方、对手、难度，三局两胜，结束后显示胜负和比分，可以再战或回主菜单。
 - **电脑分 8 级**（`Core/AI/CpuProfile.cs`），玩家可选四档：简单=1、普通=3、困难=5、宗师=7。等级越高：防御和对空概率越高、反应越快、连段概率越高、会惩罚玩家的破绽（收招/落地）、会用超必杀。每种反应每次机会只掷一次骰子。测试保证：简单只出单招，宗师能打出 3 连以上，宗师对简单 6 场至少赢 5 场。
 - **十八碗闯关**（`Core/Modes/Challenge.cs`，有测试）：武松连打 18 关，每关一回合 60 秒。
@@ -189,7 +189,7 @@
 - **平衡**：40 场 CPU 对战中鲁智深赢了 33 场。这主要反映的是 CPU 的出招套路，需要真人测试后再调数值。
 - **中文字体**：现在用的是系统字体回退，iOS 和 macOS 上能正常显示。正式版要打包思源字体（OFL 许可）。
 - **HUD** 现在用 OnGUI 绘制，后面再换成 uGUI 或 UI Toolkit，加上主菜单和选人界面。
-- ~~Bundle ID 是占位的 `com.example.shuihu`~~：已改为 `com.zhcalvin.shuihu`。
+- ~~Bundle ID 是占位的 `com.example.shuihu`~~：现在是 `ltd.momoyu.shuihu`（App Store Connect 里注册的，2026-12-14）。
 - ~~Unity AI 包~~：已按负责人要求移除 `com.unity.ai.assistant` / `com.unity.ai.inference`，iOS 的 `SENTIS_ANALYTICS_ENABLED` 编译开关也已清掉（2026-12-09）。
 - **模型资源进 git**：`Resources/Characters`、`Resources/Props` 里的 FBX 共约 16 MB，提交前考虑 Git LFS。
 - **模型不做左右镜像**：朝左时露出的是另一侧身体（和铁拳类似），以后可考虑镜像。
@@ -206,6 +206,12 @@
   - **iOS 送审设置** `IosStoreSettings`：构建号从 0 改为 1（以后每次上传加 1）；Info.plist 写入 `ITSAppUsesNonExemptEncryption = NO`（游戏没有联网和加密），上传后不再问出口合规。
 - **网页版**：已构建并通过本地真浏览器测试（选人界面出招指南、对战、音乐、无报错），首页标语改为「自制游戏，打开网页就能玩」。发布时 SSH 失败：本机 `known_hosts` 里服务器的记录在 12-13 被清掉了（服务器指纹和旧记录一致），等负责人确认后恢复记录再发布。
 - **送审前必须处理**：iOS 和网页版构建右下角的「trial version」水印（见已知问题）。
+
+## 2026-12-14 改名「街头水浒」、上传 dSYM 警告
+
+- **改名**：游戏名改为「街头水浒」（繁體「街頭水滸」，英文 STREET WATER MARGIN / Street Water Margin）。应用名（`PlayerSettings.productName`，iOS 主屏幕和网页标签页显示的名字）和标题文字都从 `GameName.App` 来，测试保证两者一致。标题 logo 重新用 Tripo 生成（`tools/tripo/prompts/logo_wide.txt`），游戏标题画面和网页加载页都换了。App 图标（「斗」字印章）不变。
+- **App Store 上传**：构建 1（旧名字）已在 12-14 上传成功。上传时 Xcode 提示 "The archive did not include a dSYM for the UnityRuntime.framework"：Unity 6.6 的 UnityRuntime.framework 是静态库，Xcode 嵌入时换成一个没有调试符号的空壳动态库，所以没有 dSYM。导出 Xcode 工程时 `IosStoreSettings` 会在 App 目标最后加一个构建阶段，用 `dsymutil` 给这个空壳生成 dSYM（UUID 对得上），Archive 里就有了。这个提示只是警告，不影响上传。
+- **Bundle ID / Team**：同步成负责人在 Xcode 里用的 `ltd.momoyu.shuihu` 和发布 Team，重新导出不会再变回旧值。构建号改为 2，以后每次上传都要加 1。
 
 ## 下一步（建议顺序）
 

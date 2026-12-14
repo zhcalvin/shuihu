@@ -32,7 +32,7 @@ public static class Trailer
             (Drum.Nao, Bars(5, "....X.......X...") + "X..............."),
             (Drum.Daluo, "X..............." + Rest(3) + "X......." + "X......." + "X...............")));
 
-    public static readonly Song Song = new("trailer", "梁山斗 宣传片", 152, Pitch.Key("C4"),
+    public static readonly Song Song = new("trailer", "街头水浒 宣传片", 152, Pitch.Key("C4"),
         new[]
         {
             Titian.Intro with { Name = "open" },
@@ -49,7 +49,7 @@ public static class Trailer
     /// The App Store app previews (15–30 s): the 急急风 roll, the build under the fights, and the finale's
     /// 大锣 — 16 bars, 25.3 s.
     /// </summary>
-    public static readonly Song Preview = new("appstore-preview", "梁山斗 App 预览", 152, Pitch.Key("C4"),
+    public static readonly Song Preview = new("appstore-preview", "街头水浒 App 预览", 152, Pitch.Key("C4"),
         new[] { Titian.Intro with { Name = "open" }, Titian.Build with { Name = "climax" }, Finale },
         Loop: false, TailSeconds: 2.0);
 
