@@ -24,7 +24,7 @@
 | iOS Xcode 工程（IL2CPP） | PASS：0 错误；Info.plist 名称「街头水浒」、构建号 2、ITSAppUsesNonExemptEncryption = NO；Bundle ID `ltd.momoyu.shuihu`；含「Generate UnityRuntime dSYM」构建阶段 | 菜单 Shuihu → Build → iOS Xcode 工程 |
 | iOS 原生编译（无签名） | PASS：`** BUILD SUCCEEDED **`，包含 `ShuihuHaptics.mm`；2026-12-14 无签名 Archive 成功，dSYMs 里有 UnityRuntime.framework.dSYM，UUID 和嵌入的框架一致 | `xcodebuild ... -sdk iphoneos CODE_SIGNING_ALLOWED=NO` |
 | iPhone 真机运行 | PARTIAL：2026-12-12 装过一次带音乐和景阳冈的开发版；修好开发控制台后的正式版已签名构建（`Artifacts/build/ios-dd/.../ProductName.app`），手机当时未连接，还没装上。同一份代码的 iOS 模拟器版启动正常、日志无错误（免费描述文件 7 天后过期，需重装） | `xcodebuild ... DEVELOPMENT_TEAM=R8ASGWM2M6`（不要在命令行覆盖 `PRODUCT_BUNDLE_IDENTIFIER`，否则 UnityFramework 会和 App 同名而装不上）；`xcrun devicectl device install app` |
-| 网页版（momoyu.ltd） | PASS：线上真浏览器测试——首页第一个游戏、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
+| 网页版（momoyu.ltd） | PASS（2026-12-14 改名后重新发布）：线上真浏览器测试——首页第一个游戏「街头水浒」、加载进度条 0→100%（74 档）、点菜单进入对战、无报错 | `node tests/browser-shuihu.mjs`（momoyu 仓库） |
 | Android | NOT_RUN：未安装 Android 模块，目前不在范围内 | — |
 | 人工手感 / 平衡 | NOT_RUN：需要真人试玩 | — |
 
@@ -204,7 +204,7 @@
   - **出招表窄屏布局** `MoveListLayout`：iPad（4:3）上「推荐连段」原来会超出屏幕左边，现在两栏按屏幕宽度收窄。
   - 触屏按键改为画在出招表下面，打开出招表时文字不再被按键挡住。
   - **iOS 送审设置** `IosStoreSettings`：构建号从 0 改为 1（以后每次上传加 1）；Info.plist 写入 `ITSAppUsesNonExemptEncryption = NO`（游戏没有联网和加密），上传后不再问出口合规。
-- **网页版**：已构建并通过本地真浏览器测试（选人界面出招指南、对战、音乐、无报错），首页标语改为「自制游戏，打开网页就能玩」。发布时 SSH 失败：本机 `known_hosts` 里服务器的记录在 12-13 被清掉了（服务器指纹和旧记录一致），等负责人确认后恢复记录再发布。
+- **网页版**：已构建并通过本地真浏览器测试（选人界面出招指南、对战、音乐、无报错），首页标语改为「自制游戏，打开网页就能玩」。发布时 SSH 失败：本机 `known_hosts` 里服务器的记录在 12-13 被清掉了；12-14 经负责人同意，核对指纹一致后恢复，已和改名一起发布（版本 20261214T161749Z-c11f8586）。
 - **送审前必须处理**：iOS 和网页版构建右下角的「trial version」水印（见已知问题）。
 
 ## 2026-12-14 改名「街头水浒」、上传 dSYM 警告
