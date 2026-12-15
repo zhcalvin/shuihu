@@ -29,6 +29,7 @@ namespace Shuihu.EditorTools
         [MenuItem("Shuihu/Build/iOS Xcode 工程")]
         public static void BuildIosXcode()
         {
+            XcodeGuard.EnsureClosed(XcodeGuard.XcodeRunning());
             PlayerSettings.iOS.buildNumber = IosStoreSettings.BuildNumber(PlayerSettings.iOS.buildNumber);
             Run(BuildTarget.iOS, Path.Combine(OutputRoot, "ios-xcode"), development: false);
         }

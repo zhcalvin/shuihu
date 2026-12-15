@@ -7,7 +7,7 @@
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 386/386（含游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 388/388（含导出 iOS 前检查 Xcode 已退出、游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 351/351 | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
@@ -192,6 +192,8 @@
 - ~~Bundle ID 是占位的 `com.example.shuihu`~~：现在是 `ltd.momoyu.shuihu`（App Store Connect 里注册的，2026-12-14）。
 - ~~Unity AI 包~~：已按负责人要求移除 `com.unity.ai.assistant` / `com.unity.ai.inference`，iOS 的 `SENTIS_ANALYTICS_ENABLED` 编译开关也已清掉（2026-12-09）。
 - **模型资源进 git**：`Resources/Characters`、`Resources/Props` 里的 FBX 共约 16 MB，提交前考虑 Git LFS。
+- **导出 iOS 工程前要先退出 Xcode**：Unity 6000.6.12f1 导出时会问正在运行的 Xcode 27「工程开着没有」，Xcode 27 不认这个调用（`-[SBApplication workspaceDocuments]: unrecognized selector`），编辑器直接崩溃。`XcodeGuard` 会在 Xcode 运行时停止导出并提示，不再崩溃（2026-12-15）。
+- **「trial version」水印还没去掉**（2026-12-15）：旧的序列号许可证（12-08 激活、12-11 到期）已退回，编辑器日志显示现在是 Unity Personal，重启编辑器、清浏览器缓存后重新构建，网页版右下角仍有水印。授权日志里「去水印」授权（`com.unity.editor.watermarks.disable`）只在 12-08、12-09 那个序列号许可证有效时给过，个人版一直没有。Unity 官方问题页已下线，支持文章要登录。待负责人确认账号计划或联系 Unity 支持。
 - **模型不做左右镜像**：朝左时露出的是另一侧身体（和铁拳类似），以后可考虑镜像。
 - **在 Play 模式中改代码**会触发运行中重编译，产生大量空引用报错（不是游戏 bug）。改代码前先停止 Play。
 
