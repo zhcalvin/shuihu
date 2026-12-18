@@ -9,7 +9,8 @@
 // "guide" (select + move list + two fights), "store" (App Store media: menus, move list, three fights),
 // "wechat" (WeChat mini game review shots: title and settings, every hero, fights with pause and results,
 // training, the 十八碗 cards; the WeChat edition's name 街头水浒斗); "wechat_ch" (its 十八碗 cards only) and
-// "wechat_run" (a whole 十八碗 run to its end screen; the best record it saves is put back afterwards).
+// "wechat_run" (a whole 十八碗 run to its end screen; the best record it saves is put back afterwards);
+// "wechat_npc" (the CPU characters: a 宗师 opponent, the last bowl's 武松·影, a dummy that fights back).
 // StartAt also sets the resolution and language, can skip the video, and saves chosen frames as PNGs:
 //   ... --entry TrailerCapture.StartAt --args '["<outDir>", "store", 2752, 2064, "zh", false, "select:150;s1_wusong_likui_jy:2400"]'
 
@@ -131,6 +132,7 @@ public static class TrailerCapture
             "wechat" => WeChat(director, fight, outDir),
             "wechat_ch" => WeChatChallenge(director, fight, outDir),
             "wechat_run" => WeChatChallengeRun(director, fight, outDir),
+            "wechat_npc" => WeChatNpcs(director, fight, outDir),
             _ => All(director, fight, outDir),
         };
         string result = "done";
@@ -363,6 +365,49 @@ public static class TrailerCapture
         f.P1IsCpu = false;
     }
 
+    /// <summary>
+    /// The NPCs (plan "wechat_npc"): 宗师 鲁智深 against 燕青, 武松 against 武松·影 in the last bowl, and a
+    /// training dummy set to fight back. The best record is put back afterwards, as in WeChatChallengeRun.
+    /// </summary>
+    private static IEnumerator WeChatNpcs(GameDirector d, FightController f, string outDir)
+    {
+        const string StagesKey = "shuihu.challenge.bestStages", ScoreKey = "shuihu.challenge.bestScore";
+        bool hadStages = PlayerPrefs.HasKey(StagesKey), hadScore = PlayerPrefs.HasKey(ScoreKey);
+        int stages = PlayerPrefs.GetInt(StagesKey, 0), score = PlayerPrefs.GetInt(ScoreKey, 0);
+        yield return WeChatLook(f);
+        f.P1IsCpu = true;
+        yield return WeChatFight(d, f, outDir, "wx_npc_master", CharacterIds.YanQing, CharacterIds.LuZhishen,
+            StageIds.Jingyang, 360u, null, CpuProfiles.MaxLevel);
+
+        Call(d, "ToTitle");
+        yield return null;
+        Set(f, "_seed", 370u);
+        Call(d, "ChooseTitle", Enum.Parse(d.GetType().GetNestedType("TitleItem", Any), "Challenge"));
+        Set(d, "_run", ChallengeRules.Start() with { Stage = ChallengeRules.StageCount });
+        yield return null;
+        Call(d, "Choose", 0);
+        yield return null;
+        f.P1IsCpu = true; // after the fight began: Begin copies the setup's (human) 1P
+        Set(f, "_p1Cpu", CpuBrain.Create(CpuMode.Fighter, CpuProfiles.MaxLevel, 97u));
+        yield return Take(outDir, "wx_npc_shadow", f, 80 * Fps, new Dictionary<int, Action>(), null, tail: 120);
+        while (Get(d, "_screen").ToString() == "Fighting") yield return null;
+
+        var mode = Get(f, "_dummyMode");
+        Set(f, "_dummyMode", CpuMode.Fighter);
+        Set(f, "_seed", 380u);
+        Call(d, "StartFight", FightSetup.Training(CharacterIds.LinChong, CharacterIds.LiKui, StageIds.Liangshan));
+        yield return null;
+        f.P1IsCpu = true;
+        yield return Take(outDir, "wx_npc_dummy", f, 900, new Dictionary<int, Action>(), null);
+        Set(f, "_dummyMode", mode);
+
+        Call(d, "ToTitle");
+        f.P1IsCpu = false;
+        if (hadStages) PlayerPrefs.SetInt(StagesKey, stages); else PlayerPrefs.DeleteKey(StagesKey);
+        if (hadScore) PlayerPrefs.SetInt(ScoreKey, score); else PlayerPrefs.DeleteKey(ScoreKey);
+        PlayerPrefs.Save();
+    }
+
     /// <summary>Just the 十八碗 part of the WeChat shots (plan "wechat_ch").</summary>
     private static IEnumerator WeChatChallenge(GameDirector d, FightController f, string outDir)
     {
@@ -437,10 +482,10 @@ public static class TrailerCapture
 
     /// <summary>A versus match through to its result screen (the director's own flow).</summary>
     private static IEnumerator WeChatFight(GameDirector d, FightController f, string outDir, string name,
-        string p1, string p2, string stage, uint seed, Dictionary<int, Action> script)
+        string p1, string p2, string stage, uint seed, Dictionary<int, Action> script, int cpuLevel = 7)
     {
         Set(f, "_seed", seed);
-        var setup = new FightSetup(GameMode.Versus, p1, p2, 7, MatchConfig.Default with { IntroFrames = 150 }, P1IsCpu: true, Stage: stage);
+        var setup = new FightSetup(GameMode.Versus, p1, p2, cpuLevel, MatchConfig.Default with { IntroFrames = 150 }, P1IsCpu: true, Stage: stage);
         Call(d, "StartFight", setup);
         yield return null;
         yield return Take(outDir, name, f, 150 * Fps, script, null, tail: 240);
