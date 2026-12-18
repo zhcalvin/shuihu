@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Shuihu.Core.Data
 {
     /// <summary>
-    /// The command list (出招表): one classic (non-assisted) command per move, grouped as
+    /// The command list (出招表): one command per move (shortcuts left out), grouped as
     /// normals → command normals → follow-ups → specials → supers, in the character's own order.
     /// </summary>
     public static class MoveList
@@ -19,7 +19,7 @@ namespace Shuihu.Core.Data
 
             foreach (var c in def.Commands)
             {
-                if (c.Assisted || !seen.Add(c.MoveId)) continue;
+                if (c.Shortcut || !seen.Add(c.MoveId)) continue;
                 buckets[GroupOf(c, def)].Add(c);
             }
 

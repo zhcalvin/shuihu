@@ -258,8 +258,8 @@ namespace Shuihu.Core.AI
         }
 
         /// <summary>
-        /// Just the opening attack of a combo plan ("5L 5*3 2 3 6L" → "5L"); plans that start with a
-        /// motion ("2 1 4L") are a single special already and are kept whole.
+        /// Just the opening attack of a combo plan ("5L 5*5 5S" → "5L"); plans that start with a
+        /// wait ("5*2 4S") are a single special already and are kept whole.
         /// </summary>
         public static string FirstMove(string plan)
         {

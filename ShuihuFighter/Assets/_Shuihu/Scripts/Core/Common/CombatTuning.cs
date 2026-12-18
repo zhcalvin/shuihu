@@ -32,9 +32,6 @@ namespace Shuihu.Core
         public const int MinScalingPercent = 30;
         public const int SuperMinScalingPercent = 50;
 
-        /// <summary>One-button (绝) specials trade damage for ease of input.</summary>
-        public const int AssistedDamagePercent = 80;
-
         // Juggles and knockdowns.
         public const int MaxJuggle = 3;
         public const int DefaultJuggleVx = 250;

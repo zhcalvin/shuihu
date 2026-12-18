@@ -140,7 +140,7 @@ namespace Shuihu.Core.Tests
 
             foreach (var step in trial.Steps)
             {
-                foreach (var input in TestDriver.ClassicInputs(def, step))
+                foreach (var input in TestDriver.CommandInputs(def, step))
                 {
                     s = TestDriver.Step(s, input);
                     progress = ComboTrialTracker.Update(progress, s, 0);

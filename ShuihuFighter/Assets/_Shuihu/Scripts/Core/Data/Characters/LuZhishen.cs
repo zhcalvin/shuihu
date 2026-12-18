@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Shuihu.Core.Input;
 using static Shuihu.Core.Data.MoveFactory;
 
@@ -38,16 +39,8 @@ namespace Shuihu.Core.Data.Characters
                 GroundPushbox = BoxSpec.CenteredCm(64, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(60, 40, 110),
                 Moves = Index(moves.ToArray()),
-                Commands = new[]
+                Commands = SimpleCommands.For(CharacterIds.LuZhishen, "236", "214", null).Concat(new[]
                 {
-                    new CommandSpec("luzhishen.super", Motion.HalfCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("luzhishen.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
-                    new CommandSpec("luzhishen.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("luzhishen.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
-                    new CommandSpec("luzhishen.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("luzhishen.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
-                    new CommandSpec("luzhishen.214L", Motion.Forward, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("luzhishen.236L", Motion.None, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("luzhishen.5HH", Motion.None, ButtonCombo.Heavy, After: "luzhishen.5H"),
                     new CommandSpec("luzhishen.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("luzhishen.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
@@ -56,7 +49,7 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("luzhishen.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("luzhishen.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("luzhishen.5L", Motion.None, ButtonCombo.Light),
-                },
+                }).ToArray(),
             };
         }
 

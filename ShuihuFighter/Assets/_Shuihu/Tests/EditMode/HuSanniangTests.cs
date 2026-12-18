@@ -17,7 +17,7 @@ namespace Shuihu.Core.Tests
         private static int Reach(MoveData m) => m.Hits[0].Box.X + m.Hits[0].Box.W;
 
         private static MatchState Lasso(MatchState s, Buttons button, Buttons p2Hold = Buttons.None) =>
-            TestDriver.Feed(s, p2Hold, In.Down, In.DownBack, In.Back | button);
+            TestDriver.Feed(s, p2Hold, In.N, In.N, In.Back | TestDriver.Special(button));
 
         [Test]
         public void IsTheFastestAndFrailest()
@@ -79,7 +79,7 @@ namespace Shuihu.Core.Tests
             Assert.That(blocked.P2.Action, Is.EqualTo(FighterAction.Launched));
 
             var jumping = TestDriver.Step(Hu1(-80, 80), In.N, In.Up);
-            jumping = TestDriver.Feed(jumping, In.N, In.N, In.N, In.N, In.Down, In.DownBack, In.Back | In.L);
+            jumping = TestDriver.Feed(jumping, In.N, In.N, In.N, In.N, In.N, In.N, In.Back | In.S);
             var events = TestDriver.CollectEvents(jumping, 40, out var end);
             Assert.That(events.Exists(e => e.Type == FightEventType.Throw), Is.False);
             Assert.That(end.P2.Health, Is.EqualTo(WuMax));

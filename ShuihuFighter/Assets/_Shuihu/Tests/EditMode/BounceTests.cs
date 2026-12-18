@@ -84,7 +84,7 @@ namespace Shuihu.Core.Tests
         {
             // 鸳鸯脚 (214H): Wu Song leaps, the second kick sends the opponent flying into a wall bounce.
             var s = Wu(-80, 80);
-            s = TestDriver.Feed(s, In.N, In.Down, In.DownBack, In.Back | In.H);
+            s = TestDriver.Feed(s, In.N, In.N, In.N, In.Back | In.SH);
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.214H"));
 
             bool leapt = false;

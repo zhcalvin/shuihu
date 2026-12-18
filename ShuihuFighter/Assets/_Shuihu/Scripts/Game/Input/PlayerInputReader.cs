@@ -41,7 +41,7 @@ namespace Shuihu.Game.Input
             if (PlatformInput.IsHeld(GameKey.Light)) b |= Buttons.Light;
             if (PlatformInput.IsHeld(GameKey.Heavy)) b |= Buttons.Heavy;
             if (PlatformInput.IsHeld(GameKey.Special)) b |= Buttons.Special;
-            if (PlatformInput.IsHeld(GameKey.SuperShortcut)) b |= Buttons.Special | Buttons.Heavy;
+            if (PlatformInput.IsHeld(GameKey.SuperShortcut)) b |= Buttons.Super;
             return b | PlatformInput.ReadGamepad() | Touch.Current;
         }
     }

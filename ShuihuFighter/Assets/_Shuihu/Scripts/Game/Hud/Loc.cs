@@ -166,7 +166,7 @@ namespace Shuihu.Game.Hud
             ["guide.combo"] = new[] { "连段", "連段", "Combo" },
             ["guide.throwsuper"] = new[] { "超必杀是投技：贴身使出，无法防御", "超必殺是投技：貼身使出，無法防禦", "The super is a throw: use it up close, it can't be blocked" },
             ["guide.rules"] = new[] { "怒气满一格可放超必杀\n必杀技命中的瞬间输入超必杀，就能取消接上", "怒氣滿一格可放超必殺\n必殺技命中的瞬間輸入超必殺，就能取消接上", "A super costs one rage bar\nInput it as a special hits to cancel into it" },
-            ["hud.superready"] = new[] { "超必杀 {0}（简易：{1}）", "超必殺 {0}（簡易：{1}）", "SUPER {0}  (easy: {1})" },
+            ["hud.superready"] = new[] { "超必杀 {0}（一键：{1}）", "超必殺 {0}（一鍵：{1}）", "SUPER {0}  (one press: {1})" },
             ["hud.combos"] = new[] { "推荐连段", "推薦連段", "Combos" },
             ["hud.movelist.close"] = new[] { "F5 关闭", "F5 關閉", "F5 to close" },
             ["hud.trials"] = new[] { "连段挑战", "連段挑戰", "Combo trials" },

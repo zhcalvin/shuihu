@@ -191,13 +191,13 @@ namespace Shuihu.Game.Hud
             if (side == 0 && full > 0) DrawSuperHint(f, mx, my + 26f);
         }
 
-        /// <summary>1P has a bar of rage: show how to spend it (KOF-style command, and the one-button way).</summary>
+        /// <summary>1P has a bar of rage: show how to spend it (↓+绝+重, or 怒 in one press).</summary>
         private static void DrawSuperHint(FighterState f, float x, float y)
         {
             var super = CommandGuide.Super(f.Def);
             if (super == null) return;
-            string command = MotionInputs.Arrows(super.Motion) + "+" + MoveNotation.Button(super.Combo);
-            string easy = MoveNotation.Button(ButtonCombo.SpecialHeavy);
+            string command = MoveNotation.Input(super.Motion, super.Combo);
+            string easy = MoveNotation.Button(ButtonCombo.Super);
             var color = Color.Lerp(Rage, Color.white, 0.5f + 0.5f * Mathf.Sin(FrameClock.Now * 5f));
             GuiKit.Text(new Rect(x, y, 760f, 34f), Loc.T("hud.superready", command, easy), 24, TextAnchor.MiddleLeft, color);
         }

@@ -6,7 +6,7 @@ namespace Shuihu.Core.AI
 {
     /// <summary>
     /// Tiny notation for scripted input sequences, one token per frame, relative to facing:
-    /// "5L 5*3 2 3 6L" = jab, wait 3 frames, then quarter-circle-forward + light.
+    /// "5L 5*5 6S" = jab, wait 5 frames, then forward + 绝.
     /// Digits are numpad directions; letters L/H/S add 轻/重/绝; "*n" repeats the token.
     /// </summary>
     public static class InputPlan

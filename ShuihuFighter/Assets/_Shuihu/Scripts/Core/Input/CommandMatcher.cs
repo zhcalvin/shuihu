@@ -15,7 +15,10 @@ namespace Shuihu.Core.Input
         /// <summary>A press stays usable for this many non-frozen frames.</summary>
         public const int PressBuffer = 4;
 
-        /// <summary>Two-button commands (轻+重, 绝+重) may be pressed this many frames apart.</summary>
+        /// <summary>
+        /// Two-button commands (绝+重) may be pressed this many frames apart. A move started by the
+        /// first button in that time is upgraded (see FighterLogic).
+        /// </summary>
         public const int ComboTolerance = 3;
 
         public static CommandMatch Find(
@@ -50,6 +53,7 @@ namespace Shuihu.Core.Input
                 case ButtonCombo.Special: return FindPress(h, Buttons.Special, now, lastConsumed);
                 case ButtonCombo.LightHeavy: return FindPair(h, Buttons.Light, Buttons.Heavy, now, lastConsumed);
                 case ButtonCombo.SpecialHeavy: return FindPair(h, Buttons.Special, Buttons.Heavy, now, lastConsumed);
+                case ButtonCombo.Super: return FindPress(h, Buttons.Super, now, lastConsumed);
                 default: return -1;
             }
         }

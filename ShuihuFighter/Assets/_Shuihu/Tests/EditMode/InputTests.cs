@@ -59,87 +59,12 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void Qcf_DetectedWithDiagonal()
-        {
-            var h = History(In.Down, In.DownFwd, In.Fwd | In.L);
-            Assert.That(MotionDetector.Detect(h, 1, Motion.QuarterCircleForward, 0), Is.True);
-        }
-
-        [Test]
-        public void Qcf_DetectedWithoutDiagonal()
-        {
-            var h = History(In.Down, In.Fwd | In.L);
-            Assert.That(MotionDetector.Detect(h, 1, Motion.QuarterCircleForward, 0), Is.True);
-        }
-
-        [Test]
-        public void Qcf_RejectsReversedOrder()
-        {
-            var h = History(In.Fwd, In.DownFwd, In.Down | In.L);
-            Assert.That(MotionDetector.Detect(h, 1, Motion.QuarterCircleForward, 0), Is.False);
-        }
-
-        [Test]
-        public void Qcf_IsMirroredWhenFacingLeft()
-        {
-            var h = History(In.Down, In.DownBack, In.Back | In.L);
-            Assert.That(MotionDetector.Detect(h, -1, Motion.QuarterCircleForward, 0), Is.True);
-            Assert.That(MotionDetector.Detect(h, 1, Motion.QuarterCircleForward, 0), Is.False);
-        }
-
-        [Test]
-        public void Qcf_ExpiresOutsideMotionWindow()
-        {
-            var frames = new Buttons[3 + 20 + 1];
-            frames[0] = In.Down;
-            frames[1] = In.DownFwd;
-            frames[2] = In.Fwd;
-            frames[frames.Length - 1] = In.L;
-            Assert.That(MotionDetector.Detect(History(frames), 1, Motion.QuarterCircleForward, 0), Is.False);
-        }
-
-        [Test]
-        public void DragonPunch_DetectedIncludingShortcut()
-        {
-            Assert.That(MotionDetector.Detect(History(In.Fwd, In.Down, In.DownFwd | In.L), 1, Motion.DragonPunch, 0), Is.True);
-            Assert.That(MotionDetector.Detect(History(In.DownFwd, In.Down, In.DownFwd | In.L), 1, Motion.DragonPunch, 0), Is.True);
-            Assert.That(MotionDetector.Detect(History(In.Down, In.DownFwd, In.Fwd | In.L), 1, Motion.DragonPunch, 0), Is.False);
-        }
-
-        [Test]
         public void Commands_MatchExpectedMoves()
         {
             Assert.That(Match(History(In.L)), Is.EqualTo("wusong.5L"));
             Assert.That(Match(History(In.Down | In.L)), Is.EqualTo("wusong.2L"));
-            Assert.That(Match(History(In.Down, In.DownFwd, In.Fwd | In.L)), Is.EqualTo("wusong.236L"));
-            Assert.That(Match(History(In.Fwd, In.Down, In.DownFwd | In.L)), Is.EqualTo("wusong.623L"));
-        }
-
-        [Test]
-        public void Commands_DragonPunchBeatsQuarterCircleWhenBothPresent()
-        {
-            var h = History(In.Fwd, In.Down, In.DownFwd, In.Fwd, In.DownFwd | In.H);
-            Assert.That(Match(h), Is.EqualTo("wusong.623H"));
-        }
-
-        [Test]
-        public void Commands_SuperIsADoubleQuarterCircleAndFallsBackWhenNotAllowed()
-        {
-            var h = History(In.Down, In.DownFwd, In.Fwd, In.Down, In.DownFwd, In.Fwd | In.H);
-            Assert.That(Match(h, allowSuper: true), Is.EqualTo("wusong.super"));
-            Assert.That(Match(h, allowSuper: false), Is.EqualTo("wusong.236H").Or.EqualTo("wusong.623H"));
-            Assert.That(Match(History(In.Down, In.DownFwd, In.Fwd | In.H), allowSuper: true), Is.EqualTo("wusong.236H"), "one quarter circle is not a super");
-        }
-
-        [Test]
-        public void Commands_AssistedSpecialButton()
-        {
-            var wu = CharacterRegistry.Get(CharacterIds.WuSong);
-            var neutral = CommandMatcher.Find(wu.Commands, History(In.S), 1, 1, -1, c => c.Context == CommandContext.Ground);
-            Assert.That(neutral.Command.MoveId, Is.EqualTo("wusong.236L"));
-            Assert.That(neutral.Command.Assisted, Is.True);
+            Assert.That(Match(History(In.S)), Is.EqualTo("wusong.236L"));
             Assert.That(Match(History(In.Fwd | In.S)), Is.EqualTo("wusong.623L"));
-            Assert.That(Match(History(In.S, In.H)), Is.EqualTo("wusong.super"));
         }
 
         [Test]

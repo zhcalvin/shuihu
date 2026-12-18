@@ -147,7 +147,7 @@ namespace Shuihu.Core.Sim
     /// <summary>
     /// A missile in flight (燕青's crossbow bolt). Owner is the player who fired it; its spec is the
     /// firing move's <see cref="ProjectileSpec"/>. Age counts frames since it was fired, and
-    /// DamagePercent is the shooter's at that moment (assisted inputs hit softer).
+    /// DamagePercent is the shooter's at that moment.
     /// </summary>
     public sealed record ProjectileState(int Owner, string MoveId, int X, int Y, int Vx, int Age, int DamagePercent = 100)
     {

@@ -41,7 +41,7 @@ namespace Shuihu.Core.Tests
         public void TurningSpear_StepsBackThenThrustsForward()
         {
             var start = Lin1();
-            var s = TestDriver.Feed(start, In.N, In.Down, In.DownBack, In.Back | In.L);
+            var s = TestDriver.Feed(start, In.N, In.N, In.N, In.Back | In.S);
             Assert.That(s.P1.MoveId, Is.EqualTo("linchong.214L"));
 
             s = TestDriver.Run(s, 6);
@@ -76,7 +76,7 @@ namespace Shuihu.Core.Tests
         public void SerpentLunge_CombosFromSpearJab()
         {
             var s = TestDriver.RunUntilEvent(TestDriver.Step(Lin1(-60, 60), In.L), FightEventType.Hit, 30);
-            s = TestDriver.Feed(s, In.N, In.Down, In.DownFwd, In.Fwd | In.L);
+            s = TestDriver.Feed(s, In.N, In.N, In.N, In.S);
             s = TestDriver.RunUntilEvent(s, FightEventType.Hit, 40);
             Assert.That(s.P1.MoveId, Is.EqualTo("linchong.236L"));
             Assert.That(s.P2.ComboHits, Is.EqualTo(2));

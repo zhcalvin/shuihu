@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Shuihu.Core.Input;
 using static Shuihu.Core.Data.MoveFactory;
 
@@ -39,19 +40,8 @@ namespace Shuihu.Core.Data.Characters
                 GroundPushbox = BoxSpec.CenteredCm(58, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(50, 40, 105),
                 Moves = Index(moves.ToArray()),
-                Commands = new[]
+                Commands = SimpleCommands.For(CharacterIds.HuSanniang, "236", "623", "214").Concat(new[]
                 {
-                    new CommandSpec("husanniang.super", Motion.DoubleQuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("husanniang.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
-                    new CommandSpec("husanniang.623H", Motion.DragonPunch, ButtonCombo.Heavy),
-                    new CommandSpec("husanniang.623L", Motion.DragonPunch, ButtonCombo.Light),
-                    new CommandSpec("husanniang.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("husanniang.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
-                    new CommandSpec("husanniang.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("husanniang.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
-                    new CommandSpec("husanniang.623L", Motion.Forward, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("husanniang.214L", Motion.Back, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("husanniang.236L", Motion.None, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("husanniang.5HH", Motion.None, ButtonCombo.Heavy, After: "husanniang.5H"),
                     new CommandSpec("husanniang.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("husanniang.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
@@ -60,7 +50,7 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("husanniang.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("husanniang.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("husanniang.5L", Motion.None, ButtonCombo.Light),
-                },
+                }).ToArray(),
             };
         }
 

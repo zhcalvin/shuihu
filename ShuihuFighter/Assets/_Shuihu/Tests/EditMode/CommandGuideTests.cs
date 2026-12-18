@@ -17,21 +17,21 @@ namespace Shuihu.Core.Tests
         };
 
         [Test]
-        public void Super_IsTheClassicCommand()
+        public void Super_IsDownSpecialHeavy()
         {
             var super = CommandGuide.Super(CharacterRegistry.Get(CharacterIds.WuSong));
-            Assert.That((super.MoveId, super.Motion, super.Combo, super.Assisted),
-                Is.EqualTo(("wusong.super", Motion.DoubleQuarterCircleForward, ButtonCombo.Heavy, false)));
+            Assert.That((super.MoveId, super.Motion, super.Combo, super.Shortcut),
+                Is.EqualTo(("wusong.super", Motion.Down, ButtonCombo.SpecialHeavy, false)));
         }
 
         [Test]
-        public void Specials_OneLinePerMotion_WithBothStrengths()
+        public void Specials_OneLinePerDirection_WithBothStrengths()
         {
             var lines = CommandGuide.Specials(CharacterRegistry.Get(CharacterIds.WuSong));
-            Assert.That(lines.Select(l => l.Motion), Is.EquivalentTo(new[] { Motion.QuarterCircleForward, Motion.QuarterCircleBack, Motion.DragonPunch }));
-            var qcf = lines.Single(l => l.Motion == Motion.QuarterCircleForward);
-            Assert.That(qcf.MoveId, Is.EqualTo("wusong.236L"));
-            Assert.That(qcf.Buttons, Is.EqualTo(new[] { ButtonCombo.Light, ButtonCombo.Heavy }));
+            Assert.That(lines.Select(l => l.Motion), Is.EquivalentTo(new[] { Motion.None, Motion.Back, Motion.Forward }));
+            var neutral = lines.Single(l => l.Motion == Motion.None);
+            Assert.That(neutral.MoveId, Is.EqualTo("wusong.236L"));
+            Assert.That(neutral.Buttons, Is.EqualTo(new[] { ButtonCombo.Special, ButtonCombo.SpecialHeavy }));
         }
 
         [TestCase(CharacterIds.WuSong)]

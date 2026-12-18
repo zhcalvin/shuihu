@@ -90,7 +90,7 @@ namespace Shuihu.Core.Tests
         public void LightCancelsIntoSpecialOnHit()
         {
             var s = TestDriver.RunUntilEvent(TestDriver.Step(TestDriver.Create(), In.L), FightEventType.Hit);
-            s = TestDriver.Feed(s, In.N, In.Down, In.DownFwd, In.Fwd | In.L);
+            s = TestDriver.Feed(s, In.N, In.N, In.N, In.S);
             s = TestDriver.RunUntilEvent(s, FightEventType.Hit, 60);
 
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.236L"));
@@ -102,7 +102,7 @@ namespace Shuihu.Core.Tests
         public void NoCancelOnWhiff()
         {
             var s = TestDriver.Create(p1XCm: -200, p2XCm: 200);
-            s = TestDriver.Feed(s, In.N, In.L, In.N, In.N, In.Down, In.DownFwd, In.Fwd | In.L);
+            s = TestDriver.Feed(s, In.N, In.L, In.N, In.N, In.N, In.N, In.S);
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.5L"));
             s = TestDriver.Run(s, 12);
             Assert.That(s.P1.MoveId, Is.Not.EqualTo("wusong.236L"));
@@ -113,7 +113,7 @@ namespace Shuihu.Core.Tests
         {
             var s = TestDriver.RunUntilEvent(TestDriver.Step(TestDriver.Create(), In.L), FightEventType.Hit);
             s = TestDriver.RunUntilEvent(TestDriver.Step(s, In.L), FightEventType.Hit, 60);
-            s = TestDriver.Feed(s, In.N, In.Down, In.DownFwd, In.Fwd | In.L);
+            s = TestDriver.Feed(s, In.N, In.N, In.N, In.S);
             s = TestDriver.RunUntilEvent(s, FightEventType.Hit, 60);
 
             Assert.That(s.P2.ComboHits, Is.EqualTo(3));
@@ -138,7 +138,7 @@ namespace Shuihu.Core.Tests
         public void Super_RequiresMeter()
         {
             var s = TestDriver.Feed(TestDriver.Create(), In.N, TestDriver.SuperInputs(CharacterIds.WuSong));
-            // No meter: a special from inside the motion comes out instead (as in KOF / SF).
+            // No rage: ↓+绝+重 gives the heavy special instead.
             Assert.That(s.P1.MoveId, Is.Not.EqualTo("wusong.super"));
             Assert.That(s.P1.MoveId, Does.StartWith("wusong.").And.EndWith("H"));
         }
@@ -161,18 +161,18 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void AssistedSpecial_DealsReducedDamage()
+        public void SpecialButton_DealsFullDamage()
         {
             var s = TestDriver.RunUntilEvent(TestDriver.Step(TestDriver.Create(), In.S), FightEventType.Hit);
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.236L"));
-            Assert.That(s.P2.Health, Is.EqualTo(LuMax - 900 * 80 / 100));
+            Assert.That(s.P2.Health, Is.EqualTo(LuMax - 900));
         }
 
         [Test]
         public void DragonPunch_IsInvulnerableDuringStartup()
         {
             var s = TestDriver.Create();
-            var p1 = new[] { In.N, In.N, In.N, In.N, In.N, In.N, In.N, In.Fwd, In.Down, In.DownFwd | In.L };
+            var p1 = new[] { In.N, In.N, In.N, In.N, In.N, In.N, In.N, In.Fwd, In.N, In.Fwd | In.S };
             var p2 = new[] { In.H };
             for (int i = 0; i < p1.Length; i++) s = TestDriver.Step(s, p1[i], i < p2.Length ? p2[i] : In.N);
             s = TestDriver.Run(s, 30);
@@ -187,14 +187,14 @@ namespace Shuihu.Core.Tests
             // Wu (P2) faces left, so crouch-guard is Down+Right (standing guard would walk him out of range).
             const Buttons wuGuard = Buttons.Down | Buttons.Right;
             var blocked = TestDriver.Create(CharacterIds.LuZhishen, CharacterIds.WuSong);
-            blocked = TestDriver.Feed(blocked, wuGuard, In.Down, In.DownBack, In.Back | In.L);
+            blocked = TestDriver.Feed(blocked, wuGuard, In.N, In.N, In.Fwd | In.S);
             blocked = TestDriver.RunUntilEvent(blocked, FightEventType.Throw, 30, Buttons.None, wuGuard);
             Assert.That(blocked.P2.Health, Is.EqualTo(WuMax - 1800));
             Assert.That(blocked.P2.Action, Is.EqualTo(FighterAction.Launched));
 
             var jumping = TestDriver.Create(CharacterIds.LuZhishen, CharacterIds.WuSong);
             jumping = TestDriver.Step(jumping, In.N, In.Up);
-            jumping = TestDriver.Feed(jumping, In.N, In.N, In.N, In.N, In.Down, In.DownBack, In.Back | In.L);
+            jumping = TestDriver.Feed(jumping, In.N, In.N, In.N, In.N, In.N, In.N, In.Fwd | In.S);
             var events = TestDriver.CollectEvents(jumping, 40, out var end);
             Assert.That(events.Exists(e => e.Type == FightEventType.Throw), Is.False);
             Assert.That(end.P2.Health, Is.EqualTo(WuMax));

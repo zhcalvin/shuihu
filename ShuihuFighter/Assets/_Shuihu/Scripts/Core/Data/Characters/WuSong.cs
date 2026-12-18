@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Shuihu.Core.Input;
 using static Shuihu.Core.Data.MoveFactory;
 
@@ -34,19 +35,8 @@ namespace Shuihu.Core.Data.Characters
                 GroundPushbox = BoxSpec.CenteredCm(66, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(50, 40, 110),
                 Moves = Index(moves.ToArray()),
-                Commands = new[]
+                Commands = SimpleCommands.For(CharacterIds.WuSong, "236", "623", "214").Concat(new[]
                 {
-                    new CommandSpec("wusong.super", Motion.DoubleQuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("wusong.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
-                    new CommandSpec("wusong.623H", Motion.DragonPunch, ButtonCombo.Heavy),
-                    new CommandSpec("wusong.623L", Motion.DragonPunch, ButtonCombo.Light),
-                    new CommandSpec("wusong.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("wusong.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
-                    new CommandSpec("wusong.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("wusong.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
-                    new CommandSpec("wusong.623L", Motion.Forward, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("wusong.214L", Motion.Back, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("wusong.236L", Motion.None, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("wusong.5HH", Motion.None, ButtonCombo.Heavy, After: "wusong.5H"),
                     new CommandSpec("wusong.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("wusong.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
@@ -55,7 +45,7 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("wusong.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("wusong.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("wusong.5L", Motion.None, ButtonCombo.Light),
-                },
+                }).ToArray(),
             };
         }
 

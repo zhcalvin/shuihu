@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Shuihu.Core.Data;
-using Shuihu.Core.Input;
 using Shuihu.Core.Training;
 using UnityEngine;
 
@@ -8,7 +7,7 @@ namespace Shuihu.Game.Hud
 {
     /// <summary>
     /// A character's essentials at a glance (select screen and move list): the specials, the super's
-    /// KOF-style command, and a combo that cancels into it (or, for a throw super, how to land it).
+    /// command, and a combo that cancels into it (or, for a throw super, how to land it).
     /// </summary>
     public static class CommandPanel
     {
@@ -29,7 +28,7 @@ namespace Shuihu.Game.Hud
             }
             foreach (var line in CommandGuide.Specials(def))
             {
-                GuiKit.Text(new Rect(x, y, split, Row), MotionInputs.Arrows(line.Motion) + " " + MoveNotation.Buttons(line.Buttons), 24, TextAnchor.MiddleLeft, Color.white);
+                GuiKit.Text(new Rect(x, y, split, Row), MoveNotation.Inputs(line.Motion, line.Buttons), 24, TextAnchor.MiddleLeft, Color.white);
                 GuiKit.Text(new Rect(x + split, y, w - split, Row), BaseName(line.MoveId), 24, TextAnchor.MiddleLeft, Soft, false);
                 y += Row;
             }
@@ -37,7 +36,7 @@ namespace Shuihu.Game.Hud
             if (super != null)
             {
                 y += 4f;
-                GuiKit.Text(new Rect(x, y, split, Row + 2f), MotionInputs.Arrows(super.Motion) + " " + MoveNotation.Button(super.Combo), 25, TextAnchor.MiddleLeft, Red);
+                GuiKit.Text(new Rect(x, y, split, Row + 2f), MoveNotation.Input(super.Motion, super.Combo), 25, TextAnchor.MiddleLeft, Red);
                 GuiKit.Text(new Rect(x + split, y, w - split, Row + 2f), Loc.T("guide.super") + " · " + Loc.T(super.MoveId), 25, TextAnchor.MiddleLeft, Red);
                 y += Row + 4f;
             }

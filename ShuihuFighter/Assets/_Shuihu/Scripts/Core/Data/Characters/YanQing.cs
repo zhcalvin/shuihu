@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Shuihu.Core.Input;
 using static Shuihu.Core.Data.MoveFactory;
 
@@ -44,19 +45,8 @@ namespace Shuihu.Core.Data.Characters
                 GroundPushbox = BoxSpec.CenteredCm(62, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(50, 40, 108),
                 Moves = Index(moves.ToArray()),
-                Commands = new[]
+                Commands = SimpleCommands.For(CharacterIds.YanQing, "236", "623", "214").Concat(new[]
                 {
-                    new CommandSpec("yanqing.super", Motion.HalfCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("yanqing.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
-                    new CommandSpec("yanqing.623H", Motion.DragonPunch, ButtonCombo.Heavy),
-                    new CommandSpec("yanqing.623L", Motion.DragonPunch, ButtonCombo.Light),
-                    new CommandSpec("yanqing.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("yanqing.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
-                    new CommandSpec("yanqing.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("yanqing.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
-                    new CommandSpec("yanqing.623L", Motion.Forward, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("yanqing.214L", Motion.Back, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("yanqing.236L", Motion.None, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("yanqing.5HH", Motion.None, ButtonCombo.Heavy, After: "yanqing.5H"),
                     new CommandSpec("yanqing.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("yanqing.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
@@ -65,7 +55,7 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("yanqing.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("yanqing.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("yanqing.5L", Motion.None, ButtonCombo.Light),
-                },
+                }).ToArray(),
             };
         }
 

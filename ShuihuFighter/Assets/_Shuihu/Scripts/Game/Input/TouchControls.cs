@@ -37,7 +37,7 @@ namespace Shuihu.Game.Input
             new TouchButton("touch.light", Buttons.Light, new Vector2(-4.3f, 1.45f)),
             new TouchButton("touch.heavy", Buttons.Heavy, new Vector2(-2.0f, 2.0f)),
             new TouchButton("touch.special", Buttons.Special, new Vector2(-4.0f, 3.85f)),
-            new TouchButton("touch.super", Buttons.Special | Buttons.Heavy, new Vector2(-1.55f, 4.4f)),
+            new TouchButton("touch.super", Buttons.Super, new Vector2(-1.55f, 4.4f)),
         };
 
         private int _stickFinger = -1;
@@ -154,7 +154,7 @@ namespace Shuihu.Game.Input
             foreach (var b in _buttons)
             {
                 var center = ToGui(ButtonCenter(b, safe, buttonRadius));
-                bool isSuper = b.Output == (Buttons.Special | Buttons.Heavy);
+                bool isSuper = b.Output == Buttons.Super;
                 var baseColor = isSuper
                     ? (SuperReady ? new Color(0.95f, 0.35f, 0.15f, 0.75f) : new Color(0.4f, 0.4f, 0.4f, 0.35f))
                     : new Color(0.1f, 0.1f, 0.1f, 0.45f);

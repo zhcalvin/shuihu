@@ -109,7 +109,7 @@ namespace Shuihu.Game.Input
             if (pad.buttonWest.isPressed) b |= Buttons.Light;
             if (pad.buttonNorth.isPressed) b |= Buttons.Heavy;
             if (pad.buttonSouth.isPressed) b |= Buttons.Special;
-            if (pad.rightShoulder.isPressed) b |= Buttons.Special | Buttons.Heavy;
+            if (pad.rightShoulder.isPressed) b |= Buttons.Super;
             return b;
         }
 

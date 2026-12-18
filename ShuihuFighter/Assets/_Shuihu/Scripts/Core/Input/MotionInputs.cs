@@ -1,8 +1,8 @@
 namespace Shuihu.Core.Input
 {
     /// <summary>
-    /// The textbook direction sequence of each motion (numpad notation, facing right): what the CPU
-    /// types, what tests play, and what the move list draws as arrows.
+    /// The direction of each motion (numpad notation, facing right): what tests play and what the
+    /// move list draws as an arrow.
     /// </summary>
     public static class MotionInputs
     {
@@ -13,13 +13,6 @@ namespace Shuihu.Core.Input
                 case Motion.Forward: return new[] { 6 };
                 case Motion.Back: return new[] { 4 };
                 case Motion.Down: return new[] { 2 };
-                case Motion.QuarterCircleForward: return new[] { 2, 3, 6 };
-                case Motion.QuarterCircleBack: return new[] { 2, 1, 4 };
-                case Motion.DragonPunch: return new[] { 6, 2, 3 };
-                case Motion.DoubleQuarterCircleForward: return new[] { 2, 3, 6, 2, 3, 6 };
-                case Motion.DoubleQuarterCircleBack: return new[] { 2, 1, 4, 2, 1, 4 };
-                case Motion.HalfCircleForward: return new[] { 4, 1, 2, 3, 6 };
-                case Motion.HalfCircleBack: return new[] { 6, 3, 2, 1, 4 };
                 default: return new int[0];
             }
         }
@@ -41,7 +34,7 @@ namespace Shuihu.Core.Input
             }
         }
 
-        /// <summary>The motion as arrows, e.g. ↓↘→↓↘→ (empty for no motion).</summary>
+        /// <summary>The motion as an arrow, e.g. → (empty for no motion).</summary>
         public static string Arrows(Motion motion)
         {
             var sb = new System.Text.StringBuilder();

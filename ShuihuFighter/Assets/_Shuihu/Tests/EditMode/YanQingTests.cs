@@ -18,10 +18,10 @@ namespace Shuihu.Core.Tests
             TestDriver.Create(CharacterIds.YanQing, CharacterIds.WuSong, MatchConfig.Training, p1XCm, p2XCm);
 
         private static MatchState Spin(MatchState s, Buttons button, Buttons p2Hold = Buttons.None) =>
-            TestDriver.Feed(s, p2Hold, In.Down, In.DownBack, In.Back | button);
+            TestDriver.Feed(s, p2Hold, In.N, In.N, In.Back | TestDriver.Special(button));
 
         private static MatchState Upend(MatchState s, Buttons button, Buttons p2Hold = Buttons.None) =>
-            TestDriver.Feed(s, p2Hold, In.Fwd, In.Down, In.DownFwd | button);
+            TestDriver.Feed(s, p2Hold, In.Fwd, In.N, In.Fwd | TestDriver.Special(button));
 
         private static int RunDistance(MoveData m)
         {
@@ -57,9 +57,9 @@ namespace Shuihu.Core.Tests
         public void PigeonSpin_MissesAJumper()
         {
             var s = Yan1(-60, 60);
-            s = TestDriver.Step(s, In.Down, Buttons.Up);
-            s = TestDriver.Step(s, In.DownBack, Buttons.Up);
-            s = TestDriver.Step(s, In.Back | In.L, Buttons.Up);
+            s = TestDriver.Step(s, In.N, Buttons.Up);
+            s = TestDriver.Step(s, In.N, Buttons.Up);
+            s = TestDriver.Step(s, In.Back | In.S, Buttons.Up);
             Assert.That(s.P1.MoveId, Is.EqualTo("yanqing.214L"));
             var events = TestDriver.CollectEvents(s, 20, out _);
             Assert.That(events.Exists(e => e.Type == FightEventType.Throw), Is.False);

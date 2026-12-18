@@ -14,22 +14,22 @@ namespace Shuihu.Core.Data
         public const string YanQing = "yanqing";
     }
 
-    public enum ButtonCombo { Light, Heavy, Special, LightHeavy, SpecialHeavy }
+    public enum ButtonCombo { Light, Heavy, Special, LightHeavy, SpecialHeavy, Super }
 
     public enum CommandContext { Ground, Air }
 
     /// <summary>
-    /// Maps an input to a move. Assisted commands use the one-button 绝 (Special) key for
-    /// touch players and deal reduced damage (see CombatTuning.AssistedDamagePercent).
-    /// A command with <see cref="After"/> is a follow-up (target combo): it only comes out as a
-    /// cancel from that move after it made contact, never from neutral.
+    /// Maps an input to a move. A shortcut is a second way to the same move (the 怒 key for the
+    /// super) that the move list leaves out. A command with <see cref="After"/> is a follow-up
+    /// (target combo): it only comes out as a cancel from that move after it made contact, never
+    /// from neutral.
     /// </summary>
     public sealed record CommandSpec(
         string MoveId,
         Motion Motion,
         ButtonCombo Combo,
         CommandContext Context = CommandContext.Ground,
-        bool Assisted = false,
+        bool Shortcut = false,
         string After = null)
     {
         public bool IsFollowUp => After != null;

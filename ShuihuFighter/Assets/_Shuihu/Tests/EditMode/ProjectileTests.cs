@@ -18,7 +18,7 @@ namespace Shuihu.Core.Tests
             TestDriver.Create(CharacterIds.YanQing, CharacterIds.WuSong, config ?? MatchConfig.Training, p1XCm, p2XCm);
 
         private static MatchState Shoot(MatchState s, Buttons button, Buttons p2Hold = Buttons.None) =>
-            TestDriver.Feed(s, p2Hold, In.Down, In.DownFwd, In.Fwd | button);
+            TestDriver.Feed(s, p2Hold, In.N, In.N, TestDriver.Special(button));
 
         private static ProjectileSpec Bolt(string id) => Yan.Move(id).Projectile;
 
@@ -96,9 +96,9 @@ namespace Shuihu.Core.Tests
         public void ShooterHitDuringStartup_NeverFires()
         {
             var s = Duel(-40, 40);
-            s = TestDriver.Step(s, In.Down);
-            s = TestDriver.Step(s, In.DownFwd);
-            s = TestDriver.Step(s, In.Fwd | In.L, Buttons.Light);
+            s = TestDriver.Step(s, In.N);
+            s = TestDriver.Step(s, In.N);
+            s = TestDriver.Step(s, In.S, Buttons.Light);
             Assert.That(s.P1.MoveId, Is.EqualTo("yanqing.236L"));
             for (int i = 0; i < 40; i++)
             {
@@ -111,10 +111,10 @@ namespace Shuihu.Core.Tests
         public void BoltsFromBothSides_CancelOut()
         {
             var s = TestDriver.Create(CharacterIds.YanQing, CharacterIds.YanQing, MatchConfig.Training, -200, 200);
-            // P2 faces left: its 236 is down, down-left, left.
-            s = TestDriver.Step(s, In.Down, Buttons.Down);
-            s = TestDriver.Step(s, In.DownFwd, Buttons.Down | Buttons.Left);
-            s = TestDriver.Step(s, In.Fwd | In.L, Buttons.Left | Buttons.Light);
+            // Both shoot with 绝 on the same frame.
+            s = TestDriver.Step(s, In.N, In.N);
+            s = TestDriver.Step(s, In.N, In.N);
+            s = TestDriver.Step(s, In.S, In.S);
             var events = TestDriver.CollectEvents(s, 80, out var end);
             Assert.That(events.Exists(e => e.Type == FightEventType.Clash), Is.True);
             Assert.That(events.Exists(e => e.Type == FightEventType.Hit || e.Type == FightEventType.Block), Is.False);

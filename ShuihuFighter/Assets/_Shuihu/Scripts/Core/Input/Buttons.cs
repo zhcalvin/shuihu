@@ -2,7 +2,10 @@ using System;
 
 namespace Shuihu.Core.Input
 {
-    /// <summary>Raw (absolute) input for one frame. 轻 = Light, 重 = Heavy, 绝 = Special (one-button specials).</summary>
+    /// <summary>
+    /// Raw (absolute) input for one frame. 轻 = Light, 重 = Heavy, 绝 = Special (specials),
+    /// 怒 = Super (the super in one press).
+    /// </summary>
     [Flags]
     public enum Buttons : ushort
     {
@@ -14,9 +17,10 @@ namespace Shuihu.Core.Input
         Light = 1 << 4,
         Heavy = 1 << 5,
         Special = 1 << 6,
+        Super = 1 << 7,
 
         Directions = Up | Down | Left | Right,
-        Attacks = Light | Heavy | Special,
+        Attacks = Light | Heavy | Special | Super,
         All = Directions | Attacks,
     }
 

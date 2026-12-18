@@ -127,6 +127,12 @@ namespace Shuihu.Core.Sim
                 return match != null ? StartMove(f, def, match, events) : new Decision(f, 0);
             }
 
+            if (f.Action == FighterAction.Attack && !f.Airborne && CanMerge(f, def, frame))
+            {
+                var merged = FindMerge(f, def, frame);
+                if (merged != null) return StartMove(f, def, merged, events);
+            }
+
             if (f.Action == FighterAction.Attack && !f.Airborne && CanCancel(f, def))
             {
                 var current = def.Move(f.MoveId);
@@ -135,6 +141,29 @@ namespace Shuihu.Core.Sim
             }
 
             return new Decision(f, 0);
+        }
+
+        /// <summary>
+        /// A move started by 绝 or 重 alone may still become a 绝+重 command while the other button
+        /// joins within <see cref="CommandMatcher.ComboTolerance"/> frames and the move has done nothing
+        /// yet. Decisions run before hits, so a move whose first hit is on frame ComboTolerance + 1 is safe.
+        /// </summary>
+        private static bool CanMerge(FighterState f, CharacterDef def, int frame)
+        {
+            if (f.MoveContact || def.Move(f.MoveId).Kind == MoveKind.Super) return false;
+            int age = frame - f.LastConsumedPressFrame;
+            if (age < 1 || age > CommandMatcher.ComboTolerance) return false;
+            // Exactly one of the two: a move that 绝+重 started together is already the merged command.
+            return f.Inputs.WasPressed(age, Buttons.Special) != f.Inputs.WasPressed(age, Buttons.Heavy);
+        }
+
+        private static CommandMatch FindMerge(FighterState f, CharacterDef def, int frame)
+        {
+            var match = CommandMatcher.Find(def.Commands, f.Inputs, f.Facing, frame, f.LastConsumedPressFrame - 1, c =>
+                c.Context == CommandContext.Ground && c.Combo == ButtonCombo.SpecialHeavy && c.MoveId != f.MoveId &&
+                f.Meter >= def.Move(c.MoveId).MeterCost);
+            // The joining press must be new; the first press alone never re-matches.
+            return match != null && match.PressFrame > f.LastConsumedPressFrame ? match : null;
         }
 
         private static CommandMatch FindCommand(FighterState f, CharacterDef def, int frame, CommandContext context, MoveData cancelFrom)
@@ -177,7 +206,6 @@ namespace Shuihu.Core.Sim
                 Action = FighterAction.Attack,
                 ActionFrame = 1,
                 MoveId = move.Id,
-                DamagePercent = match.Command.Assisted ? CombatTuning.AssistedDamagePercent : 100,
                 Meter = f.Meter - move.MeterCost,
                 LastConsumedPressFrame = match.PressFrame,
                 AirAttackUsed = f.AirAttackUsed || f.Airborne,

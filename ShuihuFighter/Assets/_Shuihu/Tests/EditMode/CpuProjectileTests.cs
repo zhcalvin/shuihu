@@ -16,7 +16,7 @@ namespace Shuihu.Core.Tests
             var s = TestDriver.Create(CharacterIds.YanQing, CharacterIds.WuSong, MatchConfig.Training, -250, 250);
             // Standing still between decisions, so only the reaction to the bolt is under test.
             var brain = CpuBrain.Create(CpuMode.Fighter, CpuProfiles.MaxLevel, seed) with { Cooldown = 300 };
-            s = TestDriver.Feed(s, Buttons.None, In.Down, In.DownFwd, In.Fwd | In.L);
+            s = TestDriver.Feed(s, Buttons.None, In.N, In.N, In.S);
             FightEvent outcome = null;
             for (int i = 0; i < 120 && outcome == null; i++)
             {

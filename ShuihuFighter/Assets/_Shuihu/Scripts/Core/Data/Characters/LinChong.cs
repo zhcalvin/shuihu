@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Shuihu.Core.Input;
 using static Shuihu.Core.Data.MoveFactory;
 
@@ -39,19 +40,8 @@ namespace Shuihu.Core.Data.Characters
                 GroundPushbox = BoxSpec.CenteredCm(70, 0, 100),
                 AirPushbox = BoxSpec.CenteredCm(54, 40, 110),
                 Moves = Index(moves.ToArray()),
-                Commands = new[]
+                Commands = SimpleCommands.For(CharacterIds.LinChong, "236", "623", "214").Concat(new[]
                 {
-                    new CommandSpec("linchong.super", Motion.DoubleQuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("linchong.super", Motion.None, ButtonCombo.SpecialHeavy, Assisted: true),
-                    new CommandSpec("linchong.623H", Motion.DragonPunch, ButtonCombo.Heavy),
-                    new CommandSpec("linchong.623L", Motion.DragonPunch, ButtonCombo.Light),
-                    new CommandSpec("linchong.236H", Motion.QuarterCircleForward, ButtonCombo.Heavy),
-                    new CommandSpec("linchong.236L", Motion.QuarterCircleForward, ButtonCombo.Light),
-                    new CommandSpec("linchong.214H", Motion.QuarterCircleBack, ButtonCombo.Heavy),
-                    new CommandSpec("linchong.214L", Motion.QuarterCircleBack, ButtonCombo.Light),
-                    new CommandSpec("linchong.623L", Motion.Forward, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("linchong.214L", Motion.Back, ButtonCombo.Special, Assisted: true),
-                    new CommandSpec("linchong.236L", Motion.None, ButtonCombo.Special, Assisted: true),
                     new CommandSpec("linchong.5HH", Motion.None, ButtonCombo.Heavy, After: "linchong.5H"),
                     new CommandSpec("linchong.jH", Motion.None, ButtonCombo.Heavy, CommandContext.Air),
                     new CommandSpec("linchong.jL", Motion.None, ButtonCombo.Light, CommandContext.Air),
@@ -60,7 +50,7 @@ namespace Shuihu.Core.Data.Characters
                     new CommandSpec("linchong.6H", Motion.Forward, ButtonCombo.Heavy),
                     new CommandSpec("linchong.5H", Motion.None, ButtonCombo.Heavy),
                     new CommandSpec("linchong.5L", Motion.None, ButtonCombo.Light),
-                },
+                }).ToArray(),
             };
         }
 

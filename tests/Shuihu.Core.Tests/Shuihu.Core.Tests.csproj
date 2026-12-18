@@ -19,7 +19,8 @@
   <ItemGroup>
     <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Scripts/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Scripts/Anim/**/*.cs" Exclude="../../ShuihuFighter/Assets/_Shuihu/Scripts/Anim/IsExternalInit.cs" Link="Anim/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/**/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Tests of Unity editor scripts (app name, iOS export) need UnityEditor and run only in Unity. -->
+    <Compile Include="../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/**/*.cs" Exclude="../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/AppNameTests.cs;../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/IosRuntimeDsymTests.cs;../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/IosStoreSettingsTests.cs;../../ShuihuFighter/Assets/_Shuihu/Tests/EditMode/XcodeGuardTests.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

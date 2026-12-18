@@ -12,15 +12,16 @@ namespace Shuihu.Core.Tests
         private static MatchState Start(string p1, int p1XCm, int p2XCm) =>
             TestDriver.Create(p1, CharacterIds.WuSong, MatchConfig.Training, p1XCm, p2XCm);
 
-        private static MatchState Cast(MatchState s, Buttons button) =>
-            TestDriver.Feed(s, In.N, In.Down, In.DownBack, In.Back | button);
+        // 扈三娘's lasso is ←+绝; 鲁智深's 倒拔垂杨柳 is →+绝.
+        private static MatchState Cast(MatchState s, Buttons button, Buttons direction = In.Back) =>
+            TestDriver.Feed(s, In.N, In.N, In.N, direction | TestDriver.Special(button));
 
         private static int FirstActive(MatchState s) => FighterRules.CurrentMove(s.P1).Hits[0].StartFrame;
 
         [Test]
         public void ShortGrabsAndStrikes_HaveNoRope()
         {
-            var grab = Cast(Start(CharacterIds.LuZhishen, -40, 40), In.L);
+            var grab = Cast(Start(CharacterIds.LuZhishen, -40, 40), In.L, In.Fwd);
             Assert.That(grab.P1.MoveId, Is.EqualTo("luzhishen.214L"));
             Assert.That(LassoRope.For(grab.P1, grab.P2).Visible, Is.False);
 

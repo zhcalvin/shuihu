@@ -11,16 +11,13 @@ namespace Shuihu.Core.Tests
     {
         public static readonly MatchConfig FightConfig = MatchConfig.Default with { IntroFrames = 0 };
 
-        /// <summary>Frame-by-frame inputs of a move's classic (non-assisted) command, P1 facing right.</summary>
-        public static Buttons[] ClassicInputs(CharacterDef def, string moveId)
+        /// <summary>Frame-by-frame inputs of a move's listed command, P1 facing right.</summary>
+        public static Buttons[] CommandInputs(CharacterDef def, string moveId)
         {
             foreach (var c in MoveList.For(def))
             {
                 if (c.MoveId != moveId) continue;
-                var button = c.Combo == ButtonCombo.Light ? Buttons.Light
-                    : c.Combo == ButtonCombo.Heavy ? Buttons.Heavy
-                    : c.Combo == ButtonCombo.LightHeavy ? Buttons.Light | Buttons.Heavy
-                    : Buttons.Special;
+                var button = ButtonsOf(c.Combo);
                 var dirs = MotionInputs.Directions(c.Motion);
                 if (dirs.Length == 0) return new[] { button };
                 var frames = new Buttons[dirs.Length];
@@ -31,12 +28,30 @@ namespace Shuihu.Core.Tests
             throw new ArgumentException("No command for " + moveId);
         }
 
-        /// <summary>Inputs of the character's super (its classic command), after a neutral frame.</summary>
+        /// <summary>Inputs of the character's super (↓+绝+重), after a neutral frame.</summary>
         public static Buttons[] SuperInputs(string characterId)
         {
             var frames = new List<Buttons> { Buttons.None };
-            frames.AddRange(ClassicInputs(CharacterRegistry.Get(characterId), characterId + ".super"));
+            frames.AddRange(CommandInputs(CharacterRegistry.Get(characterId), characterId + ".super"));
             return frames.ToArray();
+        }
+
+        /// <summary>The special button for a light (轻 → 绝) or heavy (重 → 绝+重) version.</summary>
+        public static Buttons Special(Buttons strength) =>
+            (strength & Buttons.Heavy) != 0 ? Buttons.Special | Buttons.Heavy : Buttons.Special;
+
+        private static Buttons ButtonsOf(ButtonCombo combo)
+        {
+            switch (combo)
+            {
+                case ButtonCombo.Light: return Buttons.Light;
+                case ButtonCombo.Heavy: return Buttons.Heavy;
+                case ButtonCombo.Special: return Buttons.Special;
+                case ButtonCombo.LightHeavy: return Buttons.Light | Buttons.Heavy;
+                case ButtonCombo.SpecialHeavy: return Buttons.Special | Buttons.Heavy;
+                case ButtonCombo.Super: return Buttons.Super;
+                default: throw new ArgumentOutOfRangeException(nameof(combo));
+            }
         }
 
         public static int MaxHealth(string characterId) => CharacterRegistry.Get(characterId).MaxHealth;
@@ -153,5 +168,7 @@ namespace Shuihu.Core.Tests
         public const Buttons L = Buttons.Light;
         public const Buttons H = Buttons.Heavy;
         public const Buttons S = Buttons.Special;
+        public const Buttons SH = Buttons.Special | Buttons.Heavy;
+        public const Buttons P = Buttons.Super;
     }
 }

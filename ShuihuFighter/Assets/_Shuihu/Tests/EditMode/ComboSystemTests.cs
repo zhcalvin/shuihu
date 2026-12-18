@@ -175,9 +175,9 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void WuSong_SpinKick_IsAQuarterCircleBackSpecial()
+        public void WuSong_SpinKick_IsBackSpecial()
         {
-            var s = TestDriver.Feed(TestDriver.Create(), In.N, In.Down, In.DownBack, In.Back | In.L);
+            var s = TestDriver.Feed(TestDriver.Create(), In.N, In.N, In.N, In.Back | In.S);
             Assert.That(s.P1.MoveId, Is.EqualTo("wusong.214L"));
             s = TestDriver.RunUntilEvent(s, FightEventType.Hit, 60);
             Assert.That(s.P2.Health, Is.LessThan(LuMax));
@@ -204,13 +204,13 @@ namespace Shuihu.Core.Tests
         }
 
         [Test]
-        public void MoveList_ListsEachMoveOnceWithItsClassicInput()
+        public void MoveList_ListsEachMoveOnceWithItsCommand()
         {
             var list = MoveList.For(CharacterRegistry.Get(CharacterIds.WuSong));
             var ids = new System.Collections.Generic.HashSet<string>();
             foreach (var c in list)
             {
-                Assert.That(c.Assisted, Is.False, c.MoveId);
+                Assert.That(c.Shortcut, Is.False, c.MoveId);
                 Assert.That(ids.Add(c.MoveId), Is.True, "duplicate " + c.MoveId);
             }
             Assert.That(ids, Has.Member("wusong.5HH"));

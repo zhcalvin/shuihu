@@ -1,15 +1,15 @@
 # 项目状态
 
-更新：2026-12-14 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，已改名「街头水浒」，App Store 构建 1 已上传，送审素材已备好** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-18 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，已改名「街头水浒」，App Store 构建 1 已上传，送审素材已备好，出招已简化（最多一个方向）** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 388/388（含导出 iOS 前检查 Xcode 已退出、游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、拳皇式超必杀指令、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 393/393（370 EditMode + 23 PlayMode；含简易出招（每招最多一个方向）、绝+重 先后 3 帧内合并、导出 iOS 前检查 Xcode 已退出、游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
-| 核心测试（Unity 外，dotnet） | PASS 351/351 | `cd tests/Shuihu.Core.Tests && dotnet test` |
+| 核心测试（Unity 外，dotnet） | PASS 356/356（编辑器脚本的测试只在 Unity 里跑） | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
 | 配乐合成器测试（dotnet） | PASS 83/83（含宣传片和 App 预览配乐）：简谱 / 锣鼓谱解析、每首曲子每小节拍数、乐器音准（自相关测频）、锣的音高走向、混音不削波、循环长度精确 | `cd tools/MusicSynth.Tests && dotnet test` |
 | 宣传片剪辑工具测试（dotnet） | PASS 55/55（含招式指令提示、App 预览规格）：剪辑表解析与校验、按拍子换算时间、运镜插值与采样、粒子、音效重建与游戏一致、字幕卡、ffmpeg 合成命令 | `cd tools/Trailer.Tests && dotnet test` |
@@ -124,7 +124,7 @@
 ## 2026-12-12 燕青、飞行道具
 
 - **燕青**（第六个角色，浪子）：梁山第一相扑高手，徒手 + 川弩。原著依据：泰岳争跤时钻到擎天柱任原胁下，托起来旋了四五旋扔下献台（第七十四回）；用川弩射死押解卢俊义的公人（第六十二回）。血 9800，速度仅次于扈三娘。
-  - **川弩**（↓↘→+轻/重）：全游戏第一个飞行道具。弩箭在胸口高度飞行，蹲下躲不掉（只能防），跳起来可以越过；轻版慢、重版快；近距离放完收弩硬直长，会被反打。弩只在射击时出现在手里（`HandCrossbow`），平时是徒手摔跤手。
+  - **川弩**（绝 / 绝+重）：全游戏第一个飞行道具。弩箭在胸口高度飞行，蹲下躲不掉（只能防），跳起来可以越过；轻版慢、重版快；近距离放完收弩硬直长，会被反打。弩只在射击时出现在手里（`HandCrossbow`），平时是徒手摔跤手。
   - **鹁鸽旋**（↓↙←+轻/重）：冲上去抓住对手旋身甩出；投技，破防御，抓不到跳起的人；重版冲得更远。
   - **倒栽葱**（→↓↘+轻/重）：对空投——只抓空中的对手，把跳过来的人从头顶摔到身后；起手无敌；对地面的人无效。
   - **智扑擎天柱**（超必杀）：无敌起手、冲前一步的大投技，伤害 3200。
@@ -214,6 +214,16 @@
 - **改名**：游戏名改为「街头水浒」（繁體「街頭水滸」，英文 STREET WATER MARGIN / Street Water Margin）。应用名（`PlayerSettings.productName`，iOS 主屏幕和网页标签页显示的名字）和标题文字都从 `GameName.App` 来，测试保证两者一致。标题 logo 重新用 Tripo 生成（`tools/tripo/prompts/logo_wide.txt`），游戏标题画面和网页加载页都换了。App 图标（「斗」字印章）不变。
 - **App Store 上传**：构建 1（旧名字）已在 12-14 上传成功。上传时 Xcode 提示 "The archive did not include a dSYM for the UnityRuntime.framework"：Unity 6.6 的 UnityRuntime.framework 是静态库，Xcode 嵌入时换成一个没有调试符号的空壳动态库，所以没有 dSYM。导出 Xcode 工程时 `IosStoreSettings` 会在 App 目标最后加一个构建阶段，用 `dsymutil` 给这个空壳生成 dSYM（UUID 对得上），Archive 里就有了。这个提示只是警告，不影响上传。
 - **Bundle ID / Team**：同步成负责人在 Xcode 里用的 `ltd.momoyu.shuihu` 和发布 Team，重新导出不会再变回旧值。构建号改为 2，以后每次上传都要加 1。
+
+## 2026-12-18 简化出招（玩家反馈：摇杆搓招太难）
+
+- **所有招式最多按一个方向**，六位好汉同一套：「绝」「→+绝」「←+绝」是三个必杀技（鲁智深只有两个：绝 = 旋风禅杖，→+绝 = 倒拔垂杨柳），加「重」就是重版；「↓+绝+重」是超必杀；「怒」键（键盘 I、手柄 RB、触屏「怒」）一键放超必杀，现在是单独的按键位，没怒气时按了不会出别的招。斜下（↘ ↙）算前 / 后，只有正下才放超必杀，避免误耗怒气。
+- 去掉了搓招（↓↘→ 等）和拳皇式长指令，也去掉了「简易输入伤害 80%」：现在所有输入都是全伤害。
+- **绝+重 不用同一帧按下**：先按一个，3 帧内补上另一个，刚出的招会换成 绝+重 的招（招式还没打出判定之前）。触屏单指按两个键基本做不到同一帧，这个很关键。
+- 出招表、选人界面的出招指南、怒气满时的提示都改成新写法（「→+绝 / →+绝+重」「超必杀 ↓+绝+重（一键：怒）」）。
+- CPU 的出招套路同步改写，每条套路按键时机和以前一样（前面补等待帧），所以 CPU 强度不变。
+- App Store 文案（`Artifacts/appstore/upload/text/`）同步改了；**网站 momoyu.ltd 上的操作说明（`scripts/shuihu-game.mjs`）还写着搓招，下次重新发布网页版时一起改**。App Store 截图 4（选人界面出招提示）是旧写法，下次重拍。
+- 核心：`Core/Data/SimpleCommands.cs`（指令表）、`Core/Sim/FighterLogic.cs`（合并按键）、`Core/Input/MotionDetector.cs`（只剩单方向）。测试：`SimpleCommandTests`、`ButtonMergeTests`。
 
 ## 下一步（建议顺序）
 

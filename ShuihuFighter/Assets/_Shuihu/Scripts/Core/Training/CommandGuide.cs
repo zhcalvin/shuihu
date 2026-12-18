@@ -5,7 +5,7 @@ using Shuihu.Core.Input;
 
 namespace Shuihu.Core.Training
 {
-    /// <summary>A special move as taught: one motion, the buttons it works with (轻 / 重), the light version's move.</summary>
+    /// <summary>A special move as taught: one direction, the buttons it works with (绝 / 绝+重), the light version's move.</summary>
     public sealed record SpecialLine(string MoveId, Motion Motion, IReadOnlyList<ButtonCombo> Buttons);
 
     /// <summary>
@@ -15,18 +15,18 @@ namespace Shuihu.Core.Training
     /// </summary>
     public static class CommandGuide
     {
-        /// <summary>The super's classic (non-assisted) command.</summary>
+        /// <summary>The super's listed command (↓+绝+重), not the 怒 shortcut.</summary>
         public static CommandSpec Super(CharacterDef def)
         {
             if (def == null) throw new ArgumentNullException(nameof(def));
             foreach (var c in def.Commands)
             {
-                if (!c.Assisted && def.Move(c.MoveId).Kind == MoveKind.Super) return c;
+                if (!c.Shortcut && def.Move(c.MoveId).Kind == MoveKind.Super) return c;
             }
             return null;
         }
 
-        /// <summary>One line per special motion, in move-list order (lightest first).</summary>
+        /// <summary>One line per special direction, in move-list order (lightest first).</summary>
         public static IReadOnlyList<SpecialLine> Specials(CharacterDef def)
         {
             var order = new List<Motion>();
