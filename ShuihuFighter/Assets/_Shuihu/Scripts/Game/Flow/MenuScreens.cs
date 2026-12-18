@@ -14,16 +14,16 @@ namespace Shuihu.Game.Flow
         private const float ItemGap = 92f;
         private const float LogoHeight = 290f;
         private static Texture2D _logo;
-        private static bool _logoLoaded;
+        private static string _logoPath;
 
-        /// <summary>Game logo (Resources/Branding/logo.png); null falls back to the text title.</summary>
+        /// <summary>The edition's logo (Resources/Branding/logo*.png); null falls back to the text title.</summary>
         private static Texture2D Logo
         {
             get
             {
-                if (_logoLoaded) return _logo;
-                _logoLoaded = true;
-                _logo = Resources.Load<Texture2D>("Branding/logo");
+                if (_logoPath == GameName.LogoResource) return _logo;
+                _logoPath = GameName.LogoResource;
+                _logo = Resources.Load<Texture2D>(_logoPath);
                 return _logo;
             }
         }
@@ -42,7 +42,7 @@ namespace Shuihu.Game.Flow
             }
             else
             {
-                MenuUi.Title(Loc.T("game.title"), 110f, 104, MenuUi.Gold);
+                MenuUi.Title(Loc.T(GameName.TitleKey), 110f, 104, MenuUi.Gold);
                 MenuUi.Title(Loc.T("game.subtitle"), 262f, 40, MenuUi.Paper);
             }
             int clicked = -1;

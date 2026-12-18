@@ -1,13 +1,13 @@
 # 项目状态
 
-更新：2026-12-18 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，已改名「街头水浒」，App Store 构建 1 已上传，送审素材已备好，出招已简化（最多一个方向）** · 已推送到 GitHub（zhcalvin/shuihu，main）
+更新：2026-12-18 · 当前阶段：**可玩的完整游戏，6 名角色（武松、林冲、鲁智深、李逵、扈三娘、燕青），2 个场地（水泊梁山、景阳冈），原创背景音乐，网页版已上线 momoyu.ltd，B 站宣传片已发布，已改名「街头水浒」，App Store 构建 1 已上传，送审素材已备好，出招已简化（最多一个方向），微信小游戏版名为「街头水浒斗」，审核截图和文字已备好** · 已推送到 GitHub（zhcalvin/shuihu，main）
 
 ## 验证结果
 
 | 项目 | 结果 | 证据 / 命令 |
 |---|---|---|
 | Unity 编译 | PASS：0 错误、0 警告（`--strict`） | `unity recompile --strict` |
-| EditMode + PlayMode 测试（Unity 内） | PASS 393/393（370 EditMode + 23 PlayMode；含简易出招（每招最多一个方向）、绝+重 先后 3 帧内合并、导出 iOS 前检查 Xcode 已退出、游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
+| EditMode + PlayMode 测试（Unity 内） | PASS 399/399（370 EditMode + 29 PlayMode；含微信版名字和 logo、简易出招（每招最多一个方向）、绝+重 先后 3 帧内合并、导出 iOS 前检查 Xcode 已退出、游戏名、UnityRuntime dSYM 构建阶段、App Store 设置、触屏界面、出招表窄屏布局、出招指南、含 PlayMode 冒烟、主菜单音乐、场地切换、不产生碰撞体、录像时逐帧锁定），控制台 0 错误 | `unity command test run --mode all` |
 | PlayMode 冒烟测试（Unity 内） | PASS 2/2：训练模式启动并推进帧；CPU 对 CPU 打出伤害 | `Tests/PlayMode/FightSmokeTests.cs` |
 | 核心测试（Unity 外，dotnet） | PASS 356/356（编辑器脚本的测试只在 Unity 里跑） | `cd tests/Shuihu.Core.Tests && dotnet test` |
 | Tripo 工具测试（pytest） | PASS 30/30 | `pytest tools/tripo/tests`（本机：`uvx pytest tools/tripo/tests`） |
@@ -224,6 +224,13 @@
 - CPU 的出招套路同步改写，每条套路按键时机和以前一样（前面补等待帧），所以 CPU 强度不变。
 - App Store 文案（`Artifacts/appstore/upload/text/`）同步改了；**网站 momoyu.ltd 上的操作说明（`scripts/shuihu-game.mjs`）还写着搓招，下次重新发布网页版时一起改**。App Store 截图 4（选人界面出招提示）是旧写法，下次重拍。
 - 核心：`Core/Data/SimpleCommands.cs`（指令表）、`Core/Sim/FighterLogic.cs`（合并按键）、`Core/Input/MotionDetector.cs`（只剩单方向）。测试：`SimpleCommandTests`、`ButtonMergeTests`。
+
+## 2026-12-18 微信小游戏版「街头水浒斗」审核资料
+
+- **微信版改名「街头水浒斗」**：新增 `Edition`（`Standard` / `WeChat`）。微信版构建定义 `SHUIHU_WECHAT` 后默认就是微信版；标题文字（`game.title.wechat`：街头水浒斗 / 街頭水滸鬥 / STREET WATER MARGIN）和标题 logo（`Resources/Branding/logo_wechat.png`）跟着变。App Store 和网页版仍是「街头水浒」。logo 用 Tripo 生成（`tools/tripo/prompts/logo_wechat.txt`），再用 `tools/tripo/sticker.py` 做成和原 logo 一样的米色剪纸贴纸效果。测试：`GameTitleTests`。
+- **审核截图**：录像工具新增 `wechat` 计划（`tools/Trailer/capture/TrailerCapture.cs`，十八碗部分单独是 `wechat_ch`）：微信版名字、触屏按键、固定随机种子。先低分辨率录一遍带逐帧日志，按日志挑帧，再按 2532×1170（iPhone 横屏）只存选中的帧。五个主题（场景、玩法、游戏背景、扮演角色、系统功能）的文字和 30 张截图在 `Artifacts/wechat/submission/`（不进 git），每张图只用一次。
+- 顺带改正：App Store 文案里「电脑难度 8 档」不对，快速对战是简单 / 普通 / 困难 / 宗师四档（1–8 级只是十八碗内部的电脑等级）。
+- 还没做：真正的微信小游戏构建（需要微信的 Unity 转换插件和小游戏 AppID）。
 
 ## 下一步（建议顺序）
 

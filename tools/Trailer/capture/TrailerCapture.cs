@@ -6,7 +6,9 @@
 //   unity command editor.playmode start
 //   unity command script run --file ../tools/Trailer/capture/TrailerCapture.cs --entry TrailerCapture.Start --args '["<outDir>", "all"]'
 // Plans: "probe" (3 s), "menus" (title + character select), "fights" (six CPU-vs-CPU matches), "all",
-// "guide" (select + move list + two fights), "store" (App Store media: menus, move list, three fights).
+// "guide" (select + move list + two fights), "store" (App Store media: menus, move list, three fights),
+// "wechat" (WeChat mini game review shots: title and settings, every hero, fights with pause and results,
+// training, the 十八碗 cards; the WeChat edition's name 街头水浒斗).
 // StartAt also sets the resolution and language, can skip the video, and saves chosen frames as PNGs:
 //   ... --entry TrailerCapture.StartAt --args '["<outDir>", "store", 2752, 2064, "zh", false, "select:150;s1_wusong_likui_jy:2400"]'
 
@@ -18,6 +20,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using Shuihu.Core.AI;
 using Shuihu.Core.Data;
 using Shuihu.Core.Modes;
 using Shuihu.Core.Sim;
@@ -124,6 +127,8 @@ public static class TrailerCapture
             "fights" => FightTakes(director, fight, outDir, Fights),
             "guide" => Guide(director, fight, outDir),
             "store" => Store(director, fight, outDir),
+            "wechat" => WeChat(director, fight, outDir),
+            "wechat_ch" => WeChatChallenge(director, fight, outDir),
             _ => All(director, fight, outDir),
         };
         string result = "done";
@@ -145,6 +150,7 @@ public static class TrailerCapture
         Time.captureDeltaTime = 0f;
         UnityEditor.EditorUtility.audioMasterMute = wasMuted;
         Shuihu.Game.Input.TouchUi.Enabled = Shuihu.Game.Input.TouchUi.Default;
+        GameName.Edition = GameName.DefaultEdition;
         Status(outDir, result, plan);
     }
 
@@ -223,6 +229,161 @@ public static class TrailerCapture
         }
     }
 
+    // ---- WeChat review shots --------------------------------------------------------------------
+
+    /// <summary>WeChat mini game review shots, every scene a different one; frames are picked from a first pass.</summary>
+    private static IEnumerator WeChat(GameDirector d, FightController f, string outDir)
+    {
+        yield return WeChatLook(f);
+        // Settings are saved, and a stills-only take stops at its last still: restore them here, not in the script.
+        bool musicWasOn = d.Music.On;
+        var language = Loc.Current;
+        d.Music.On = true;
+        Set(f, "_seed", 7u);
+        Set(d, "_attractRound", 0);
+        Call(d, "ToTitle");
+        yield return null;
+        yield return Take(outDir, "wx_title", f, 8 * Fps, null, null);
+        yield return Take(outDir, "wx_settings", f, 260, SettingsScript(d), null);
+        d.Music.On = true;
+        while (Loc.Current != language) Loc.Cycle();
+        Set(d, "_cursor", 0);
+        yield return Take(outDir, "wx_select", f, 720, SelectScript(d), null);
+
+        f.P1IsCpu = true;
+        yield return WeChatFight(d, f, outDir, "wx_f1", CharacterIds.WuSong, CharacterIds.LinChong, StageIds.Jingyang, 300u, null);
+        var pause = new Dictionary<int, Action>
+        {
+            [1000] = () => Call(f, "Apply", HudAction.Pause),
+            [1090] = () => Call(f, "Apply", HudAction.Resume),
+        };
+        yield return WeChatFight(d, f, outDir, "wx_f2", CharacterIds.LuZhishen, CharacterIds.LiKui, StageIds.Liangshan, 310u, pause);
+        yield return WeChatFight(d, f, outDir, "wx_f3", CharacterIds.HuSanniang, CharacterIds.YanQing, StageIds.Jingyang, 320u, null);
+
+        Set(f, "_seed", 330u);
+        Call(d, "StartFight", FightSetup.Training(CharacterIds.YanQing, CharacterIds.WuSong, StageIds.Liangshan));
+        yield return null;
+        f.P1IsCpu = true;
+        var training = new Dictionary<int, Action>
+        {
+            [60] = () => Call(f, "Apply", HudAction.MoveList),
+            [160] = () => Call(f, "Apply", HudAction.MoveList),
+            [200] = () => Call(f, "Apply", HudAction.NextTrial),
+            [230] = () => Call(f, "Apply", HudAction.ToggleHitboxes),
+        };
+        yield return Take(outDir, "wx_training", f, 900, training, null);
+        ShowHitboxes(f, false); // the take may stop before its own toggle; trials reset with the next fight
+
+        yield return Challenge(d, f, outDir);
+        Call(d, "ToTitle");
+        f.P1IsCpu = false;
+        d.Music.On = musicWasOn;
+    }
+
+    /// <summary>Just the 十八碗 part of the WeChat shots (plan "wechat_ch").</summary>
+    private static IEnumerator WeChatChallenge(GameDirector d, FightController f, string outDir)
+    {
+        yield return WeChatLook(f);
+        Call(d, "ToTitle");
+        yield return null;
+        yield return Challenge(d, f, outDir);
+        Call(d, "ToTitle");
+        f.P1IsCpu = false;
+    }
+
+    /// <summary>The WeChat edition as on a phone: its name and logo, on-screen controls, no keyboard hints.</summary>
+    private static IEnumerator WeChatLook(FightController f)
+    {
+        yield return null; // let a new rendering resolution take effect
+        yield return null;
+        GameName.Edition = Edition.WeChat;
+        Shuihu.Game.Input.TouchUi.Enabled = true;
+        ((Shuihu.Game.Input.PlayerInputReader)Get(f, "_input")).Touch.Visible = true;
+        ShowHitboxes(f, false);
+    }
+
+    private static void ShowHitboxes(FightController f, bool visible)
+    {
+        var view = Get(f, "_hitboxes");
+        view.GetType().GetProperty("Visible").SetValue(view, visible);
+    }
+
+    /// <summary>Title menu: music off, then the language cycled to 繁體 (WeChat() restores both afterwards).</summary>
+    private static Dictionary<int, Action> SettingsScript(GameDirector d)
+    {
+        var title = d.GetType().GetNestedType("TitleItem", Any);
+        object music = Enum.Parse(title, "Music"), language = Enum.Parse(title, "Language");
+        return new Dictionary<int, Action>
+        {
+            [30] = () => Set(d, "_cursor", 3),
+            [45] = () => Call(d, "ChooseTitle", music),
+            [120] = () => Set(d, "_cursor", 4),
+            [135] = () => Call(d, "ChooseTitle", language),
+        };
+    }
+
+    /// <summary>
+    /// Versus select from fixed picks (the screen reopens on the last ones): the cursor visits all six
+    /// heroes, then 李逵 vs 武松, 景阳冈, a harder CPU.
+    /// </summary>
+    private static Dictionary<int, Action> SelectScript(GameDirector d) => new()
+    {
+        [5] = () =>
+        {
+            Set(d, "_you", 0);
+            Set(d, "_cpu", 1);
+            Set(d, "_stage", StageIds.Liangshan);
+            Set(d, "_difficulty", AiDifficulty.Normal);
+        },
+        [10] = () => Call(d, "ChooseTitle", Enum.Parse(d.GetType().GetNestedType("TitleItem", Any), "Versus")),
+        [90] = () => Move(d, 1, 0),
+        [170] = () => Move(d, 1, 0),
+        [250] = () => Move(d, 0, 1),
+        [330] = () => Move(d, -1, 0),
+        [410] = () => Move(d, -1, 0),
+        [490] = () => Confirm(d),
+        [530] = () => Move(d, -1, 0),
+        [560] = () => Confirm(d),
+        [600] = () => Call(d, "NudgeStage", 1),
+        [640] = () =>
+        {
+            Set(d, "_readyRow", 1);
+            Call(d, "NudgeDifficulty", 1);
+        },
+    };
+
+    /// <summary>A versus match through to its result screen (the director's own flow).</summary>
+    private static IEnumerator WeChatFight(GameDirector d, FightController f, string outDir, string name,
+        string p1, string p2, string stage, uint seed, Dictionary<int, Action> script)
+    {
+        Set(f, "_seed", seed);
+        var setup = new FightSetup(GameMode.Versus, p1, p2, 7, MatchConfig.Default with { IntroFrames = 150 }, P1IsCpu: true, Stage: stage);
+        Call(d, "StartFight", setup);
+        yield return null;
+        yield return Take(outDir, name, f, 150 * Fps, script, null, tail: 240);
+    }
+
+    /// <summary>十八碗: the first bowl's card, Wu Song winning it, the score, the second card, and the last bowl (武松·影).</summary>
+    private static IEnumerator Challenge(GameDirector d, FightController f, string outDir)
+    {
+        var title = d.GetType().GetNestedType("TitleItem", Any);
+        Set(f, "_seed", 340u);
+        Call(d, "ChooseTitle", Enum.Parse(title, "Challenge"));
+        yield return null;
+        yield return Take(outDir, "wx_ch_card1", f, 120, new Dictionary<int, Action>(), null);
+        Call(d, "Choose", 0);
+        yield return null;
+        f.P1IsCpu = true; // after the fight began: Begin copies the setup's (human) 1P
+        Set(f, "_p1Cpu", CpuBrain.Create(CpuMode.Fighter, CpuProfiles.MaxLevel, 77u));
+        yield return Take(outDir, "wx_ch_fight", f, 80 * Fps, new Dictionary<int, Action>(), null, tail: 240);
+        Call(d, "Choose", 0);
+        yield return null;
+        yield return Take(outDir, "wx_ch_card2", f, 120, new Dictionary<int, Action>(), null);
+        Set(d, "_run", ChallengeRules.Start() with { Stage = ChallengeRules.StageCount });
+        yield return null;
+        yield return Take(outDir, "wx_ch_card18", f, 120, new Dictionary<int, Action>(), null);
+    }
+
     private static void Move(GameDirector d, int dx, int dy)
     {
         var select = (CharacterSelect)Get(d, "_select");
@@ -248,8 +409,9 @@ public static class TrailerCapture
     // ---- One take ------------------------------------------------------------------------------
 
     private static IEnumerator Take(string outDir, string name, FightController fight, int maxFrames,
-        Dictionary<int, Action> script, string cam)
+        Dictionary<int, Action> script, string cam, int tail = -1)
     {
+        int keepAfterMatch = tail >= 0 ? tail : script == null ? 85 : int.MaxValue;
         Time.captureDeltaTime = 1f / Fps;
         yield return new WaitForEndOfFrame();
         Process ff = null;
@@ -289,7 +451,7 @@ public static class TrailerCapture
                 var s = fight.State;
                 log.WriteLine(Line(frame, s, s.Frame != lastSimFrame));
                 lastSimFrame = s.Frame;
-                if (script == null && s.Phase == MatchPhase.MatchOver && ++overFrames > 85) break;
+                if (s.Phase == MatchPhase.MatchOver && ++overFrames > keepAfterMatch) break;
                 if (frame % 300 == 0) Status(outDir, $"{name} frame {frame}", "running");
             }
         }

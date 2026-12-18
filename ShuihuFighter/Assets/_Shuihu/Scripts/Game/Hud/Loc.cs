@@ -193,6 +193,7 @@ namespace Shuihu.Game.Hud
             },
             ["hud.shadow"] = new[] { "·影", "·影", " (Shadow)" },
             ["game.title"] = new[] { GameName.App, "街頭水滸", "STREET WATER MARGIN" },
+            ["game.title.wechat"] = new[] { GameName.WeChat, "街頭水滸鬥", "STREET WATER MARGIN" },
             ["game.subtitle"] = new[] { "替天行道　以武会友", "替天行道　以武會友", "Heroes of the Marsh" },
             ["menu.versus"] = new[] { "快速对战", "快速對戰", "Quick Battle" },
             ["menu.challenge"] = new[] { "十八碗闯关", "十八碗闖關", "The Eighteen Bowls" },
