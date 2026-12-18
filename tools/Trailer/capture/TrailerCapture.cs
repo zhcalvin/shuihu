@@ -8,7 +8,8 @@
 // Plans: "probe" (3 s), "menus" (title + character select), "fights" (six CPU-vs-CPU matches), "all",
 // "guide" (select + move list + two fights), "store" (App Store media: menus, move list, three fights),
 // "wechat" (WeChat mini game review shots: title and settings, every hero, fights with pause and results,
-// training, the 十八碗 cards; the WeChat edition's name 街头水浒斗).
+// training, the 十八碗 cards; the WeChat edition's name 街头水浒斗); "wechat_ch" (its 十八碗 cards only) and
+// "wechat_run" (a whole 十八碗 run to its end screen; the best record it saves is put back afterwards).
 // StartAt also sets the resolution and language, can skip the video, and saves chosen frames as PNGs:
 //   ... --entry TrailerCapture.StartAt --args '["<outDir>", "store", 2752, 2064, "zh", false, "select:150;s1_wusong_likui_jy:2400"]'
 
@@ -129,6 +130,7 @@ public static class TrailerCapture
             "store" => Store(director, fight, outDir),
             "wechat" => WeChat(director, fight, outDir),
             "wechat_ch" => WeChatChallenge(director, fight, outDir),
+            "wechat_run" => WeChatChallengeRun(director, fight, outDir),
             _ => All(director, fight, outDir),
         };
         string result = "done";
@@ -258,7 +260,13 @@ public static class TrailerCapture
             [1090] = () => Call(f, "Apply", HudAction.Resume),
         };
         yield return WeChatFight(d, f, outDir, "wx_f2", CharacterIds.LuZhishen, CharacterIds.LiKui, StageIds.Liangshan, 310u, pause);
-        yield return WeChatFight(d, f, outDir, "wx_f3", CharacterIds.HuSanniang, CharacterIds.YanQing, StageIds.Jingyang, 320u, null);
+        var english = new Dictionary<int, Action>
+        {
+            [2400] = () => SetLanguage(Lang.En), // before round 2's intro, so its banner is English too
+            [2600] = () => SetLanguage(language),
+        };
+        yield return WeChatFight(d, f, outDir, "wx_f3", CharacterIds.HuSanniang, CharacterIds.YanQing, StageIds.Jingyang, 320u, english);
+        SetLanguage(language);
 
         Set(f, "_seed", 330u);
         Call(d, "StartFight", FightSetup.Training(CharacterIds.YanQing, CharacterIds.WuSong, StageIds.Liangshan));
@@ -273,11 +281,86 @@ public static class TrailerCapture
         };
         yield return Take(outDir, "wx_training", f, 900, training, null);
         ShowHitboxes(f, false); // the take may stop before its own toggle; trials reset with the next fight
+        yield return TrainingSelect(d, f, outDir);
+        yield return BlockingDummy(d, f, outDir);
 
         yield return Challenge(d, f, outDir);
         Call(d, "ToTitle");
         f.P1IsCpu = false;
         d.Music.On = musicWasOn;
+    }
+
+    private static void SetLanguage(Lang lang)
+    {
+        while (Loc.Current != lang) Loc.Cycle();
+    }
+
+    /// <summary>Training select: 鲁智深 picked, the cursor choosing his sparring dummy (燕青).</summary>
+    private static IEnumerator TrainingSelect(GameDirector d, FightController f, string outDir)
+    {
+        Call(d, "ToTitle");
+        yield return null;
+        var script = new Dictionary<int, Action>
+        {
+            [5] = () =>
+            {
+                Set(d, "_you", 2);
+                Set(d, "_cpu", 4);
+                Set(d, "_stage", StageIds.Jingyang);
+            },
+            [10] = () => Call(d, "ChooseTitle", Enum.Parse(d.GetType().GetNestedType("TitleItem", Any), "Training")),
+            [60] = () => Confirm(d),
+            [100] = () => Move(d, 1, 0),
+        };
+        yield return Take(outDir, "wx_training_select", f, 180, script, null);
+    }
+
+    /// <summary>扈三娘 training on 景阳冈 against a dummy that blocks everything (frame advantage on block).</summary>
+    private static IEnumerator BlockingDummy(GameDirector d, FightController f, string outDir)
+    {
+        var mode = Get(f, "_dummyMode");
+        Set(f, "_dummyMode", CpuMode.BlockAll);
+        Set(f, "_seed", 350u);
+        Call(d, "StartFight", FightSetup.Training(CharacterIds.HuSanniang, CharacterIds.LinChong, StageIds.Jingyang));
+        yield return null;
+        f.P1IsCpu = true;
+        yield return Take(outDir, "wx_training_block", f, 600, new Dictionary<int, Action>(), null);
+        Set(f, "_dummyMode", mode);
+    }
+
+    /// <summary>A whole 十八碗 run (plan "wechat_run"): every card, fight and score screen, the end screen, the title's record.</summary>
+    private static IEnumerator WeChatChallengeRun(GameDirector d, FightController f, string outDir)
+    {
+        const string StagesKey = "shuihu.challenge.bestStages", ScoreKey = "shuihu.challenge.bestScore";
+        bool hadStages = PlayerPrefs.HasKey(StagesKey), hadScore = PlayerPrefs.HasKey(ScoreKey);
+        int stages = PlayerPrefs.GetInt(StagesKey, 0), score = PlayerPrefs.GetInt(ScoreKey, 0);
+        yield return WeChatLook(f);
+        Call(d, "ToTitle");
+        yield return null;
+        Set(f, "_seed", 340u);
+        Call(d, "ChooseTitle", Enum.Parse(d.GetType().GetNestedType("TitleItem", Any), "Challenge"));
+        yield return null;
+        for (int bowl = 1; bowl <= ChallengeRules.StageCount; bowl++)
+        {
+            yield return Take(outDir, $"wx_run_card{bowl:D2}", f, 90, new Dictionary<int, Action>(), null);
+            Call(d, "Choose", 0);
+            yield return null;
+            f.P1IsCpu = true; // after the fight began: Begin copies the setup's (human) 1P
+            Set(f, "_p1Cpu", CpuBrain.Create(CpuMode.Fighter, CpuProfiles.MaxLevel, 76u + (uint)bowl));
+            yield return Take(outDir, $"wx_run_fight{bowl:D2}", f, 100 * Fps, new Dictionary<int, Action>(), null, tail: 200);
+            while (Get(d, "_screen").ToString() == "Fighting") yield return null; // a stills-only take may stop mid-fight
+            if (Get(d, "_screen").ToString() == "ChallengeClear") Call(d, "Choose", 0);
+            yield return null;
+            if (Get(d, "_screen").ToString() == "ChallengeFinal") break;
+        }
+        yield return Take(outDir, "wx_run_final", f, 150, new Dictionary<int, Action>(), null);
+        Call(d, "ToTitle");
+        yield return null;
+        yield return Take(outDir, "wx_run_title", f, 120, new Dictionary<int, Action>(), null);
+        if (hadStages) PlayerPrefs.SetInt(StagesKey, stages); else PlayerPrefs.DeleteKey(StagesKey);
+        if (hadScore) PlayerPrefs.SetInt(ScoreKey, score); else PlayerPrefs.DeleteKey(ScoreKey);
+        PlayerPrefs.Save();
+        f.P1IsCpu = false;
     }
 
     /// <summary>Just the 十八碗 part of the WeChat shots (plan "wechat_ch").</summary>

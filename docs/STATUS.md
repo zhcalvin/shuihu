@@ -228,7 +228,7 @@
 ## 2026-12-18 微信小游戏版「街头水浒斗」审核资料
 
 - **微信版改名「街头水浒斗」**：新增 `Edition`（`Standard` / `WeChat`）。微信版构建定义 `SHUIHU_WECHAT` 后默认就是微信版；标题文字（`game.title.wechat`：街头水浒斗 / 街頭水滸鬥 / STREET WATER MARGIN）和标题 logo（`Resources/Branding/logo_wechat.png`）跟着变。App Store 和网页版仍是「街头水浒」。logo 用 Tripo 生成（`tools/tripo/prompts/logo_wechat.txt`），再用 `tools/tripo/sticker.py` 做成和原 logo 一样的米色剪纸贴纸效果。测试：`GameTitleTests`。
-- **审核截图**：录像工具新增 `wechat` 计划（`tools/Trailer/capture/TrailerCapture.cs`，十八碗部分单独是 `wechat_ch`）：微信版名字、触屏按键、固定随机种子。先低分辨率录一遍带逐帧日志，按日志挑帧，再按 2532×1170（iPhone 横屏）只存选中的帧。五个主题（场景、玩法、游戏背景、扮演角色、系统功能）的文字和 30 张截图在 `Artifacts/wechat/submission/`（不进 git），每张图只用一次。
+- **审核截图**：录像工具新增 `wechat` 计划（`tools/Trailer/capture/TrailerCapture.cs`，十八碗部分单独是 `wechat_ch`）：微信版名字、触屏按键、固定随机种子。先低分辨率录一遍带逐帧日志，按日志挑帧，再按 2532×1170（iPhone 横屏）只存选中的帧。五个主题（场景、玩法、游戏背景、扮演角色、系统功能）的文字和 38 张截图在 `Artifacts/wechat/submission/`（不进 git），每张图只用一次；系统功能分 4 个子系统（结算、十八碗闯关、训练、设置），每个一段文字、4 张图。整轮十八碗用 `wechat_run` 计划录（武松打到第 3 碗输给燕青），录完会把本机的最佳纪录恢复原样。
 - 顺带改正：App Store 文案里「电脑难度 8 档」不对，快速对战是简单 / 普通 / 困难 / 宗师四档（1–8 级只是十八碗内部的电脑等级）。
 - 还没做：真正的微信小游戏构建（需要微信的 Unity 转换插件和小游戏 AppID）。
 
