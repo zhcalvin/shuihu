@@ -232,6 +232,17 @@
 - 顺带改正：App Store 文案里「电脑难度 8 档」不对，快速对战是简单 / 普通 / 困难 / 宗师四档（1–8 级只是十八碗内部的电脑等级）。
 - 还没做：真正的微信小游戏构建（需要微信的 Unity 转换插件和小游戏 AppID）。
 
+## 2026-12-20 开源准备
+
+- README 改成英文为主（`README.md`），附中文版（`README.zh-CN.md`），顶部有玩法动图、网页版和 App Store 链接。
+- **Mixamo 动作移出仓库**：Adobe 不允许分发原始文件。`Resources/Animations/` 已加入 `.gitignore`（本地文件还在），
+  `docs/ANIMATIONS.md` 列出 38 个动作的 Mixamo 名称和下载设置。没有动作时角色自动退回程序化姿势。
+- **改写了 git 历史**：所有提交里删除了动作文件，作者邮箱换成 GitHub 的 noreply 地址（仓库本地 `user.email` 也已改好）。
+  改写前的完整备份：`~/Projects/shuihu-backup-before-history-rewrite-2026-12-20.bundle`。
+- 许可证：代码 MIT（`LICENSE`），美术和音乐保留所有权利（`ASSETS-LICENSE.md`）。
+- 不再跟踪 Burst 构建产物 `ShuihuFighter/Data/`。
+- 仓库目前仍是私有，由负责人自己改为公开。
+
 ## 下一步（建议顺序）
 
 1. **你**：试玩三种模式和新角色（李逵、扈三娘、燕青），反馈难度曲线、计分和恢复是否合适；听听背景音乐，告诉我哪首要改（节奏、乐器、音量）。
