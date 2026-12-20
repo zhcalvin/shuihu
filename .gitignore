@@ -47,3 +47,7 @@ __pycache__/
 
 # Throwaway editor probe scripts
 ShuihuFighter/AgentScripts/
+
+# Mixamo animations: Adobe's terms don't allow sharing the raw files (see docs/ANIMATIONS.md)
+ShuihuFighter/Assets/_Shuihu/Resources/Animations/*
+!ShuihuFighter/Assets/_Shuihu/Resources/Animations/.gitkeep

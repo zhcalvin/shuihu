@@ -127,7 +127,7 @@ shuihu/
 │       │   │   ├── Anim/              procedural poses and IK driven by frame data (plain C#)
 │       │   │   ├── Game/              Unity layer: input, views, camera, game feel, HUD, menus, localization
 │       │   │   └── Editor/            scene setup, iOS / URP / web settings, build menu
-│       │   ├── Resources/             characters, animations, props, music, fonts, branding
+│       │   ├── Resources/             characters, props, music, fonts, branding (animations: see docs/ANIMATIONS.md)
 │       │   ├── ThirdParty/            third-party license texts
 │       │   └── Tests/                 EditMode (shared with dotnet) and PlayMode tests
 │       └── Plugins/iOS/               native haptics plugin
@@ -146,6 +146,8 @@ tests outside Unity.
 
 1. Unity Hub → **Add → Add project from disk** → choose `ShuihuFighter/`.
 2. Open `Assets/_Shuihu/Scenes/Prototype.unity` and press ▶ Play. In the editor, F3 shows the touch controls.
+3. Optional: download the Mixamo animations listed in [`docs/ANIMATIONS.md`](docs/ANIMATIONS.md). They are not in the
+   repository; without them the fighters use procedural poses (same frame data and hitboxes, simpler look).
 
 The **Shuihu** menu holds repeatable setup steps:
 
@@ -182,7 +184,8 @@ running, because this Unity version crashes when it queries a running Xcode 27.
 
 - Story and characters: *Water Margin* by Shi Nai'an, a public-domain classic.
 - Character models and stage art: generated with [Tripo](https://www.tripo3d.ai/).
-- Animations: [Adobe Mixamo](https://www.mixamo.com/).
+- Animations: [Adobe Mixamo](https://www.mixamo.com/). Adobe's terms don't allow sharing the raw files, so they are not in
+  this repository; [`docs/ANIMATIONS.md`](docs/ANIMATIONS.md) lists the 38 clips and how to download them.
 - Impact sounds: [Kenney](https://kenney.nl/) Impact Sounds, CC0 ([`ThirdParty/Kenney-ImpactSounds-License.txt`](ShuihuFighter/Assets/_Shuihu/ThirdParty/Kenney-ImpactSounds-License.txt)).
 - Font: Source Han Sans by Adobe, SIL Open Font License 1.1 ([`ThirdParty/SourceHanSans-LICENSE.txt`](ShuihuFighter/Assets/_Shuihu/ThirdParty/SourceHanSans-LICENSE.txt)).
 - Music: original, made for the game with `tools/MusicSynth`.

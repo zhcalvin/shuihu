@@ -114,7 +114,7 @@ shuihu/
 │       │   │   ├── Anim/              按帧数据驱动的程序化姿势和 IK（纯 C#）
 │       │   │   ├── Game/              Unity 层：输入、角色表现、摄像机、打击感、HUD、菜单、本地化
 │       │   │   └── Editor/            场景生成、iOS / URP / 网页设置、构建菜单
-│       │   ├── Resources/             角色、动作、道具、音乐、字体、品牌素材
+│       │   ├── Resources/             角色、道具、音乐、字体、品牌素材（动作见 docs/ANIMATIONS.md）
 │       │   ├── ThirdParty/            第三方许可文本
 │       │   └── Tests/                 EditMode（与 dotnet 共用）和 PlayMode 测试
 │       └── Plugins/iOS/               iOS 震动原生插件
@@ -132,6 +132,8 @@ shuihu/
 
 1. Unity Hub → **Add → Add project from disk** → 选择 `ShuihuFighter/`。
 2. 打开 `Assets/_Shuihu/Scenes/Prototype.unity`，按 ▶ Play。编辑器里按 F3 显示触屏按键。
+3. 可选：下载 [`docs/ANIMATIONS.md`](docs/ANIMATIONS.md) 里列出的 Mixamo 动作。仓库里不含这些文件；没有它们时角色使用程序化姿势
+   （帧数据和判定框完全一样，只是动作朴素一些）。
 
 **Shuihu** 菜单里都是可以重复执行的配置项：
 
@@ -166,7 +168,8 @@ Team，运行到 iPhone。导出前请先退出 Xcode：这个 Unity 版本在�
 
 - 故事与人物：施耐庵《水浒传》，公有领域作品。
 - 角色模型与场景美术：用 [Tripo](https://www.tripo3d.ai/) 生成。
-- 动作：[Adobe Mixamo](https://www.mixamo.com/)。
+- 动作：[Adobe Mixamo](https://www.mixamo.com/)。Adobe 的条款不允许分发原始文件，所以仓库里不包含；[`docs/ANIMATIONS.md`](docs/ANIMATIONS.md)
+  列出了全部 38 个动作和下载方法。
 - 打击音效：[Kenney](https://kenney.nl/) Impact Sounds，CC0（[`ThirdParty/Kenney-ImpactSounds-License.txt`](ShuihuFighter/Assets/_Shuihu/ThirdParty/Kenney-ImpactSounds-License.txt)）。
 - 字体：Adobe 思源黑体（Source Han Sans），SIL Open Font License 1.1（[`ThirdParty/SourceHanSans-LICENSE.txt`](ShuihuFighter/Assets/_Shuihu/ThirdParty/SourceHanSans-LICENSE.txt)）。
 - 音乐：原创，用 `tools/MusicSynth` 为本游戏制作。
