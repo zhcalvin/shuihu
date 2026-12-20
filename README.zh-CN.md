@@ -21,6 +21,7 @@
   <img alt="Unity 6000.6.12f1" src="https://img.shields.io/badge/Unity-6000.6.12f1-222?logo=unity">
   <img alt="平台" src="https://img.shields.io/badge/平台-iOS%20%7C%20网页-blue">
   <img alt="语言" src="https://img.shields.io/badge/界面-简体%20%7C%20繁體%20%7C%20English-brightgreen">
+  <a href="LICENSE"><img alt="代码许可：MIT" src="https://img.shields.io/badge/代码-MIT-yellow"></a>
 </p>
 
 ## 简介
@@ -176,4 +177,7 @@ Team，运行到 iPhone。导出前请先退出 Xcode：这个 Unity 版本在�
 
 ## 许可证
 
-项目自有代码和原创素材的许可证还没有确定；在加入 `LICENSE` 文件之前保留所有权利。上面列出的第三方素材沿用各自的许可。
+- **代码**：[MIT](LICENSE)，包括 C# 脚本、测试、编辑器和构建脚本、着色器和工具。
+- **美术和音乐**：保留所有权利，见 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)。包括模型、贴图、头像、游戏名称和 logo、配乐及其乐谱，
+  以及 `docs/media`。可以为个人、非商业目的用它们构建、运行和研究本项目。
+- **第三方素材**沿用各自的许可（见上面的致谢）。

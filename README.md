@@ -21,6 +21,7 @@
   <img alt="Unity 6000.6.12f1" src="https://img.shields.io/badge/Unity-6000.6.12f1-222?logo=unity">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-iOS%20%7C%20Web-blue">
   <img alt="Languages" src="https://img.shields.io/badge/UI-简体%20%7C%20繁體%20%7C%20English-brightgreen">
+  <a href="LICENSE"><img alt="Code license: MIT" src="https://img.shields.io/badge/code-MIT-yellow"></a>
 </p>
 
 ## About
@@ -192,5 +193,8 @@ running, because this Unity version crashes when it queries a running Xcode 27.
 
 ## License
 
-The license for the project's own code and original assets has not been chosen yet; until a `LICENSE` file is
-added, all rights are reserved. The third-party assets above keep their own licenses.
+- **Code:** [MIT](LICENSE). This covers the C# scripts, tests, editor and build scripts, shaders and tools.
+- **Art and music:** all rights reserved; see [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md). This covers the models,
+  textures, portraits, names and logos, the music and its scores, and `docs/media`. You may use them to build, run and
+  study this project for personal, non-commercial purposes.
+- **Third-party assets** keep their own licenses (see the credits above).
